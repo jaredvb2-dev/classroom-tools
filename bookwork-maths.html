@@ -1724,6 +1724,76 @@ frac(L) {
   return { q: `${F(n, d)} × ${w}`, a: S(n * w, d), s: [`Multiply the numerator by the whole number. ${n} × ${w} = ${n * w}`, `So the answer is ${F(n * w, d)}`, `As a mixed number ${S(n * w, d)}`] };
 },
 
+fsimp(L) {
+  // simplest fraction a/b times a common factor g
+  let a, b, g;
+  if (L === 1) { b = R(2, 9); do { a = R(1, b - 1); } while (gcd(a, b) !== 1); g = pick([2, 2, 5, 10]); if (b * g > 60) g = 2; }
+  else if (L === 2) { b = R(3, 12); do { a = R(1, b - 1); } while (gcd(a, b) !== 1); g = pick([3, 4, 6, 8, 9, 12]); if (b * g > 96) g = 3; }
+  else if (Math.random() < .4) { b = R(2, 6); a = b * R(2, 6); g = pick([10, 10, 20]); }
+  else { b = R(3, 9); do { a = R(1, b - 1); } while (gcd(a, b) !== 1); g = pick([15, 20, 24, 25, 30, 36]); if (b * g > 150) g = 15; }
+  let n = a * g, d = b * g; const st = [];
+  if (a % b === 0) st.push(`A fraction is a division. ${F(n, d)} means ${N(n)} ÷ ${N(d)}.`);
+  for (const f of [10, 2, 3, 5, 7]) {
+    while (n % f === 0 && d % f === 0) { st.push(`Divide both by ${f}. ${F(n, d)} = ${F(n / f, d / f)}`); n /= f; d /= f; }
+  }
+  if (d === 1) st.push(`${F(n, 1)} = ${N(n)}`);
+  else st.push('No number except 1 divides into both, so this is the simplest form.');
+  return { q: `Simplify ${F(a * g, b * g)}`, a: S(a * g, b * g), s: st };
+},
+
+fwhole(L) {
+  // improper fraction (q × s × m) / (s × m) that simplifies to the whole number q
+  let q, sd, m;
+  if (L === 1) { q = R(2, 9); sd = R(2, 9); m = Math.random() < .5 ? 1 : 10; }
+  else if (L === 2) {
+    if (Math.random() < .5) { q = R(2, 9); sd = R(2, 9); m = 100; }
+    else { [sd, m] = pick([[3, 4], [6, 2], [7, 2], [8, 2], [4, 4], [9, 2], [5, 4]]); q = R(3, 9); }
+  } else { [sd, m] = pick([[7, 20], [3, 40], [6, 20], [4, 30], [3, 50], [9, 20], [8, 30], [3, 5], [4, 6], [6, 4], [7, 4], [8, 3]]); q = R(3, 12); }
+  const W = t => `<span style="white-space:nowrap">${t}</span>`;
+  let A = q * sd * m, B = sd * m; const st = [];
+  let z = 0; while (A % 10 ** (z + 1) === 0 && B % 10 ** (z + 1) === 0) z++;
+  if (z) { const t = 10 ** z; st.push(`Both end in ${z === 1 ? 'a zero' : z + ' zeros'}. Divide both by ${N(t)}. ${W(`${F(N(A), N(B))} = ${F(N(A / t), N(B / t))}`)}`); A /= t; B /= t; }
+  while (B > 9 && A % 2 === 0 && B % 2 === 0) { st.push(`Both are even. Halve both. ${W(`${F(N(A), N(B))} = ${F(N(A / 2), N(B / 2))}`)}`); A /= 2; B /= 2; }
+  for (const f of [3, 5, 7]) while (B > 9 && A % f === 0 && B % f === 0) { st.push(`Divide both by ${f}. ${W(`${F(N(A), N(B))} = ${F(N(A / f), N(B / f))}`)}`); A /= f; B /= f; }
+  st.push(`A fraction is a division. ${W(`${F(N(A), N(B))} = ${N(A)} ÷ ${N(B)} = ${N(q)}`)}`);
+  return { q: `Simplify ${F(N(q * sd * m), N(sd * m))}`, a: N(q), s: st };
+},
+
+simpdiv(L) {
+  // (q × s × m) ÷ (s × m): an easy fact q = (q × s) ÷ s hidden behind a common factor m
+  const easy = () => [R(2, 9), R(2, 9)];
+  let q, sd, m;
+  if (L === 1) {
+    [q, sd] = easy(); m = 10;
+    if (Math.random() < .4) {
+      const A = q * sd * m, B = sd * m;
+      return { q: `${N(A)} ÷ ${N(B)} = ${box('?')} ÷ ${sd}`, a: N(q * sd),
+        s: [`${N(B)} ÷ 10 = ${sd}, so the second number was divided by 10.`, `Do the same to the first number. ${N(A)} ÷ 10 = ${N(q * sd)}`, `Check. ${N(A)} ÷ ${N(B)} = ${q} and ${N(q * sd)} ÷ ${sd} = ${q}`] };
+    }
+  } else if (L === 2) {
+    if (Math.random() < .5) { [q, sd] = easy(); m = 100; }
+    else { [sd, m] = pick([[3, 4], [6, 2], [7, 2], [8, 2], [4, 4], [9, 2], [5, 4]]); q = R(3, 9); }
+  } else {
+    if (Math.random() < .25) {
+      const [qq, ss] = easy(), bad = Math.random() < .5;
+      const A = qq * ss * 100, B = ss * 10;
+      const claim = bad ? `${N(A)} ÷ ${N(B)} = ${N(qq * ss)} ÷ ${ss}` : `${N(A)} ÷ ${N(B)} = ${N(qq * ss * 10)} ÷ ${ss}`;
+      return { q: `True or false? ${claim}`, a: bad ? 'false' : 'true',
+        s: bad ? [`${N(B)} was divided by 10, but ${N(A)} was divided by 100.`, `Both numbers must be divided by the same number. ${N(A)} ÷ ${N(B)} = ${N(qq * ss * 10)} ÷ ${ss} = ${N(qq * 10)}`]
+               : [`Both numbers were divided by 10.`, `${N(A)} ÷ ${N(B)} = ${N(qq * ss * 10)} ÷ ${ss} = ${N(qq * 10)}`] };
+    }
+    [sd, m] = pick([[7, 20], [3, 40], [6, 20], [4, 30], [3, 50], [9, 20], [8, 30], [3, 5], [4, 6], [6, 4], [7, 4], [8, 3]]);
+    q = R(3, 12);
+  }
+  let A = q * sd * m, B = sd * m; const st = [];
+  let z = 0; while (A % 10 ** (z + 1) === 0 && B % 10 ** (z + 1) === 0) z++;
+  if (z) { const t = 10 ** z; st.push(`Both numbers end in ${z === 1 ? 'a zero' : z + ' zeros'}. Divide both by ${N(t)}. ${N(A)} ÷ ${N(B)} = ${N(A / t)} ÷ ${N(B / t)}`); A /= t; B /= t; }
+  while (B > 9 && A % 2 === 0 && B % 2 === 0) { st.push(`Both are even. Halve both. ${N(A)} ÷ ${N(B)} = ${N(A / 2)} ÷ ${N(B / 2)}`); A /= 2; B /= 2; }
+  for (const f of [3, 5, 7]) while (B > 9 && A % f === 0 && B % f === 0) { st.push(`Divide both by ${f}. ${N(A)} ÷ ${N(B)} = ${N(A / f)} ÷ ${N(B / f)}`); A /= f; B /= f; }
+  st.push(`${N(A)} ÷ ${N(B)} = ${N(q)}`);
+  return { q: `${N(q * sd * m)} ÷ ${N(sd * m)}`, a: N(q), s: st };
+},
+
 pct(L) {
   if (L === 1) {
     const p = pick([10, 50, 25]); const amt = p === 10 ? R(2, 90) * 10 : p === 50 ? R(10, 200) * 2 : R(5, 50) * 4;
@@ -2061,6 +2131,9 @@ const TOPICS = [
   { id: 'div', name: 'Division', group: 'Number' },
   { id: 'decmult', name: 'Multiplying decimals', group: 'Number' },
   { id: 'frac', name: 'Fractions', group: 'Number' },
+  { id: 'fsimp', name: 'Simplifying fractions', group: 'Number' },
+  { id: 'fwhole', name: 'Fractions to whole numbers', group: 'Number' },
+  { id: 'simpdiv', name: 'Simplify to divide', group: 'Number' },
   { id: 'pct', name: 'Percentages', group: 'Number' },
   { id: 'round', name: 'Rounding', group: 'Number' },
   { id: 'factors', name: 'Factors and multiples', group: 'Number' },
@@ -2482,6 +2555,9 @@ const APK_MAP = {
   frac: { 2: ['timesFacts', 'divFacts', 'skipCount', 'doubles'], 3: ['timesFacts', 'divFacts', 'skipCount', 'doubles'] },
   decs: { 2: ['placeValue', 'mult10', 'addFacts', 'subFacts'] },
   decmult: { 3: ['timesFacts', 'placeValue', 'addFacts', 'skipCount'] },
+  fsimp: { 3: ['divFacts', 'timesFacts', 'divisibility', 'halves'] },
+  fwhole: { 3: ['divFacts', 'mult10', 'halves', 'divisibility'] },
+  simpdiv: { 3: ['divFacts', 'mult10', 'halves', 'divisibility'] },
   pct: { 3: ['mult10', 'halves', 'divFacts', 'timesFacts'] },
   round: { 2: ['placeValue', 'compare', 'skipCount', 'halves'], 3: ['placeValue', 'decPV', 'compare', 'skipCount'] },
   factors: { 3: ['timesFacts', 'skipCount', 'divFacts', 'oddEven'] },
