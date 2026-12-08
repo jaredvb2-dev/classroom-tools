@@ -122,6 +122,8 @@
   .pq-dg .dg.bar-dg svg { height: calc(13mm * var(--s)); }
   .pq-dg .dg.array-dg svg, .pq-dg .dg.counters-dg svg { height: calc(22mm * var(--s)); }
   .pq-main .box { padding: 0 6px; }
+  .pq-main table.tt { border-collapse: collapse; font-size: 9.5pt; margin-top: 1.5mm; } .pq-main table.tt th, .pq-main table.tt td { border: 1px solid #000; padding: 0.6mm 2.5mm; text-align: center; }
+  .pq-main .work { margin: 1mm 0 0; font-size: 10.5pt; }
   .pq-score { width: 21mm; border-left: 1.5px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 2mm; gap: 2mm; }
   .tc { display: flex; gap: 1.5mm; } .tc span { width: 7mm; height: 7mm; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
   .codes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5mm 3mm; font-size: 9pt; font-weight: 700; margin-top: 2mm; text-align: center; }
@@ -168,6 +170,10 @@
   .grid.n3 .dg.shape-dg svg, .grid.n3 .dg.angle-dg svg, .grid.n3 .dg.grid-dg svg { height: 200px; }
   .grid.n1 .dg.shape-dg svg, .grid.n1 .dg.angle-dg svg, .grid.n1 .dg.grid-dg svg { height: 320px; }
   .grid.n3 .dg svg { height: 170px; } .grid.n3 .dg.clock-dg svg { height: 230px; } .grid.n3 .dg.bar-dg svg { height: 90px; } .grid.n3 .dg.nl-dg svg { height: auto; max-width: 100%; }
+  .dg.net-dg svg { height: 190px; max-width: 100%; } .grid.n12 .dg.net-dg svg { height: 150px; } .grid.n3 .dg.net-dg svg { height: 230px; } .grid.n1 .dg.net-dg svg { height: 340px; }
+  .q table.tt { border-collapse: collapse; font-size: .72em; margin-top: 6px; line-height: 1.25; }
+  .q table.tt th, .q table.tt td { border: 2px solid #000; padding: 3px 9px; text-align: center; font-weight: 600; }
+  .q table.tt th { background: #EFEFEF; font-weight: 700; }
   .dg.tri-dg svg { height: 200px; max-width: 100%; } .grid.n12 .dg.tri-dg svg { height: 165px; } .grid.n3 .dg.tri-dg svg { height: 250px; } .grid.n1 .dg.tri-dg svg { height: 360px; }
   .grid.n1 .dg svg { height: 260px; } .grid.n1 .dg.clock-dg svg { height: 340px; } .grid.n1 .dg.bar-dg svg { height: 130px; } .grid.n1 .dg.nl-dg svg { height: auto; max-width: 820px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -187,7 +193,7 @@
   #picker { position: fixed; top: var(--pk-top, 70px); right: 12px; bottom: 12px; width: 186px; z-index: 30; background: #fff; border: 3px solid #000; border-radius: 10px;
     padding: 10px; box-sizing: border-box; display: none; flex-direction: column; gap: 9px; overflow-y: auto; }
   body.picker-open #picker { display: flex; }
-  body.picker-open #gridFit, body.picker-open #topics { margin-right: 196px; }
+  body.picker-open #gridFit, body.picker-open #topics, body.picker-open #tallyBar, body.picker-open #modeNote { margin-right: 196px; }
   body.picker-open #pickerTab { display: none; }
   #pickerTab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 30; writing-mode: vertical-rl; font-size: 16px;
     padding: 14px 7px; border-right: 0; border-radius: 8px 0 0 8px; }
@@ -228,7 +234,7 @@
     header button { padding: 7px 7px; }
     #timerBtn { min-width: 84px; }
   }
-  @media (max-width: 1000px) { body.picker-open #gridFit, body.picker-open #topics { margin-right: 0; } #picker { box-shadow: -8px 0 24px rgba(0,0,0,.2); } }
+  @media (max-width: 1000px) { body.picker-open #gridFit, body.picker-open #topics, body.picker-open #tallyBar, body.picker-open #modeNote { margin-right: 0; } #picker { box-shadow: -8px 0 24px rgba(0,0,0,.2); } }
   .p .num { color: var(--p-edge); }
   .race-card.p { border-color: var(--p-edge); }
   .grid.napk { grid-template-columns: 1fr 1fr; grid-auto-flow: row; grid-template-rows: none; }
@@ -247,6 +253,31 @@
   .grid.ntps .card { min-height: 0; }
   .apk-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 2px 2px 4px; }
   .apk-head b { font-size: 24px; color: var(--p-edge); }
+  #modeNote { margin-top: 6px; } #modeNote[hidden], #tallyBar[hidden] { display: none; }
+  /* worked example pairs: example on the left, your turn on the right */
+  .grid.nwe { grid-template-columns: 1fr 1fr; grid-auto-flow: row; grid-template-rows: none; }
+  .grid.nwe .q { font-size: 26px; }
+  .card.ex { background: #F6F6F6; }
+  .card.ex .ans { display: block; }
+  body.ans-only .card.ex .ans ol { display: block; }
+  .card.ex [data-a="show"] { display: none; }
+  .card.ex .num { font-size: 28px; }
+  /* spot the mistake */
+  .grid.nfix { grid-template-columns: repeat(3, 1fr); grid-auto-flow: row; grid-template-rows: none; }
+  .grid.nfix .q { font-size: 24px; }
+  .work { margin: 8px 0 0; padding: 6px 10px 6px 40px; border: 2px dashed #000; border-radius: 6px; font-size: .88em; line-height: 1.4; }
+  .work li { padding-left: 4px; }
+  .work li::marker { font-weight: 700; }
+  /* results tally */
+  .tally { display: none; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+  body.tally-on .tally { display: flex; }
+  .tally button { font-size: 22px; line-height: 1; padding: 4px 14px; border-width: 2px; }
+  .tally b { min-width: 30px; text-align: center; font-size: 22px; }
+  .tally .pct { color: #555; font-weight: 600; }
+  #tallyBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; border: 3px solid #000; border-radius: 8px; }
+  #tallyBar b { font-size: 20px; } #tallyBar label { font-weight: 700; } #tallyBar input { width: 64px; font-size: 17px; }
+  #tallyBar .hint { flex: 1 1 260px; font-size: 14px; color: #444; }
+  #tallyBtn.on { background: #000; color: #fff; }
   .apk-head span { font-size: 18px; color: #444; }
   .num { width: 70px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; }
   .num small { font-size: 14px; margin-top: 2px; letter-spacing: 1px; }
@@ -309,7 +340,7 @@
   .grid.n3 .ans { font-size: 20px; }
   /* ---------- tablet and phone ---------- */
   @media (max-width: 1000px) {
-    .grid, .grid.n3, .grid.n12, .grid.napk { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+    .grid, .grid.n3, .grid.n12, .grid.napk, .grid.nwe, .grid.nfix { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
     .grid.n3 .card { min-height: 0; }
   }
   @media (max-width: 760px) {
@@ -351,7 +382,7 @@
   }
   @media print {
     * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    header button, .controls, #topics { display: none !important; }
+    header button, .controls, #topics, .tally, #tallyBar { display: none !important; }
     .q { font-size: 20px; }
     .card { break-inside: avoid; }
   }
@@ -376,10 +407,11 @@
         <div class="tp-row"><button class="primary" id="tPause">Pause</button><button id="tReset">Reset</button></div>
       </div>
     </div>
-    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="9">9</button><button data-n="12">12</button></div>
+    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="we" title="Worked examples: a fully worked example beside a matching problem, one pair per level">Eg</button><button data-n="fix" title="Spot the mistake: find and fix the error in each worked solution">Fix</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="9">9</button><button data-n="12">12</button></div>
     <div class="seg" id="levelSeg"><button data-l="1" class="g">★</button><button data-l="2" class="o">★★</button><button data-l="3" class="r">★★★</button></div>
     <button class="primary" id="gen">Generate 12 problems</button>
     <button id="revealAll">Reveal all</button>
+    <button id="tallyBtn" title="Count how many students got each question right">Results</button>
     <button id="topicBtn">Settings</button>
     <div class="seg" id="zoomSeg" role="group" aria-label="Question size"><button id="zoomOut" title="Smaller" aria-label="Make questions smaller">−</button><button id="zoomFit" title="Fit the questions to the screen">Fit</button><button id="zoomIn" title="Bigger" aria-label="Make questions bigger">+</button></div>
     <button id="fsBtn" title="Full screen" aria-label="Full screen">⛶</button>
@@ -412,6 +444,13 @@
     <div class="chips" id="chips"></div>
   </div>
 
+  <div id="modeNote" class="apk-head" hidden></div>
+  <div id="tallyBar" hidden>
+    <b>Results</b>
+    <label>Class size <input id="tClass" type="number" min="1" max="60" class="sel"></label>
+    <span class="hint">Tap + on each card for every student who got it right. Counts only, no names.</span>
+    <button class="primary" id="tSave">Save results</button><button id="tExport">Export CSV</button><button id="tClear">Clear history</button>
+  </div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -664,6 +703,74 @@ function triSVG(b, c, ext, marks, ticks) {
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), pad = 12, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
   const W = Math.max(...xs) + pad - minX, H = Math.max(...ys) + pad - minY;
   return SVG(r1(W), r1(H), `<g transform="translate(${r1(-minX)},${r1(-minY)})">${s}</g>`, 'angle-dg tri-dg');
+}
+
+/* ---------- nets of 3D objects ---------- */
+// Fold a 6-square net by rolling a cube across it. Returns the cube face (0–5) that lands on each square.
+// Opposite faces are 0/1, 2/3 and 4/5, so face ^ 1 is the opposite face. A real cube net uses all six.
+function cubeFold(cells) {
+  const key = ([c, r]) => c + ',' + r, at = new Map(cells.map((p, i) => [key(p), i])), face = Array(cells.length).fill(-1);
+  const roll = { E: s => ({ D: s.E, U: s.W, E: s.U, W: s.D, N: s.N, S: s.S }), W: s => ({ D: s.W, U: s.E, W: s.U, E: s.D, N: s.N, S: s.S }),
+    N: s => ({ D: s.N, U: s.S, N: s.U, S: s.D, E: s.E, W: s.W }), S: s => ({ D: s.S, U: s.N, S: s.U, N: s.D, E: s.E, W: s.W }) };
+  const queue = [[0, { D: 0, U: 1, N: 2, S: 3, E: 4, W: 5 }]]; face[0] = 0;
+  while (queue.length) {
+    const [i, st] = queue.shift(), [c, r] = cells[i];
+    [['E', 1, 0], ['W', -1, 0], ['N', 0, -1], ['S', 0, 1]].forEach(([d, dc, dr]) => {
+      const j = at.get(key([c + dc, r + dr])); if (j === undefined || face[j] !== -1) return;
+      const ns = roll[d](st); face[j] = ns.D; queue.push([j, ns]);
+    });
+  }
+  return face;
+}
+const isCubeNet = cells => new Set(cubeFold(cells)).size === 6;
+// random 6-square net that does (or does not) fold into a cube
+function cubeHexomino(valid) {
+  for (let tries = 0; tries < 500; tries++) {
+    const cells = [[0, 0]], has = new Set(['0,0']);
+    while (cells.length < 6) {
+      const [c, r] = pick(cells), [dc, dr] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), k = (c + dc) + ',' + (r + dr);
+      if (!has.has(k)) { has.add(k); cells.push([c + dc, r + dr]); }
+    }
+    const minC = Math.min(...cells.map(p => p[0])), minR = Math.min(...cells.map(p => p[1]));
+    const norm = cells.map(([c, r]) => [c - minC, r - minR]), w = Math.max(...norm.map(p => p[0])) + 1, h = Math.max(...norm.map(p => p[1])) + 1;
+    if (w > 5 || h > 4) continue;
+    if (isCubeNet(norm) === valid) return norm;
+  }
+  return valid ? [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]] : [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]];
+}
+function cubeNetSVG(cells, letters) {
+  const c = 56, w = Math.max(...cells.map(p => p[0])) + 1, h = Math.max(...cells.map(p => p[1])) + 1;
+  let s = cells.map(([x, y], i) => `<rect x="${6 + x * c}" y="${6 + y * c}" width="${c}" height="${c}" fill="#fff" stroke="#000" stroke-width="3"/>` +
+    (letters ? TX(6 + x * c + c / 2, 6 + y * c + c / 2 + 11, 'ABCDEF'[i], 'middle', 30) : '')).join('');
+  return SVG(w * c + 12, h * c + 12, s, 'net-dg');
+}
+function netSVG(name) {
+  if (name === 'cube') return cubeNetSVG(cubeHexomino(true));
+  const P = pts => `<polygon points="${pts.map(([x, y]) => r1(x) + ',' + r1(y)).join(' ')}" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/>`;
+  const Rc = (x, y, w, h) => P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  let s = '', W, H;
+  if (name === 'rectangular prism') { // centre column back, top, front, bottom; sides beside the top
+    const a = 96, b = 56, c = 38, x = 6 + c;
+    s = Rc(x, 6, a, c) + Rc(x, 6 + c, a, b) + Rc(x, 6 + c + b, a, c) + Rc(x, 6 + 2 * c + b, a, b) + Rc(6, 6 + c, c, b) + Rc(x + a, 6 + c, c, b);
+    W = a + 2 * c + 12; H = 2 * (b + c) + 12;
+  } else if (name === 'triangular prism') { // three rectangles with a triangle on each end of the middle one
+    const L = 120, t = 54, th = t * Math.sqrt(3) / 2, x = 6 + th;
+    s = Rc(x, 6, L, t) + Rc(x, 6 + t, L, t) + Rc(x, 6 + 2 * t, L, t) + P([[x, 6 + t], [x, 6 + 2 * t], [x - th, 6 + 1.5 * t]]) + P([[x + L, 6 + t], [x + L, 6 + 2 * t], [x + L + th, 6 + 1.5 * t]]);
+    W = L + 2 * th + 12; H = 3 * t + 12;
+  } else if (name === 'square pyramid') {
+    const a = 64, h = 58, x = 6 + h, y = 6 + h;
+    s = Rc(x, y, a, a) + P([[x, y], [x + a, y], [x + a / 2, y - h]]) + P([[x, y + a], [x + a, y + a], [x + a / 2, y + a + h]]) + P([[x, y], [x, y + a], [x - h, y + a / 2]]) + P([[x + a, y], [x + a, y + a], [x + a + h, y + a / 2]]);
+    W = H = a + 2 * h + 12;
+  } else { // triangular pyramid: a big triangle split into four
+    const L = 150, hh = L * Math.sqrt(3) / 2, A = [6 + L / 2, 6], B = [6, 6 + hh], C = [6 + L, 6 + hh], mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    s = P([A, B, C]) + P([mid(A, B), mid(B, C), mid(A, C)]);
+    W = L + 12; H = hh + 12;
+  }
+  return SVG(r1(W), r1(H), s, 'net-dg');
+}
+function netWhy(name) {
+  return { 'cube': 'It has 6 squares.', 'rectangular prism': 'It has 6 rectangles in matching pairs.', 'triangular prism': 'It has 3 rectangles and 2 triangles.',
+    'square pyramid': 'It has 1 square base and 4 triangles that meet at a point.', 'triangular pyramid': 'It has 4 triangles.' }[name];
 }
 
 
@@ -2106,6 +2213,179 @@ anglereason(L) {
     s: ['The square corner is 90°.', `Triangle angle sum. The top inside angle is 180 − 90 − ${c} = ${a}°`, `Straight line. 180 − ${a} = ${e}°`] };
 },
 
+// Negative numbers: number lines, temperature, lifts and changes across zero (Stage 3 integers in context).
+negs(L) {
+  const deg = t => N(t) + '°C';
+  if (L === 1) {
+    if (Math.random() < .5) { const step = pick([1, 1, 2, 5]), k = R(3, 7), lab = [0, 10, k];
+      return nlProblem(-k * step, step, 10, 0, lab, nlTarget(10, lab)); }
+    const ts = shuffle([R(-9, -1), R(-9, -1), R(0, 4), R(5, 15)]).filter((t, i, a) => a.indexOf(t) === i);
+    const sorted = ts.slice().sort((a, b) => a - b), cold = sorted[0];
+    if (Math.random() < .5) return { q: `Order these temperatures from coldest to warmest. ${ts.map(deg).join(', ')}`, a: sorted.map(deg).join(', '),
+      s: ['Negative temperatures are below zero. The further below zero, the colder.', sorted.map(deg).join(', ')] };
+    return { q: `Which temperature is the coldest? ${ts.map(deg).join(', ')}`, a: deg(cold), s: ['On a number line, the number furthest to the left is the smallest.', `${deg(cold)} is furthest below zero.`] };
+  }
+  if (L === 2) {
+    const k = R(0, 2);
+    if (k === 0) { const t = R(-9, -2), up = R(4, 14);
+      return { q: `The temperature is ${deg(t)}. It rises by ${up} degrees. What is the new temperature?`, a: deg(t + up),
+        s: up + t > 0 ? [`Count up ${-t} degrees from ${deg(t)} to reach 0°C.`, `Then count up the other ${up + t} degrees to ${deg(t + up)}.`]
+          : [`Count up ${up} degrees from ${deg(t)} on a number line.`, `You stay at or below zero. ${deg(t + up)}`] };
+    }
+    if (k === 1) { const hi = R(3, 18), lo = R(-12, -2);
+      return { q: `At midday it was ${deg(hi)}. At midnight it was ${deg(lo)}. What is the difference between the two temperatures?`, a: `${hi - lo} degrees`,
+        s: [`From ${deg(lo)} up to 0°C is ${-lo} degrees.`, `From 0°C up to ${deg(hi)} is ${hi} degrees.`, `${-lo} + ${hi} = ${hi - lo} degrees`] };
+    }
+    const f = R(1, 6), down = R(f + 1, f + 5);
+    return { q: `A lift is on floor ${f}. It goes down ${down} floors. Floor 0 is the ground floor and floors below ground are negative. Which floor is it on now?`, a: `Floor ${N(f - down)}`,
+      s: [`Going down ${f} ${f === 1 ? 'floor reaches' : 'floors reaches'} the ground floor, 0.`, `Then down ${down - f} more ${down - f === 1 ? 'floor' : 'floors'} below ground.`, `Floor ${N(f - down)}`] };
+  }
+  if (Math.random() < .5) {
+    const t0 = R(-6, 6), d1 = R(5, 12), d2 = R(3, 15), t1 = t0 - d1, t2 = t1 + d2;
+    return { q: `At 6 pm it was ${deg(t0)}. By midnight it had dropped ${d1} degrees. By 9 am it had risen ${d2} degrees. What was the temperature at 9 am?`, a: deg(t2),
+      s: [`${deg(t0)} down ${d1} degrees is ${deg(t1)}`, `${deg(t1)} up ${d2} degrees is ${deg(t2)}`] };
+  }
+  const city = shuffle(['Canberra', 'Hobart', 'Thredbo', 'Oslo', 'Toronto', 'Moscow']).slice(0, 4), temps = city.map(() => R(-15, 12));
+  const hi = Math.max(...temps), lo = Math.min(...temps);
+  return { q: `Overnight temperatures were ${city.map((c, i) => `${c} ${deg(temps[i])}`).join(', ')}. What is the difference between the warmest and coldest city?`, a: `${hi - lo} degrees`,
+    s: [`Warmest ${deg(hi)}, coldest ${deg(lo)}.`, lo < 0 && hi > 0 ? `From ${deg(lo)} to 0 is ${-lo}, then 0 to ${deg(hi)} is ${hi}.` : `Count from ${deg(lo)} up to ${deg(hi)}.`, `The difference is ${hi - lo} degrees.`] };
+},
+
+// Adding and subtracting fractions: related denominators, mixed numbers, wholes and word problems.
+fracadd(L) {
+  const REL = [[2, 4], [2, 6], [3, 6], [4, 8], [2, 8], [3, 9], [5, 10], [3, 12], [4, 12], [6, 12], [2, 10]];
+  const cp = d => { let n; do { n = R(1, d - 1); } while (gcd(n, d) !== 1); return n; }; // numerator already in simplest form
+  if (L === 1) {
+    const [d1, d2] = pick(REL), k = d2 / d1, a = cp(d1), b = cp(d2), A = a * k;
+    if (Math.random() < .5 || A === b) return { q: `${F(a, d1)} + ${F(b, d2)}`, a: S(A + b, d2), s: [`Rename ${F(a, d1)} as ${F(A, d2)} so the denominators match.`, `${F(A, d2)} + ${F(b, d2)} = ${F(A + b, d2)}`, `In simplest form ${S(A + b, d2)}`] };
+    const [x, y] = A > b ? [A, b] : [b, A], first = A > b ? F(a, d1) : F(b, d2), second = A > b ? F(b, d2) : F(a, d1);
+    return { q: `${first} − ${second}`, a: S(x - y, d2), s: [`Rename ${F(a, d1)} as ${F(A, d2)} so the denominators match.`, `${F(x, d2)} − ${F(y, d2)} = ${F(x - y, d2)}`, `In simplest form ${S(x - y, d2)}`] };
+  }
+  if (L === 2) {
+    const k = R(0, 2);
+    if (k === 0) { const w = R(2, 5), d = pick([3, 4, 5, 6, 8, 10]), n = cp(d);
+      return { q: `${w} − ${F(n, d)}`, a: S(w * d - n, d), s: [`Take 1 whole as ${F(d, d)}. ${F(d, d)} − ${F(n, d)} = ${F(d - n, d)}`, `${w - 1} wholes are left, so the answer is ${S(w * d - n, d)}`] };
+    }
+    const [d1, d2] = pick(REL), m = d2 / d1, w1 = R(1, 4), w2 = R(1, 3), a = cp(d1), b = cp(d2);
+    const n1 = (w1 * d1 + a) * m, n2 = w2 * d2 + b;
+    if (k === 1) return { q: `${w1}&nbsp;${F(a, d1)} + ${w2}&nbsp;${F(b, d2)}`, a: S(n1 + n2, d2),
+      s: [`Add the wholes. ${w1} + ${w2} = ${w1 + w2}`, `Add the fractions. ${F(a * m, d2)} + ${F(b, d2)} = ${F(a * m + b, d2)}`, `${w1 + w2} + ${F(a * m + b, d2)} = ${S(n1 + n2, d2)}`] };
+    const [big, small, bigTxt, smallTxt] = n1 > n2 ? [n1, n2, `${w1}&nbsp;${F(a, d1)}`, `${w2}&nbsp;${F(b, d2)}`] : [n2, n1, `${w2}&nbsp;${F(b, d2)}`, `${w1}&nbsp;${F(a, d1)}`];
+    if (big === small) return GEN.fracadd(2);
+    return { q: `${bigTxt} − ${smallTxt}`, a: S(big - small, d2),
+      s: [`Change both to improper fractions with denominator ${d2}. ${F(big, d2)} − ${F(small, d2)}`, `${big} − ${small} = ${big - small}, so ${F(big - small, d2)}`, `As a mixed number ${S(big - small, d2)}`] };
+  }
+  const nm = pick(names); let d1, d2, m, a, b;
+  do { [d1, d2] = pick(REL); m = d2 / d1; a = cp(d1); b = cp(d2); } while (a * m + b >= d2);
+  const item = pick([['pizza', 'ate'], ['chocolate bar', 'ate'], ['garden', 'planted'], ['fence', 'painted']]), other = pick(names.filter(x => x !== nm));
+  const used = a * m + b, left = d2 - used;
+  return { q: `${nm} ${item[1]} ${F(a, d1)} of a ${item[0]}. ${other} ${item[1]} ${F(b, d2)} of the same ${item[0]}. What fraction of the ${item[0]} is left?`, a: S(left, d2),
+    s: [`Rename ${F(a, d1)} as ${F(a * m, d2)}.`, `Together ${F(a * m, d2)} + ${F(b, d2)} = ${F(used, d2)}`, `The whole is ${F(d2, d2)}. ${F(d2, d2)} − ${F(used, d2)} = ${S(left, d2)}`] };
+},
+
+// Number types: square, triangular, prime and composite numbers.
+numtypes(L) {
+  const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+  const isSq = n => Number.isInteger(Math.sqrt(n)), isTri = n => Number.isInteger((Math.sqrt(8 * n + 1) - 1) / 2);
+  const TRI = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91];
+  if (L === 1) {
+    const k = R(0, 2);
+    if (k === 0) { const n = R(4, 12); return { q: `What is the ${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'} square number?`, a: N(n * n), s: [`A square number is a number multiplied by itself.`, `${n} × ${n} = ${n * n}`] }; }
+    if (k === 1) { const sq = shuffle([16, 25, 36, 49, 64, 81]).slice(0, 2), non = shuffle([12, 18, 20, 24, 30, 40, 45, 50]).slice(0, 3), all = shuffle(sq.concat(non));
+      return { q: `Which of these are square numbers? ${all.join(', ')}`, a: sq.sort((x, y) => x - y).join(' and '), s: ['Check which numbers can be made by multiplying a number by itself.', sq.map(x => `${Math.sqrt(x)} × ${Math.sqrt(x)} = ${x}`).join(', ')] }; }
+    const st = R(0, 5), shown = TRI.slice(st, st + 4), nx = TRI.slice(st + 4, st + 6);
+    return { q: `These are triangular numbers in order. ${shown.join(', ')}, … What are the next two?`, a: nx.join(', '),
+      s: [`The gaps grow by 1 each time. ${shown.slice(1).map((x, i) => '+' + (x - shown[i])).join(', ')}, …`, `${shown[3]} + ${nx[0] - shown[3]} = ${nx[0]}, then ${nx[0]} + ${nx[1] - nx[0]} = ${nx[1]}`] };
+  }
+  if (L === 2) {
+    if (Math.random() < .5) { const n = pick([1, 4, 6, 9, 10, 15, 16, 21, 25, 28, 36, 45, 49, 55, 64, 66, 81, 100]);
+      const t = [isSq(n) && 'square', isTri(n) && 'triangular'].filter(Boolean);
+      return { q: `Is ${n} a square number, a triangular number, or both?`, a: t.length === 2 ? 'Both' : cap(t[0]),
+        s: [isSq(n) ? `${Math.sqrt(n)} × ${Math.sqrt(n)} = ${n}, so it is square.` : `No whole number times itself makes ${n}, so it is not square.`, isTri(n) ? `${n} is in the triangular list 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, …` : `${n} is not in the triangular list 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, …`] }; }
+    const lo = pick([10, 20, 30, 40, 50, 60, 70, 80]), hi = lo + 10, pr = []; for (let i = lo; i <= hi; i++) if (isPrime(i)) pr.push(i);
+    return { q: `List all the prime numbers between ${lo} and ${hi}.`, a: pr.join(', '), s: ['A prime number has exactly two factors, 1 and itself.', 'Cross out even numbers, multiples of 3, 5 and 7.', `The primes left are ${pr.join(', ')}`] };
+  }
+  const k = R(0, 2);
+  if (k === 0) { const n = 2 * R(10, 30), ps = []; for (let p = 2; p <= n / 2; p++) if (isPrime(p) && isPrime(n - p)) ps.push(p);
+    return { q: `Write ${n} as the sum of two prime numbers. Find as many ways as you can.`, a: ps.map(p => `${p} + ${n - p}`).join(', '),
+      s: ['Start with the smallest primes, 2, 3, 5, 7, …', `Check if ${n} minus each prime is also prime.`, ps.map(p => `${p} + ${n - p}`).join(', ')] }; }
+  if (k === 1) { const lo = pick([20, 30, 40, 50]), hi = lo + pick([30, 40, 50]);
+    const sq = [], tr = []; for (let i = lo; i <= hi; i++) { if (isSq(i)) sq.push(i); if (isTri(i)) tr.push(i); }
+    return { q: `Between ${lo} and ${hi}, list the square numbers and the triangular numbers.`, a: `Square ${sq.join(', ') || 'none'}. Triangular ${tr.join(', ') || 'none'}`,
+      s: [`Square numbers ${sq.map(x => `${Math.sqrt(x)} × ${Math.sqrt(x)} = ${x}`).join(', ') || 'none'}`, `Triangular numbers go 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, …`] }; }
+  const c = pick([
+    ['Find every number less than 50 that is both a square number and a triangular number.', '1 and 36', ['Square numbers 1, 4, 9, 16, 25, 36, 49', 'Triangular numbers 1, 3, 6, 10, 15, 21, 28, 36, 45', 'In both lists. 1 and 36']],
+    ['Find a prime number that is 1 less than a square number. Can you find more than one?', 'Only 3', ['1 less than the square numbers 4, 9, 16, 25, 36 gives 3, 8, 15, 24, 35', 'Only 3 is prime. 8, 15, 24 and 35 all have more than two factors.']],
+    ['Find two square numbers that add to make another square number.', 'For example 9 + 16 = 25 (or 36 + 64 = 100)', ['List square numbers 1, 4, 9, 16, 25, 36, 49, 64, 81, 100', 'Try pairs. 9 + 16 = 25, and 25 is square.']]]);
+  return { q: c[0], a: c[1], s: c[2] };
+},
+
+// Number patterns: continue a pattern, find a term from a position table, find the rule.
+npatterns(L) {
+  if (L === 1) {
+    if (Math.random() < .5) { const sN = R(11, 99), stepN = R(2, 9), seq = [0, 1, 2, 3, 4, 5].map(i => sN + i * stepN); // tenths
+      return { q: `Continue the pattern. ${seq.slice(0, 4).map(x => dec(x, 1)).join(', ')}, ___, ___`, a: seq.slice(4).map(x => dec(x, 1)).join(', '),
+        s: [`Each number goes up by ${dec(stepN, 1)}.`, `${dec(seq[3], 1)} + ${dec(stepN, 1)} = ${dec(seq[4], 1)}, then ${dec(seq[5], 1)}`] }; }
+    const st = R(60, 150), step = R(3, 15), seq = [0, 1, 2, 3, 4, 5].map(i => st - i * step);
+    return { q: `Continue the pattern. ${seq.slice(0, 4).join(', ')}, ___, ___`, a: seq.slice(4).join(', '), s: [`Each number goes down by ${step}.`, `${seq[3]} − ${step} = ${seq[4]}, then ${seq[5]}`] };
+  }
+  const m = R(2, 6), c = R(-2, 6), f = p => m * p + c;
+  const table = (ps, vals) => `<table class="tt"><tr><th>Position</th>${ps.map(p => `<td>${p}</td>`).join('')}</tr><tr><th>Value</th>${vals.map(v => `<td>${v}</td>`).join('')}</tr></table>`;
+  const ruleTxt = `value = position × ${m}${c > 0 ? ' + ' + c : c < 0 ? ' − ' + (-c) : ''}`;
+  if (L === 2) { const tgt = pick([10, 12, 15, 20]);
+    return { q: `Look at the pattern in the table. What is the value at position ${tgt}?${table([1, 2, 3, 4], [1, 2, 3, 4].map(f))}`, a: N(f(tgt)),
+      s: [`The value goes up by ${m} each time, so the rule uses × ${m}.`, `Position 1 × ${m} = ${m}, and the value is ${f(1)}, so ${c >= 0 ? 'add ' + c : 'subtract ' + (-c)}. The rule is ${ruleTxt}.`, `${tgt} × ${m}${c > 0 ? ' + ' + c : c < 0 ? ' − ' + (-c) : ''} = ${f(tgt)}`] }; }
+  if (Math.random() < .5) { const tgt = R(30, 60), v = f(tgt);
+    return { q: `Find the rule that links the position and the value. Which position has a value of ${N(v)}?${table([1, 2, 3, 4, 5], [1, 2, 3, 4, 5].map(f))}`, a: `Rule ${ruleTxt}. Position ${tgt}`,
+      s: [`The values go up by ${m}, so multiply the position by ${m}.`, `Then ${c >= 0 ? 'add ' + c : 'subtract ' + (-c)}. The rule is ${ruleTxt}.`, `Work backwards. ${N(v)}${c > 0 ? ' − ' + c : c < 0 ? ' + ' + (-c) : ''} = ${N(v - c)}, then ${N(v - c)} ÷ ${m} = ${tgt}`] }; }
+  const k = R(3, 5), sticks = p => k * p + 1, sh = k === 3 ? 'triangles' : k === 4 ? 'squares' : 'pentagons', tgt = R(10, 25);
+  return { q: `A row of ${sh} is made from matchsticks. 1 shape uses ${sticks(1)} sticks, 2 shapes use ${sticks(2)}, 3 shapes use ${sticks(3)}. How many sticks for ${tgt} shapes? Write the rule.`,
+    a: `${sticks(tgt)} sticks. Rule sticks = shapes × ${k} + 1`,
+    s: [`Each new shape adds ${k} sticks.`, `So sticks = shapes × ${k} + 1 (the 1 is the first stick at the start).`, `${tgt} × ${k} + 1 = ${sticks(tgt)}`] };
+},
+
+// Nets of 3D objects.
+nets(L) {
+  const SOLIDS = {
+    'cube': { f: 6, e: 12, v: 8 }, 'rectangular prism': { f: 6, e: 12, v: 8 }, 'triangular prism': { f: 5, e: 9, v: 6 },
+    'square pyramid': { f: 5, e: 8, v: 5 }, 'triangular pyramid': { f: 4, e: 6, v: 4 }
+  };
+  if (L === 1 || (L === 3 && Math.random() < .4)) {
+    const n = pick(Object.keys(SOLIDS)), d = netSVG(n);
+    if (L === 1) return { q: `What 3D object does this net make?${d}`, a: cap(n), s: [netWhy(n), `It folds to make a ${n}.`] };
+    const s = SOLIDS[n];
+    return { q: `This net folds into a 3D object. How many faces, edges and vertices will it have?${d}`, a: `${s.f} faces, ${s.e} edges, ${s.v} vertices`,
+      s: [`It folds to make a ${n}.`, `Count the shapes in the net for the faces. ${s.f}`, `A ${n} has ${s.e} edges and ${s.v} vertices.`] };
+  }
+  if (L === 2) { const want = Math.random() < .5, cells = cubeHexomino(want);
+    return { q: `Will this net fold to make a cube?${cubeNetSVG(cells)}`, a: want ? 'Yes' : 'No',
+      s: want ? ['Imagine folding the squares up around one square as the base.', 'Every square becomes a different face and none overlap, so it makes a cube.'] : ['Imagine folding the squares up around one square as the base.', 'Two squares fold onto the same face (or the net has a 2 by 2 block, 4 in a row with nothing missing, or more than 4 in a row), so it cannot make a cube.'] }; }
+  const cells = cubeHexomino(true), faces = cubeFold(cells), sh = R(0, 5), opp = faces.findIndex(f => f === (faces[sh] ^ 1));
+  return { q: `This net is folded into a cube. Which face will be opposite face ${'ABCDEF'[sh]}?${cubeNetSVG(cells, true)}`, a: `Face ${'ABCDEF'[opp]}`,
+    s: [`Pick face ${'ABCDEF'[sh]} as the base and fold the others up around it.`, 'Faces that touch it in the net become its sides, so they cannot be opposite.', `The face left on top is ${'ABCDEF'[opp]}.`] };
+},
+
+// Timetables: read a bus or train timetable, calculate durations and plan a trip.
+timetable(L) {
+  const stops = shuffle(['Granville', 'Parramatta', 'Harris Park', 'Merrylands', 'Auburn', 'Lidcombe', 'Strathfield', 'Clyde']).slice(0, 4);
+  const gaps = [R(3, 9), R(4, 12), R(3, 10)], start = R(84, 96) * 5, every = pick([15, 20, 25, 30]), nb = 4;
+  const runs = Array.from({ length: nb }, (_, j) => { let t = start + j * every; return [t, t += gaps[0], t += gaps[1], t += gaps[2]]; });
+  const use24 = L === 3 && Math.random() < .5, fmt = use24 ? time24 : time12;
+  const tbl = `<table class="tt"><tr><th>Stop</th>${runs.map((r, j) => `<th>Bus ${j + 1}</th>`).join('')}</tr>${stops.map((s, i) => `<tr><th>${s}</th>${runs.map(r => `<td>${fmt(r[i])}</td>`).join('')}</tr>`).join('')}</table>`;
+  if (L === 1) { const j = R(0, nb - 1), i = R(1, 3);
+    return { q: `What time does Bus ${j + 1} arrive at ${stops[i]}?${tbl}`, a: fmt(runs[j][i]), s: [`Find the Bus ${j + 1} column, then go down to the ${stops[i]} row.`, fmt(runs[j][i])] }; }
+  if (L === 2) { const j = R(0, nb - 1), a = R(0, 1), b = R(a + 2, 3), d = runs[j][b] - runs[j][a];
+    return { q: `How long does Bus ${j + 1} take to travel from ${stops[a]} to ${stops[b]}?${tbl}`, a: hm(d),
+      s: [`Bus ${j + 1} leaves ${stops[a]} at ${fmt(runs[j][a])} and reaches ${stops[b]} at ${fmt(runs[j][b])}.`, `From ${fmt(runs[j][a])} to ${fmt(runs[j][b])} is ${hm(d)}.`] }; }
+  const nm = pick(names), j = R(1, nb - 1), need = runs[j][3] + R(1, 9), late = runs[j][0] - R(1, every - 1);
+  if (Math.random() < .5) return { q: `${nm} must be at ${stops[3]} by ${fmt(need)}. What is the latest bus ${nm} can catch from ${stops[0]}? How early will ${nm} arrive?${tbl}`,
+    a: `Bus ${j + 1}, arriving ${hm(need - runs[j][3])} early`,
+    s: [`Look along the ${stops[3]} row for the latest time before ${fmt(need)}. Bus ${j + 1} arrives at ${fmt(runs[j][3])}.`, j + 1 < nb ? `Bus ${j + 2} arrives at ${fmt(runs[j + 1][3])}, which is too late.` : 'There is no later bus.', `${fmt(need)} − ${fmt(runs[j][3])} = ${hm(need - runs[j][3])} early`] };
+  return { q: `${nm} gets to ${stops[0]} at ${fmt(late)}. What is the next bus, and what time will ${nm} reach ${stops[3]}? How long is that from arriving at the stop?${tbl}`,
+    a: `Bus ${j + 1}. Arrives ${fmt(runs[j][3])}. ${hm(runs[j][3] - late)} in total`,
+    s: [`The next bus from ${stops[0]} after ${fmt(late)} is Bus ${j + 1} at ${fmt(runs[j][0])}.`, `Bus ${j + 1} reaches ${stops[3]} at ${fmt(runs[j][3])}.`, `From ${fmt(late)} to ${fmt(runs[j][3])} is ${hm(runs[j][3] - late)}.`] };
+},
+
 coords(L) {
   if (L === 1) { const x = R(1, 7), y = R(1, 7);
     return { q: `What are the coordinates of point A?${coordSVG(0, 8, [{ x, y, lab: 'A' }])}`, a: `(${x}, ${y})`, s: ['Read the x-coordinate first (across), then the y-coordinate (up).', `Across ${x}, up ${y}, so A is (${x}, ${y}).`] }; }
@@ -2217,23 +2497,29 @@ const TOPICS = [
   { id: 'div', name: 'Division', group: 'Number' },
   { id: 'decmult', name: 'Multiplying decimals', group: 'Number' },
   { id: 'frac', name: 'Fractions', group: 'Number' },
+  { id: 'fracadd', name: 'Adding and subtracting fractions', group: 'Number' },
   { id: 'fsimp', name: 'Simplifying fractions', group: 'Number' },
   { id: 'fwhole', name: 'Fractions to whole numbers', group: 'Number' },
   { id: 'simpdiv', name: 'Simplify to divide', group: 'Number' },
   { id: 'pct', name: 'Percentages', group: 'Number' },
   { id: 'round', name: 'Rounding', group: 'Number' },
   { id: 'factors', name: 'Factors and multiples', group: 'Number' },
+  { id: 'numtypes', name: 'Prime, square and triangular numbers', group: 'Number' },
   { id: 'ops', name: 'Order of operations', group: 'Number' },
   { id: 'func', name: 'Function machines', group: 'Number' },
+  { id: 'npatterns', name: 'Number patterns', group: 'Number' },
   { id: 'halfway', name: 'Number lines', group: 'Number' },
+  { id: 'negs', name: 'Negative numbers', group: 'Number' },
   { id: 'area', name: 'Area', group: 'Measurement' },
   { id: 'perim', name: 'Perimeter', group: 'Measurement' },
   { id: 'vol', name: 'Volume', group: 'Measurement' },
   { id: 'units', name: 'Unit conversion', group: 'Measurement' },
   { id: 'time', name: 'Time', group: 'Measurement' },
+  { id: 'timetable', name: 'Timetables', group: 'Measurement' },
   { id: 'angles', name: 'Angles', group: 'Space and Geometry' },
   { id: 'anglereason', name: 'Angle reasoning', group: 'Space and Geometry' },
   { id: 'shapes3', name: '2D and 3D shapes', group: 'Space and Geometry' },
+  { id: 'nets', name: 'Nets of 3D objects', group: 'Space and Geometry' },
   { id: 'symmetry', name: 'Symmetry', group: 'Space and Geometry' },
   { id: 'coords', name: 'Coordinates', group: 'Space and Geometry' },
   { id: 'maps', name: 'Maps and scale', group: 'Space and Geometry' },
@@ -2251,7 +2537,7 @@ let { GEN, TOPICS } = STAGES[stage];
 
 const LEVELS = [null, { cls: 'g', stars: '★' }, { cls: 'o', stars: '★★' }, { cls: 'r', stars: '★★★' }];
 const PLANS = { 12: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], 9: [1, 1, 1, 2, 2, 2, 3, 3, 3], 3: [1, 2, 3] }; // one column per level (4 or 3 per column)
-let count = 9, singleLevel = 1, apkMode = false, tpsMode = false, tpsLevel = 2, tpsPhase = 0;
+let count = 9, singleLevel = 1, apkMode = false, tpsMode = false, weMode = false, fixMode = false, tpsLevel = 2, tpsPhase = 0;
 try { if (localStorage.getItem('bookworkTPSLevel') === '3') tpsLevel = 3; } catch (e) {}
 try { const c = +localStorage.getItem('bookworkCount'); if ([1, 3, 9, 12].includes(c)) count = c; const l = +localStorage.getItem('bookworkLevel'); if ([1, 2, 3].includes(l)) singleLevel = l; } catch (e) {}
 const planFor = () => count === 1 ? [singleLevel] : PLANS[count];
@@ -2261,12 +2547,12 @@ let selected;
 let practise = 'review';
 function loadFocus() {
   practise = 'review';
-  try { const f = localStorage.getItem('bookworkPractiseS' + stage); if (f && GEN[f]) practise = f; } catch (e) {}
+  try { const f = localStorage.getItem('bookworkPractiseS' + stage); if (f && (GEN[f] || f === 'spaced')) practise = f; } catch (e) {}
 }
 function syncMix() {
   const sel = document.getElementById('practiseSel');
-  sel.innerHTML = `<option value="review">Daily review</option><optgroup label="Today's topic">` + TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('') + '</optgroup>';
-  sel.value = practise; sel.classList.toggle('topic-on', practise !== 'review');
+  sel.innerHTML = `<option value="review">Daily review</option><option value="spaced">Spaced review</option><optgroup label="Today's topic">` + TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('') + '</optgroup>';
+  sel.value = practise; sel.classList.toggle('topic-on', practise !== 'review' && practise !== 'spaced');
   try { localStorage.setItem('bookworkPractiseS' + stage, practise); } catch (e) {}
 }
 function loadSelected() {
@@ -2651,7 +2937,12 @@ const APK_MAP = {
   ops: { 3: ['timesFacts', 'divFacts', 'addFacts', 'subFacts'] },
   func: { 2: ['timesFacts', 'addFacts', 'subFacts', 'divFacts'], 3: ['timesFacts', 'addFacts', 'subFacts', 'divFacts'] },
   halfway: { 3: ['skipCount', 'halves', 'compare', 'addFacts'] },
+  negs: { 3: ['countBack', 'compare', 'subFacts', 'between'] },
+  npatterns: { 3: ['skipCount', 'timesFacts', 'addFacts', 'subFacts'] },
+  fracadd: { 3: ['equivFrac', 'timesFacts', 'halfFrac', 'addFacts'] },
+  numtypes: { 3: ['timesFacts', 'divFacts', 'doubles', 'skipCount'] },
   // ---- Measurement ----
+  timetable: { 3: ['bonds60', 'addFacts', 'subFacts', 'skipCount:5'] },
   time: { 1: ['skipCount:5', 'beforeAfter', 'addFacts', 'between'], 2: ['skipCount:5', 'bonds60', 'addFacts', 'subFacts'], 3: ['bonds60', 'addFacts', 'subFacts', 'timesFacts'] },
   measure: { 1: ['compare', 'addFacts', 'subFacts', 'beforeAfter'] },
   area: { 2: ['timesFacts', 'timesFacts', 'rectPerim', 'skipCount'], 3: ['timesFacts', 'timesFacts', 'rectPerim', 'gen:3:mult:1'] },
@@ -2662,6 +2953,7 @@ const APK_MAP = {
   shapes: { 1: ['skipCount:1', 'beforeAfter', 'addFacts', 'compare'] },
   shapes2: { 2: ['addFacts', 'compare', 'skipCount', 'doubles'] },
   shapes3: { 3: ['addFacts', 'subFacts', 'compare', 'skipCount'] },
+  nets: { 3: ['polySides', 'shapeWords', 'addFacts', 'doubles'] },
   angles: { 3: ['subFacts', 'addFacts', 'bonds', 'halves'] },
   anglereason: { 3: ['gen:3:angles:2', 'gen:3:angles:3', 'subFacts', 'addFacts'] },
   symmetry: { 2: ['doubles', 'halves', 'compare', 'skipCount'], 3: ['doubles', 'halves', 'compare', 'compass'] },
@@ -2723,6 +3015,113 @@ function tpsPanel() {
   return el;
 }
 
+
+/* =================== spot the mistake =================== */
+// Each entry builds a worked solution with one deliberate, common error.
+// st = stages it suits, t = topic ids it belongs to (for filtering), L = colour level.
+const workList = lines => `<ol class="work">${lines.map(l => `<li>${l}</li>`).join('')}</ol>`;
+const MISTAKES = [
+  { id: 'carry', st: [2, 3], t: ['add', 'wp'], L: 1, name: 'Addition', make() {
+    let a, b; do { a = R(120, 789); b = R(120, 789); } while ((a % 10) + (b % 10) < 10 || a + b > 999);
+    const d = n => [n % 10, Math.floor(n / 10) % 10, Math.floor(n / 100)], A = d(a), B = d(b), wrong = [0, 1, 2].map(i => (A[i] + B[i]) % 10);
+    return { prob: `${a} + ${b}`, lines: [`Ones. ${A[0]} + ${B[0]} = ${A[0] + B[0]}, write ${wrong[0]}`, `Tens. ${A[1]} + ${B[1]} = ${A[1] + B[1]}, write ${wrong[1]}`, `Hundreds. ${A[2]} + ${B[2]} = ${A[2] + B[2]}`, `Answer ${wrong[2]}${wrong[1]}${wrong[0]}`],
+      a: N(a + b), why: ['The mistake is in step 1.', `${A[0] + B[0]} ones is 1 ten and ${(A[0] + B[0]) % 10} ${(A[0] + B[0]) % 10 === 1 ? 'one' : 'ones'}. The 1 ten must be carried to the tens column.`, `${a} + ${b} = ${a + b}`] }; } },
+  { id: 'subflip', st: [2, 3], t: ['sub', 'wp'], L: 1, name: 'Subtraction', make() {
+    let a, b; do { a = R(400, 989); b = R(110, a - 100); } while (a % 10 >= b % 10 || Math.floor(a / 10) % 10 <= Math.floor(b / 10) % 10);
+    const d = n => [n % 10, Math.floor(n / 10) % 10, Math.floor(n / 100)], A = d(a), B = d(b), w = [B[0] - A[0], A[1] - B[1], A[2] - B[2]];
+    return { prob: `${a} − ${b}`, lines: [`Ones. ${B[0]} − ${A[0]} = ${w[0]}`, `Tens. ${A[1]} − ${B[1]} = ${w[1]}`, `Hundreds. ${A[2]} − ${B[2]} = ${w[2]}`, `Answer ${w[2]}${w[1]}${w[0]}`],
+      a: N(a - b), why: ['The mistake is in step 1. The top digit is smaller, so the numbers were swapped.', `Trade 1 ten for 10 ones. ${A[0] + 10} − ${B[0]} = ${A[0] + 10 - B[0]}, and the tens become ${A[1] - 1} − ${B[1]} = ${A[1] - 1 - B[1]}`, `${a} − ${b} = ${a - b}`] }; } },
+  { id: 'times10', st: [3], t: ['decmult', 'mult', 'units'], L: 1, name: 'Multiplying decimals', make() {
+    const x = rdec(1, 9, 1), k = pick([10, 100]);
+    return { prob: `${dec(x, 1)} × ${k}`, lines: [`To multiply by ${k}, add ${k === 10 ? 'a zero' : 'two zeros'} to the end.`, `${dec(x, 1)} × ${k} = ${dec(x, 1)}${k === 10 ? '0' : '00'}`],
+      a: dec(x * k, 1), why: ['The mistake is in step 1. Adding zeros after the decimal point does not change the number.', `Multiplying by ${k} moves every digit ${k === 10 ? 'one place' : 'two places'} to the left.`, `${dec(x, 1)} × ${k} = ${dec(x * k, 1)}`] }; } },
+  { id: 'decalign', st: [3], t: ['decmult', 'add'], L: 2, name: 'Adding decimals', make() {
+    const a = rdec(2, 9, 1), b = rdec(1, 9, 2), wrong = a + b;
+    return { prob: `${dec(a, 1)} + ${dec(b, 2)}`, lines: ['Line the numbers up on the right.', `${a} + ${b} = ${wrong}`, `Put the point back in. ${dec(wrong, 2)}`],
+      a: dec(a * 10 + b, 2), why: ['The mistake is in step 1. Line up the decimal points, not the right-hand digits.', `${dec(a, 1)} is ${dec(a * 10, 2, true)}. ${dec(a * 10, 2, true)} + ${dec(b, 2)} = ${dec(a * 10 + b, 2)}`] }; } },
+  { id: 'fracdenom', st: [2, 3], t: ['frac', 'fracadd'], L: 1, name: 'Fractions', make() {
+    const d = pick([5, 7, 8, 9, 10, 12]), a = R(1, d - 3), b = R(1, d - 1 - a);
+    return { prob: `${F(a, d)} + ${F(b, d)}`, lines: [`Add the numerators. ${a} + ${b} = ${a + b}`, `Add the denominators. ${d} + ${d} = ${2 * d}`, `Answer ${F(a + b, 2 * d)}`],
+      a: S(a + b, d), why: ['The mistake is in step 2. The denominator tells you the size of the parts. Adding does not change the size of the parts.', `Keep the denominator ${d}. ${F(a, d)} + ${F(b, d)} = ${S(a + b, d)}`] }; } },
+  { id: 'fracrel', st: [3], t: ['frac', 'fracadd'], L: 2, name: 'Fractions', make() {
+    const [d1, d2] = pick([[2, 4], [3, 6], [2, 8], [4, 8], [5, 10], [3, 12], [4, 12]]), a = R(1, d1 - 1), b = R(1, d2 - 1), k = d2 / d1;
+    return { prob: `${F(a, d1)} + ${F(b, d2)}`, lines: [`Add the numerators. ${a} + ${b} = ${a + b}`, `Add the denominators. ${d1} + ${d2} = ${d1 + d2}`, `Answer ${F(a + b, d1 + d2)}`],
+      a: S(a * k + b, d2), why: ['The mistake starts in step 1. The parts are different sizes, so they cannot be added yet.', `Rename ${F(a, d1)} as ${F(a * k, d2)}. Then ${F(a * k, d2)} + ${F(b, d2)} = ${F(a * k + b, d2)}`, `In simplest form ${S(a * k + b, d2)}`] }; } },
+  { id: 'bodmas', st: [3], t: ['ops'], L: 1, name: 'Order of operations', make() {
+    const a = R(3, 20), b = R(2, 9), c = R(2, 9);
+    return { prob: `${a} + ${b} × ${c}`, lines: [`${a} + ${b} = ${a + b}`, `${a + b} × ${c} = ${(a + b) * c}`],
+      a: N(a + b * c), why: ['The mistake is in step 1. Multiply before you add.', `${b} × ${c} = ${b * c}, then ${a} + ${b * c} = ${a + b * c}`] }; } },
+  { id: 'roundup', st: [2, 3], t: ['round'], L: 2, name: 'Rounding', make() {
+    const n = R(1, 8) * 1000 + R(5, 8) * 100 + R(0, 9) * 10 + R(0, 9);
+    const h = Math.floor(n / 100) % 10, ten = Math.floor(n / 10) % 10, right = Math.round(n / 100) * 100;
+    return { prob: `rounding ${N(n)} to the nearest hundred`, lines: [`The hundreds digit is ${h}.`, `${h} is 5 or more, so round up.`, `Answer ${N(Math.ceil(n / 1000) * 1000)}`],
+      a: N(right), why: ['The mistake is in step 2. To round to the nearest hundred, look at the digit to the right of the hundreds, which is the tens digit.', `The tens digit is ${ten}, so ${ten >= 5 ? 'round up' : 'round down'}.`, `${N(n)} rounds to ${N(right)}`] }; } },
+  { id: 'pctdiv', st: [3], t: ['pct'], L: 2, name: 'Percentages', make() {
+    const p = pick([10, 20, 25, 50]), Q = (100 / gcd(100, p)) * R(2, 12), wrong = Q / p;
+    return { prob: `${p}% of ${Q}`, lines: [`${p}% means divide by ${p}.`, `${Q} ÷ ${p} = ${String(wrong)}`],
+      a: N(Q * p / 100), why: ['The mistake is in step 1. Percent means out of 100.', `${p}% = ${S(p, 100)}, so find ${S(p, 100)} of ${Q}. ${Q} ÷ ${100 / p} = ${Q * p / 100}`] }; } },
+  { id: 'units100', st: [2, 3], t: ['units'], L: 1, name: 'Unit conversion', make() {
+    const [big, small] = pick([['km', 'm'], ['kg', 'g'], ['L', 'mL']]), x = rdec(1, 9, 1);
+    return { prob: `changing ${dec(x, 1)} ${big} to ${small}`, lines: [`There are 100 ${small} in 1 ${big}.`, `${dec(x, 1)} × 100 = ${dec(x * 10, 0)} ${small}`],
+      a: `${N(x * 100)} ${small}`, why: ['The mistake is in step 1.', `There are 1000 ${small} in 1 ${big}.`, `${dec(x, 1)} × 1000 = ${N(x * 100)} ${small}`] }; } },
+  { id: 'areaperim', st: [2, 3], t: ['area', 'perim'], L: 1, name: 'Area', make() {
+    const l = R(5, 12), w = R(2, 9);
+    return { prob: `the area of a rectangle ${l} cm long and ${w} cm wide`, lines: [`Add all the sides. ${l} + ${w} + ${l} + ${w} = ${2 * (l + w)}`, `Area ${2 * (l + w)} cm${sq}`],
+      a: `${l * w} cm${sq}`, why: ['The mistake is in step 1. Adding the sides gives the perimeter, the distance around the outside.', `Area = length × width. ${l} × ${w} = ${l * w} cm${sq}`] }; } },
+  { id: 'straight360', st: [3], t: ['angles', 'anglereason'], L: 1, name: 'Angles', make() {
+    const a = R(4, 32) * 5;
+    return { prob: `the missing angle${straightSVG(a, '?', (180 - a) + '°')}`, lines: ['Angles on a straight line add to 360°.', `360 − ${180 - a} = ${180 + a}°`],
+      a: `${a}°`, why: ['The mistake is in step 1. Angles on a straight line add to 180°. Angles at a point add to 360°.', `180 − ${180 - a} = ${a}°`] }; } },
+  { id: 'time100', st: [2, 3], t: ['time', 'timetable'], L: 2, name: 'Time', make() {
+    let h1, m1, h2, m2; do { h1 = R(8, 10); m1 = R(7, 11) * 5; h2 = h1 + R(1, 2); m2 = R(1, 5) * 5; } while (m2 >= m1);
+    const wrong = (h2 * 100 + m2) - (h1 * 100 + m1), d = (h2 * 60 + m2) - (h1 * 60 + m1);
+    return { prob: `how long it is from ${h1}:${pad2(m1)} to ${h2}:${pad2(m2)}`, lines: [`Write the times as numbers. ${h2}.${pad2(m2)} − ${h1}.${pad2(m1)}`, `${h2}.${pad2(m2)} − ${h1}.${pad2(m1)} = ${Math.floor(wrong / 100)}.${pad2(wrong % 100)}`, `Answer ${Math.floor(wrong / 100)} ${Math.floor(wrong / 100) === 1 ? 'hour' : 'hours'} ${wrong % 100} minutes`],
+      a: hm(d), why: ['The mistake is in step 1. Times are not decimals. There are 60 minutes in an hour, not 100.', `Count on. ${h1}:${pad2(m1)} to ${h1 + 1}:00 is ${60 - m1} minutes, then on to ${h2}:${pad2(m2)}.`, `Total ${hm(d)}`] }; } },
+  { id: 'placeholder', st: [3], t: ['mult'], L: 3, name: 'Multiplication', make() {
+    const a = R(13, 48), t = R(1, 4), o = R(2, 9), b = t * 10 + o;
+    return { prob: `${a} × ${b}`, lines: [`${a} × ${o} = ${a * o}`, `${a} × ${t} = ${a * t}`, `${a * o} + ${a * t} = ${a * o + a * t}`],
+      a: N(a * b), why: [`The mistake is in step 2. The ${t} in ${b} is ${t} tens, so it is ${a} × ${t * 10}.`, `${a} × ${t * 10} = ${a * t * 10}`, `${a * o} + ${a * t * 10} = ${a * b}`] }; } },
+  { id: 'deccompare', st: [2, 3], t: ['decs', 'decmult', 'round'], L: 2, name: 'Decimals', make() {
+    const one = R(3, 8); let two; do { two = R(11, one * 10 - 1); } while (two % 10 === 0);
+    return { prob: `which is bigger, 0.${two} or 0.${one}`, lines: [`${two} is bigger than ${one}.`, `So 0.${two} is bigger.`],
+      a: `0.${one}`, why: ['The mistake is in step 1. Compare decimals place by place, starting with the tenths.', `0.${one} = 0.${one}0, and ${one}0 hundredths is more than ${two} hundredths.`, `0.${one} is bigger.`] }; } },
+  { id: 'negwarm', st: [3], t: ['negs'], L: 2, name: 'Negative numbers', make() {
+    const a = R(1, 5), b = R(a + 2, 12);
+    return { prob: `which is warmer, −${a}°C or −${b}°C`, lines: [`${b} is bigger than ${a}.`, `So −${b}°C is warmer.`],
+      a: `−${a}°C`, why: ['The mistake is in step 2. Below zero, a bigger number means further below zero, which is colder.', `−${a}°C is closer to zero, so it is warmer.`] }; } },
+  { id: 'fracof', st: [2, 3], t: ['frac'], L: 2, name: 'Fractions', make() {
+    const d = pick([3, 4, 5, 6, 8]); let n; do { n = R(2, d - 1); } while (gcd(n, d) !== 1); const Q = d * R(3, 12);
+    return { prob: `${F(n, d)} of ${Q}`, lines: [`Find ${F(1, d)} first. ${Q} ÷ ${d} = ${Q / d}`, `Answer ${Q / d}`],
+      a: N(Q / d * n), why: [`The mistake is in step 2. ${Q / d} is only ${F(1, d)} of ${Q}.`, `${F(n, d)} is ${n} lots of ${F(1, d)}. ${Q / d} × ${n} = ${Q / d * n}`] }; } },
+  { id: 'remainder', st: [2, 3], t: ['div', 'wp'], L: 3, name: 'Division', make() {
+    const per = R(3, 6), n = per * R(4, 9) + R(1, per - 1), q = Math.floor(n / per), r = n % per;
+    return { prob: `this problem. ${n} students go on an excursion. Each car takes ${per} students. How many cars are needed?`, lines: [`${n} ÷ ${per} = ${q} remainder ${r}`, `So ${q} cars are needed.`],
+      a: `${q + 1} cars`, why: [`The mistake is in step 2. The remainder means ${r} ${r === 1 ? 'student is' : 'students are'} left over, and they still need a car.`, `${q} + 1 = ${q + 1} cars`] }; } }
+];
+function mistakeProblem(m, avoid) {
+  let p, tries = 0;
+  do { p = m.make(); tries++; } while (avoid && avoid.has(p.prob) && tries < 10);
+  const nm = pick(names);
+  const dg = (p.prob.match(/<div class="dg[\s\S]*?<\/svg><\/div>/) || [''])[0], txt = p.prob.replace(dg, '');
+  return { q: `${nm} worked out ${txt}. Find the mistake and fix it.${dg}${workList(p.lines)}`, a: p.a, s: p.why, level: m.L, topicId: m.t[0], topicName: m.name, fix: m.id, prob: p.prob,
+    regen: () => mistakeProblem(m, new Set(problems.map(x => x.prob))) };
+}
+function mistakesFor() {
+  const ok = MISTAKES.filter(m => m.st.includes(stage));
+  if (!ok.length) return [];
+  const focus = topicFocus();
+  if (focus) { const f = ok.filter(m => m.t.includes(focus)); if (f.length) return f; }
+  const sel = ok.filter(m => m.t.some(t => selected.has(t)));
+  return sel.length >= 3 ? sel : ok;
+}
+function generateFix() {
+  const pool = mistakesFor();
+  if (!pool.length) { problems = []; return; }
+  let bag = [];
+  problems = Array.from({ length: 6 }, () => { if (!bag.length) bag = shuffle(pool); return mistakeProblem(bag.pop(), new Set(problems.map(x => x.prob))); });
+  problems.sort((x, y) => x.level - y.level);
+}
+
 /* =================== problem set =================== */
 const grid = document.getElementById('grid');
 let problems = [];
@@ -2732,26 +3131,80 @@ function makeProblem(level, topicId, avoid) {
   do { p = GEN[topicId](level); tries++; } while (avoid.has(p.q) && tries < 20);
   return Object.assign(p, { level, topicId });
 }
-function generate() {
-  if (apkMode) {
-    if (practise === 'review' || !GEN[practise]) problems = []; else generateAPK();
-    render(); return;
+const anyMode = () => apkMode || tpsMode || weMode || fixMode;
+// the single topic being practised today, or null for Daily review / Spaced review
+const topicFocus = () => practise !== 'review' && practise !== 'spaced' && GEN[practise] ? practise : null;
+
+/* ---------- spaced review: log when each topic is taught, bring it back later ---------- */
+// Topics are logged when they are used as Today's topic. Spaced review picks topics last seen a week or more ago,
+// most overdue first, so learning comes back at growing gaps (about 2, 4 and 8 weeks as the term goes on).
+const DAY = 864e5, todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }, daysSince = d => Math.floor((Date.parse(todayStr()) - Date.parse(d)) / DAY);
+function taughtLog() { try { return JSON.parse(localStorage.getItem('bookworkTaughtS' + stage) || '{}') || {}; } catch (e) { return {}; } }
+function saveTaught(log) { try { localStorage.setItem('bookworkTaughtS' + stage, JSON.stringify(log)); } catch (e) {} }
+function logTaught(id) { const log = taughtLog(); log[id] = Object.assign(log[id] || {}, { t: todayStr() }); saveTaught(log); }
+function spacedPick() {
+  const log = taughtLog();
+  const due = Object.keys(log).filter(id => GEN[id] && log[id].t && daysSince(log[id].t) >= 7)
+    .map(id => ({ id, taught: daysSince(log[id].t), seen: daysSince(log[id].r && log[id].r > log[id].t ? log[id].r : log[id].t) }))
+    .filter(x => x.seen >= 7 || (log[x.id].r === todayStr())).sort((a, b) => b.seen - a.seen).slice(0, 4); // today's picks stay put if you generate again
+  return due;
+}
+const agoText = d => d < 14 ? `${d} days ago` : `${Math.round(d / 7)} weeks ago`;
+let modeNote = '';
+
+/* ---------- worked example pairs ---------- */
+function generateWE() {
+  const used = new Set(), pool = topicPool();
+  problems = [];
+  [1, 2, 3].forEach(level => {
+    const topicId = topicFocus() || pick(pool);
+    const ex = makeProblem(level, topicId, used); used.add(ex.q); ex.kind = 'ex';
+    const turn = makeProblem(level, topicId, used); used.add(turn.q); turn.kind = 'turn';
+    problems.push(ex, turn);
+  });
+}
+// topics to draw from when no single topic is chosen
+function topicPool() {
+  if (practise === 'spaced') {
+    const due = spacedPick();
+    if (due.length) {
+      const log = taughtLog(); due.forEach(x => { log[x.id].r = todayStr(); }); saveTaught(log);
+      modeNote = `<b>Spaced review</b><span>${due.map(x => `${TOPICS.find(t => t.id === x.id).name} (taught ${agoText(x.taught)})`).join(' · ')}</span>`;
+      return due.map(x => x.id);
+    }
+    modeNote = `<b>Spaced review</b><span>No topics are due yet. A topic is logged each time you choose it under Today's topic, and comes back here a week or more later. For now this uses your ticked topics.</span>`;
   }
   if (!selected.size) { selected = new Set(TOPICS.map(t => t.id)); renderChips(); }
+  return [...selected];
+}
+
+function generate() {
+  modeNote = ''; tallies = []; tallySaved = false;
+  if (topicFocus() && !apkMode) logTaught(practise);
+  if (apkMode) {
+    if (!topicFocus()) problems = []; else generateAPK();
+    render(); return;
+  }
   if (tpsMode) {
-    const topic = practise !== 'review' && GEN[practise] ? practise : pick([...selected]);
+    const topic = topicFocus() || pick(topicPool());
     problems = [makeProblem(tpsLevel, topic, new Set())];
     tpsPhase = 0;
     render(); return;
   }
-  const pool = [...selected];
-  let bag = [];
+  if (weMode) { generateWE(); render(); return; }
+  if (fixMode) {
+    generateFix();
+    if (!problems.length) modeNote = '<b>Spot the mistake</b><span>Spot the mistake is set up for Stages 2 and 3.</span>';
+    render(); return;
+  }
   const used = new Set();
   const plan = planFor();
-  if (practise !== 'review' && GEN[practise]) {
+  if (topicFocus()) {
     problems = plan.map(level => { const p = makeProblem(level, practise, used); used.add(p.q); return p; });
     render(); return;
   }
+  const pool = topicPool();
+  let bag = [];
   problems = plan.map((level, i) => {
     if (!bag.length) bag = shuffle(pool);
     // avoid the same topic twice in a row where possible
@@ -2764,44 +3217,95 @@ function generate() {
 }
 function render() {
   grid.innerHTML = '';
-  grid.className = 'grid' + (apkMode ? ' napk' : tpsMode ? ' n1 ntps' : count === 1 ? ' n1' : count === 3 ? ' n3' : count === 9 ? ' n12 n9' : ' n12');
+  grid.className = 'grid' + (apkMode ? ' napk' : tpsMode ? ' n1 ntps' : weMode ? ' nwe' : fixMode ? ' nfix' : count === 1 ? ' n1' : count === 3 ? ' n3' : count === 9 ? ' n12 n9' : ' n12');
   if (tpsMode) grid.appendChild(tpsPanel());
   if (apkMode) {
     const head = document.createElement('div'); head.className = 'apk-head';
-    head.innerHTML = practise === 'review' || !GEN[practise]
+    head.innerHTML = !topicFocus()
       ? '<b>Activate prior knowledge</b><span>Choose a topic in the “What are we practising?” list. APK questions are about the skills that topic needs.</span>'
       : `<b>Activate prior knowledge</b><span>Skills you need for ${TOPICS.find(t => t.id === practise).name}</span>`;
     grid.appendChild(head);
   }
+  const note = document.getElementById('modeNote');
+  note.innerHTML = modeNote; note.hidden = !modeNote;
   problems.forEach((p, i) => grid.appendChild(cardFor(p, i)));
   if (tpsMode && tpsPhase >= 3) grid.querySelectorAll('.card').forEach(c => c.classList.add('show'));
   allShown = false; document.getElementById('revealAll').textContent = 'Reveal all';
+  syncTallyBar();
 }
 function cardFor(p, i) {
   const lv = p.apk ? { cls: 'p', stars: 'APK' } : LEVELS[p.level];
   const topic = p.topicName || TOPICS.find(t => t.id === p.topicId).name;
+  const label = p.kind === 'ex' ? 'Worked example · ' + topic : p.kind === 'turn' ? 'Your turn · ' + topic : p.fix ? 'Spot the mistake · ' + topic : topic;
+  const numTxt = p.kind === 'ex' ? 'Eg' : p.kind === 'turn' ? String(i / 2 + 0.5) : String(i + 1);
   const card = document.createElement('div');
-  card.className = 'card ' + lv.cls;
+  card.className = 'card ' + lv.cls + (p.kind === 'ex' ? ' ex show' : '') + (p.fix ? ' fix' : '');
   card.innerHTML =
-    `<div class="num">${i + 1}<small>${lv.stars}</small></div>
+    `<div class="num">${numTxt}<small>${lv.stars}</small></div>
      <div class="body">
-       <div class="topic">${topic}</div>
+       <div class="topic">${label}</div>
        <div class="q">${emph(p.q)}</div>
-       <div class="ans"><ol>${p.s.map(x => '<li>' + x + '</li>').join('')}</ol><div class="final">Answer &nbsp;${p.a}</div></div>
+       <div class="ans"><ol>${p.s.map(x => '<li>' + x + '</li>').join('')}</ol><div class="final">${p.fix ? 'Correct answer' : 'Answer'} &nbsp;${p.a}</div></div>
+       ${p.kind === 'ex' ? '' : `<div class="tally"><span>Correct</span><button data-t="-1" aria-label="One fewer correct">−</button><b>${tallies[i] || 0}</b><button data-t="1" aria-label="One more correct">+</button><span class="pct"></span></div>`}
        <div class="controls"><button data-a="show">Show answer</button><button data-a="new">New problem</button></div>
      </div>`;
   const showBtn = card.querySelector('[data-a="show"]');
   showBtn.onclick = () => { card.classList.toggle('show'); showBtn.textContent = card.classList.contains('show') ? 'Hide answer' : 'Show answer'; };
   card.querySelector('[data-a="new"]').onclick = () => {
     const used = new Set(problems.map(x => x.q));
-    problems[i] = p.regen ? p.regen() : makeProblem(p.level, p.topicId, used);
+    const np = p.regen ? p.regen() : makeProblem(p.level, p.topicId, used);
+    if (p.kind) np.kind = p.kind;
+    problems[i] = np; tallies[i] = 0;
     card.replaceWith(cardFor(problems[i], i));
   };
+  card.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    tallies[i] = Math.max(0, Math.min(classSize, (tallies[i] || 0) + +b.dataset.t)); tallySaved = false;
+    card.querySelector('.tally b').textContent = tallies[i]; tallyPct(card, i); syncTallyBar();
+  });
+  tallyPct(card, i);
   return card;
 }
 
-let allShown = false;
-document.getElementById('revealAll').onclick = () => {
+/* ---------- results capture: how many got each question right ---------- */
+// Counts only, no student names. History stays in this browser until exported as a CSV file.
+let tallies = [], tallySaved = false, tallyOn = false, classSize = 30;
+try { tallyOn = localStorage.getItem('bookworkTally') === '1'; const cs = +localStorage.getItem('bookworkClassSize'); if (cs >= 1 && cs <= 60) classSize = cs; } catch (e) {}
+function tallyPct(card, i) { const el = card.querySelector('.tally .pct'); if (el) el.textContent = Math.round(100 * (tallies[i] || 0) / classSize) + '%'; }
+function resultsHistory() { try { return JSON.parse(localStorage.getItem('bookworkResults') || '[]') || []; } catch (e) { return []; } }
+const plainText = html => html.replace(/<div class="dg[\s\S]*?<\/svg><\/div>/g, ' [diagram] ').replace(/<table[\s\S]*?<\/table>/g, ' [table] ').replace(/<ol class="work">[\s\S]*?<\/ol>/g, ' [worked solution] ')
+  .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, ' $1/$2 ').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+function saveTallies() {
+  const hist = resultsHistory(), now = new Date(), focus = topicFocus() ? TOPICS.find(t => t.id === practise).name : practise === 'spaced' ? 'Spaced review' : 'Daily review';
+  const modeName = apkMode ? 'APK' : tpsMode ? 'Think-Pair-Share' : weMode ? 'Worked examples' : fixMode ? 'Spot the mistake' : count + ' questions';
+  problems.forEach((p, i) => {
+    if (p.kind === 'ex') return;
+    hist.push({ date: todayStr(), time: now.toTimeString().slice(0, 5), stage, focus, mode: modeName, n: p.kind === 'turn' ? i / 2 + 0.5 : i + 1, level: p.apk ? 'APK' : ['', 'Green', 'Orange', 'Red'][p.level],
+      topic: p.topicName || TOPICS.find(t => t.id === p.topicId).name, question: plainText(p.q), answer: plainText(String(p.a)), correct: tallies[i] || 0, size: classSize });
+  });
+  try { localStorage.setItem('bookworkResults', JSON.stringify(hist)); tallySaved = true; } catch (e) { alert('Could not save. Export the CSV, clear the history, then try again.'); }
+  syncTallyBar();
+}
+function exportResults() {
+  const hist = resultsHistory(); if (!hist.length) return;
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ['Date', 'Time', 'Stage', 'Focus', 'Mode', 'Question', 'Level', 'Topic', 'Question text', 'Answer', 'Correct', 'Class size', 'Percent correct'];
+  const rows = hist.map(r => [r.date, r.time, r.stage, r.focus, r.mode, r.n, r.level, r.topic, r.question, r.answer, r.correct, r.size, Math.round(100 * r.correct / r.size)].map(q).join(','));
+  const blob = new Blob(['﻿' + [head.map(q).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bookwork-results-${todayStr()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+let clearArmed = null;
+function syncTallyBar() {
+  document.body.classList.toggle('tally-on', tallyOn);
+  document.getElementById('tallyBtn').classList.toggle('on', tallyOn);
+  const bar = document.getElementById('tallyBar'); bar.hidden = !tallyOn;
+  if (!tallyOn) return;
+  const n = resultsHistory().length;
+  document.getElementById('tSave').textContent = tallySaved ? 'Saved ✓' : 'Save results';
+  document.getElementById('tExport').textContent = `Export CSV (${n} saved)`;
+  document.getElementById('tExport').disabled = !n;
+}
+
+let allShown = false;document.getElementById('revealAll').onclick = () => {
   allShown = !allShown;
   grid.querySelectorAll('.card').forEach(c => {
     c.classList.toggle('show', allShown);
@@ -2879,12 +3383,12 @@ document.getElementById('allOff').onclick = () => { selected = new Set(); saveTo
 
 function syncControls() {
   document.querySelectorAll('#stageSeg button').forEach(b => b.classList.toggle('on', +b.dataset.s === stage));
-  document.querySelectorAll('#countSeg button').forEach(b => b.classList.toggle('on', b.dataset.n === 'apk' ? apkMode : b.dataset.n === 'tps' ? tpsMode : !apkMode && !tpsMode && +b.dataset.n === count));
+  document.querySelectorAll('#countSeg button').forEach(b => b.classList.toggle('on', b.dataset.n === 'apk' ? apkMode : b.dataset.n === 'tps' ? tpsMode : b.dataset.n === 'we' ? weMode : b.dataset.n === 'fix' ? fixMode : !anyMode() && +b.dataset.n === count));
   document.querySelectorAll('#levelSeg button').forEach(b => {
     b.classList.toggle('on', +b.dataset.l === (tpsMode ? tpsLevel : singleLevel));
     b.style.display = tpsMode && b.dataset.l === '1' ? 'none' : '';
   });
-  document.getElementById('levelSeg').classList.toggle('show', tpsMode || (count === 1 && !apkMode));
+  document.getElementById('levelSeg').classList.toggle('show', tpsMode || (count === 1 && !anyMode()));
   document.getElementById('gen').textContent = 'Generate';
   try { localStorage.setItem('bookworkCount', count); localStorage.setItem('bookworkLevel', singleLevel); } catch (e) {}
 }
@@ -2894,8 +3398,8 @@ document.querySelectorAll('#stageSeg button').forEach(b => b.onclick = () => {
   loadSelected(); loadFocus(); syncMix(); renderChips(); syncControls(); generate();
 });
 document.querySelectorAll('#countSeg button').forEach(b => b.onclick = () => {
-  apkMode = b.dataset.n === 'apk'; tpsMode = b.dataset.n === 'tps';
-  if (!apkMode && !tpsMode) count = +b.dataset.n;
+  apkMode = b.dataset.n === 'apk'; tpsMode = b.dataset.n === 'tps'; weMode = b.dataset.n === 'we'; fixMode = b.dataset.n === 'fix';
+  if (!anyMode()) count = +b.dataset.n;
   syncControls(); generate();
 });
 document.querySelectorAll('#levelSeg button').forEach(b => b.onclick = () => {
@@ -2904,13 +3408,29 @@ document.querySelectorAll('#levelSeg button').forEach(b => b.onclick = () => {
   syncControls(); generate();
 });
 
+/* ---------- results bar ---------- */
+document.getElementById('tallyBtn').onclick = () => { tallyOn = !tallyOn; try { localStorage.setItem('bookworkTally', tallyOn ? '1' : '0'); } catch (e) {} syncTallyBar(); };
+const tClass = document.getElementById('tClass'); tClass.value = classSize;
+tClass.onchange = () => { classSize = Math.max(1, Math.min(60, Math.round(+tClass.value) || 30)); tClass.value = classSize; try { localStorage.setItem('bookworkClassSize', classSize); } catch (e) {} grid.querySelectorAll('.card').forEach((c, i) => tallyPct(c, i)); };
+document.getElementById('tSave').onclick = saveTallies;
+document.getElementById('tExport').onclick = exportResults;
+document.getElementById('tClear').onclick = e => {
+  const b = e.currentTarget;
+  if (!clearArmed) { b.textContent = 'Tap again to clear'; clearArmed = setTimeout(() => { clearArmed = null; b.textContent = 'Clear history'; }, 3000); return; }
+  clearTimeout(clearArmed); clearArmed = null; try { localStorage.removeItem('bookworkResults'); } catch (err) {} b.textContent = 'Clear history'; syncTallyBar();
+};
+
 /* =================== print in the pre/post test format =================== */
+const printable = () => problems.filter(p => p.kind !== 'ex');
 function printHTML() {
+  const problems = printable();
   const codesOn = document.getElementById('optCodes').checked, keyOn = document.getElementById('optKey').checked;
-  const stageName = 'Stage ' + stage, focusName = practise !== 'review' && GEN[practise] ? ` · ${TOPICS.find(t => t.id === practise).name}` : ' · Daily review';
+  const stageName = 'Stage ' + stage, focusName = topicFocus() ? ` · ${TOPICS.find(t => t.id === practise).name}` : practise === 'spaced' ? ' · Spaced review' : ' · Daily review';
   const LEVEL_NAME = [null, 'Green ★', 'Orange ★★', 'Red ★★★'];
   const block = (p, i) => { const dgs = (p.q.match(/<div class="dg[\s\S]*?<\/svg><\/div>/g) || []).join(''), txt = p.q.replace(/<div class="dg[\s\S]*?<\/svg><\/div>/g, ''); return `<div class="pq"><div class="pq-main"><b>${i + 1}.</b> ${emph(txt)}</div>${dgs ? `<div class="pq-dg">${dgs}</div>` : ''}<div class="pq-score"><div class="tc"><span>✓</span><span>✗</span></div>${codesOn ? '<div class="codes"><span>R</span><span>T</span><span>P</span><span>E</span></div>' : ''}</div></div>`; };
-  const pagesIdx = problems.length > 6 ? [[0, 6], [6, problems.length]] : [[0, problems.length]];
+  // timetables are tall, so fewer per page; questions are spread evenly so no page holds a lone question
+  const maxPer = problems.some(p => /<table/.test(p.q)) ? 4 : 6, nPages = Math.max(1, Math.ceil(problems.length / maxPer)), per = Math.ceil(problems.length / nPages), pagesIdx = [];
+  for (let i = 0; i < problems.length; i += per) pagesIdx.push([i, Math.min(problems.length, i + per)]);
   const total = problems.length;
   let html = '';
   pagesIdx.forEach(([a, b], pi) => {
