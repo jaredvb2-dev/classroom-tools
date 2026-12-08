@@ -658,7 +658,7 @@ function triSVG(b, c, ext, marks, ticks) {
     if (m.lab) { const [lx, ly] = pt(cx, cy, r + 30, (m.from + m.to) / 2); s += TX(lx, ly + 10, m.lab, 'middle', 30); pts.push([lx - 34, ly - 18], [lx + 34, ly + 18]); }
   });
   (ticks || []).forEach(([u, v]) => { // equal-side mark on side u-v
-    const [x0, y0] = V[u], [x1, y1] = V[v], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len * 10, ny = (x1 - x0) / len * 10;
+    const [x0, y0] = V[u], [x1, y1] = V[v], mx = x0 + (x1 - x0) * 0.6, my = y0 + (y1 - y0) * 0.6, len = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len * 10, ny = (x1 - x0) / len * 10;
     s += `<line x1="${r1(mx - nx)}" y1="${r1(my - ny)}" x2="${r1(mx + nx)}" y2="${r1(my + ny)}" stroke="#000" stroke-width="3"/>`;
   });
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), pad = 12, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
@@ -2085,7 +2085,7 @@ anglereason(L) {
     if (k === 1) { pair(6, 16); const a = 180 - b - c;
       return { q: `Two sides of the triangle are extended so the lines cross. Find the angle marked ?${triSVG(b, c, ['Cbase', 'CA'], [iB(b, b + '°'), voC(c, c + '°'), iA(b, c, '?')])}`, a: `${a}°`,
         s: [`Vertically opposite angles are equal, so the inside angle at the right corner is ${c}°.`, 'The angles in a triangle add to 180°.', `180 − ${b} − ${c} = ${a}°`] }; }
-    const base = R(8, 15) * 5, apex = 180 - 2 * base, giveApex = Math.random() < .5;
+    const base = R(8, 13) * 5, apex = 180 - 2 * base, giveApex = Math.random() < .5;
     return { q: `This is an isosceles triangle. The marked sides are equal. Find the angle marked ?${triSVG(base, base, [], giveApex ? [iA(base, base, apex + '°'), iB(base, '?')] : [iB(base, base + '°'), iA(base, base, '?')], [['A', 'B'], ['A', 'C']])}`,
       a: `${giveApex ? base : apex}°`,
       s: giveApex ? ['An isosceles triangle has two equal angles at the bottom of the equal sides.', `180 − ${apex} = ${180 - apex}`, `${180 - apex} ÷ 2 = ${base}°`]
@@ -2098,7 +2098,7 @@ anglereason(L) {
   if (k === 1) { pair(7, 13); const eB = 180 - b, x = b + c; // 35–65° keeps the four-line diagram open and readable
     return { q: `Sides of the triangle are extended. Find the angle marked ?${triSVG(b, c, ['Bbase', 'Cbase', 'CA', 'BA'], [xB(b, eB + '°'), voC(c, c + '°'), xA(b, c, '?')])}`, a: `${x}°`,
       s: [`Straight line on the left. 180 − ${eB} = ${b}°`, `Vertically opposite angles are equal, so the right corner inside is ${c}°.`, `Triangle angle sum. The top inside angle is 180 − ${b} − ${c} = ${180 - x}°`, `Straight line at the top. 180 − ${180 - x} = ${x}°`] }; }
-  if (k === 2) { const base = R(9, 16) * 5, e = 180 - base, apex = 180 - 2 * base;
+  if (k === 2) { const base = R(9, 13) * 5, e = 180 - base, apex = 180 - 2 * base;
     return { q: `This is an isosceles triangle. The marked sides are equal and the base is extended. Find the angle marked ?${triSVG(base, base, ['Cbase'], [xC(base, e + '°'), iA(base, base, '?')], [['A', 'B'], ['A', 'C']])}`, a: `${apex}°`,
       s: [`Straight line. 180 − ${e} = ${base}°`, `Isosceles, so the other bottom angle is also ${base}°.`, `Triangle angle sum. 180 − ${base} − ${base} = ${apex}°`] }; }
   b = 90; c = R(6, 12) * 5; const a = 90 - c, e = 180 - a;
