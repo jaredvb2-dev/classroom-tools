@@ -168,6 +168,7 @@
   .grid.n3 .dg.shape-dg svg, .grid.n3 .dg.angle-dg svg, .grid.n3 .dg.grid-dg svg { height: 200px; }
   .grid.n1 .dg.shape-dg svg, .grid.n1 .dg.angle-dg svg, .grid.n1 .dg.grid-dg svg { height: 320px; }
   .grid.n3 .dg svg { height: 170px; } .grid.n3 .dg.clock-dg svg { height: 230px; } .grid.n3 .dg.bar-dg svg { height: 90px; } .grid.n3 .dg.nl-dg svg { height: auto; max-width: 100%; }
+  .dg.tri-dg svg { height: 200px; max-width: 100%; } .grid.n12 .dg.tri-dg svg { height: 165px; } .grid.n3 .dg.tri-dg svg { height: 250px; } .grid.n1 .dg.tri-dg svg { height: 360px; }
   .grid.n1 .dg svg { height: 260px; } .grid.n1 .dg.clock-dg svg { height: 340px; } .grid.n1 .dg.bar-dg svg { height: 130px; } .grid.n1 .dg.nl-dg svg { height: auto; max-width: 820px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { font-size: 18px; padding: 8px 14px; border: 3px solid #000; border-radius: 30px; background: #fff; font-weight: bold; }
@@ -632,6 +633,39 @@ function pointSVG(dirs, labs) {
   return SVG(300, 240, s, 'angle-dg');
 }
 
+/* triangle with optional protruding lines. b and c are the interior angles at the base corners B (left) and C (right).
+   marks: list of { at: 'A'|'B'|'C', from, to, lab } arcs (degrees, measured at that vertex), or { at, right: true, from } for a square corner.
+   ext: which sides to extend: 'Cbase' (base past C), 'Bbase' (base past B), 'CA' (side AC past C), 'BA' (side BA past A), 'CAtop' (side CA past A) */
+function triSVG(b, c, ext, marks, ticks) {
+  const rad = d => d * Math.PI / 180, cot = d => d === 90 ? 0 : 1 / Math.tan(rad(d)), L = Math.min(300, 165 * (cot(b) + cot(c))), h = L / (cot(b) + cot(c)); // tall triangles get a shorter base, so every triangle is the same height or less
+  const V = { B: [0, 0], C: [L, 0], A: [h * cot(b), -h] };
+  const P = (v, len, d) => [V[v][0] + len * Math.cos(rad(d)), V[v][1] - len * Math.sin(rad(d))];
+  const E = 80, lines = [[V.B, V.C], [V.C, V.A], [V.A, V.B]];
+  if (ext.includes('Cbase')) lines.push([V.C, P('C', E, 0)]);
+  if (ext.includes('Bbase')) lines.push([V.B, P('B', E, 180)]);
+  if (ext.includes('CA')) lines.push([V.C, P('C', E, -c)]);
+  if (ext.includes('BA')) lines.push([V.A, P('A', E, b)]);
+  if (ext.includes('CAtop')) lines.push([V.A, P('A', E, 180 - c)]);
+  const pts = lines.flat(); let s = '';
+  lines.forEach(([[x0, y0], [x1, y1]]) => { s += `<line x1="${r1(x0)}" y1="${r1(y0)}" x2="${r1(x1)}" y2="${r1(y1)}" stroke="#000" stroke-width="3" stroke-linecap="round"/>`; });
+  (marks || []).forEach(m => {
+    const [cx, cy] = V[m.at];
+    if (m.right) { const k = 18, [ax, ay] = P(m.at, k, m.from), [bx, by] = P(m.at, k, m.from + 90), [qx, qy] = P(m.at, k * Math.SQRT2, m.from + 45);
+      s += `<polyline points="${r1(ax)},${r1(ay)} ${r1(qx)},${r1(qy)} ${r1(bx)},${r1(by)}" fill="none" stroke="#000" stroke-width="2"/>`; return; }
+    const span = m.to - m.from, r = span < 45 ? 46 : span < 70 ? 38 : 30;
+    const [x0, y0] = pt(cx, cy, r, m.from), [x1, y1] = pt(cx, cy, r, m.to);
+    s += `<path d="M${r1(x0)},${r1(y0)} A${r},${r} 0 ${span > 180 ? 1 : 0} 0 ${r1(x1)},${r1(y1)}" fill="none" stroke="#000" stroke-width="2"/>`;
+    if (m.lab) { const [lx, ly] = pt(cx, cy, r + 30, (m.from + m.to) / 2); s += TX(lx, ly + 10, m.lab, 'middle', 30); pts.push([lx - 34, ly - 18], [lx + 34, ly + 18]); }
+  });
+  (ticks || []).forEach(([u, v]) => { // equal-side mark on side u-v
+    const [x0, y0] = V[u], [x1, y1] = V[v], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len * 10, ny = (x1 - x0) / len * 10;
+    s += `<line x1="${r1(mx - nx)}" y1="${r1(my - ny)}" x2="${r1(mx + nx)}" y2="${r1(my + ny)}" stroke="#000" stroke-width="3"/>`;
+  });
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), pad = 12, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
+  const W = Math.max(...xs) + pad - minX, H = Math.max(...ys) + pad - minY;
+  return SVG(r1(W), r1(H), `<g transform="translate(${r1(-minX)},${r1(-minY)})">${s}</g>`, 'angle-dg tri-dg');
+}
+
 
 /* ---------- Phase 3: bar models and graphs ---------- */
 const BOXT = (x, y, w, h, lab, fill, dash) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${h}" fill="${fill || '#fff'}" stroke="#000" stroke-width="3"${dash ? ' stroke-dasharray="7 5"' : ''}/>` + (lab !== '' ? TX(x + w / 2, y + h / 2 + 8, lab) : '');
@@ -1020,7 +1054,7 @@ const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
 const VOCAB = ['highest common factor', 'lowest common multiple', 'common factors', 'perpendicular height', 'simplest form', 'expanded form', '24-hour time', '12-hour time', 'digital time',
   'quarter past', 'quarter to', 'half past', "o'clock", 'smallest to largest', 'equally likely', 'most likely', 'least likely', 'more likely', 'shared equally', 'equal groups', 'equal rows', 'equal teams', 'number line',
   'sale price', 'nearest whole number', 'nearest ten thousand', 'nearest thousand', 'nearest hundred', 'nearest ten', 'decimal places', 'decimal place', 'three quarters', 'one quarter', 'one eighth',
-  'more than', 'less than', 'grid reference', 'coordinates', 'x-axis', 'y-axis', 'lines of symmetry', 'line of symmetry', 'rotational symmetry', 'order of rotational symmetry', 'parallel sides', 'right angles', 'vertices', 'edges', 'quadrilateral', 'equilateral', 'isosceles', 'scalene', 'right-angled', 'scale bar', 'north', 'south', 'east', 'west', 'whole', 'times as many', 'most popular', 'least popular', 'difference', 'fewer', 'in each', 'equally', 'right angle', 'straight line', 'at a point', 'vertically opposite', 'acute', 'obtuse', 'reflex', 'composite', 'square unit', 'rectangular prism', 'multiplication fact', 'multiples', 'factors', 'prime', 'composite', 'decimal', 'fraction', 'percentage', 'probability', 'hundredths', 'tenths', 'thousands', 'hundreds', 'tens', 'ones',
+  'more than', 'less than', 'grid reference', 'coordinates', 'x-axis', 'y-axis', 'lines of symmetry', 'line of symmetry', 'rotational symmetry', 'order of rotational symmetry', 'parallel sides', 'right angles', 'vertices', 'edges', 'quadrilateral', 'equilateral', 'isosceles', 'scalene', 'right-angled', 'scale bar', 'north', 'south', 'east', 'west', 'whole', 'times as many', 'most popular', 'least popular', 'difference', 'fewer', 'in each', 'equally', 'right angle', 'straight line', 'at a point', 'vertically opposite', 'isosceles triangle', 'extended', 'acute', 'obtuse', 'reflex', 'composite', 'square unit', 'rectangular prism', 'multiplication fact', 'multiples', 'factors', 'prime', 'composite', 'decimal', 'fraction', 'percentage', 'probability', 'hundredths', 'tenths', 'thousands', 'hundreds', 'tens', 'ones',
   'digit', 'value', 'perimeter', 'area', 'volume', 'array', 'rows', 'groups', 'altogether', 'total', 'halfway', 'odd', 'even', 'halves', 'half', 'quarters', 'quarter', 'eighths', 'eighth', 'flat faces', 'flat face', 'faces', 'corners', 'sides',
   'certain', 'likely', 'unlikely', 'impossible', 'change', 'rule', 'input', 'output', 'regular', 'base', 'width', 'shaded', 'remainder', 'longer', 'bigger'];
 const VOCAB_RE = new RegExp('(^|[^A-Za-z0-9-])(' + VOCAB.slice().sort((a, b) => b.length - a.length).map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi');
@@ -2024,6 +2058,54 @@ angles(L) {
     s: opp ? ['Vertically opposite angles are equal.', `So the missing angle is ${t}°.`] : ['The two angles sit on a straight line, so they add to 180°.', `180 − ${t} = ${180 - t}°`] };
 },
 
+// Angle reasoning: chains known angle facts (triangle angle sum, straight line, vertically opposite, isosceles) on triangles with protruding lines.
+anglereason(L) {
+  const T = (b, c) => b + c <= 150 && b >= 25 && c >= 25;
+  const iB = (b, lab) => ({ at: 'B', from: 0, to: b, lab }), iC = (c, lab) => ({ at: 'C', from: 180 - c, to: 180, lab }), iA = (b, c, lab) => ({ at: 'A', from: 180 + b, to: 360 - c, lab });
+  const xC = (c, lab) => ({ at: 'C', from: 0, to: 180 - c, lab }), xB = (b, lab) => ({ at: 'B', from: b, to: 180, lab }), voC = (c, lab) => ({ at: 'C', from: -c, to: 0, lab }), xA = (b, c, lab) => ({ at: 'A', from: -c, to: b, lab });
+  let b, c;
+  const pair = (lo, hi) => { do { b = R(lo, hi) * 5; c = R(lo, hi) * 5; } while (!T(b, c)); };
+  if (L === 1) {
+    const k = R(0, 2);
+    if (k === 0) { pair(6, 16); const a = 180 - b - c;
+      return { q: `Find the missing angle in the triangle.${triSVG(b, c, [], [iB(b, b + '°'), iC(c, c + '°'), iA(b, c, '?')])}`, a: `${a}°`,
+        s: ['The angles in a triangle add to 180°.', `${b} + ${c} = ${b + c}`, `180 − ${b + c} = ${a}°`] }; }
+    if (k === 1) { b = 90; c = R(6, 12) * 5; const a = 90 - c;
+      return { q: `This is a right-angled triangle. Find the missing angle.${triSVG(b, c, [], [{ at: 'B', right: true, from: 0 }, iC(c, c + '°'), iA(b, c, '?')])}`, a: `${a}°`,
+        s: ['The angles in a triangle add to 180°. The square corner is 90°.', `90 + ${c} = ${90 + c}`, `180 − ${90 + c} = ${a}°`] }; }
+    c = R(8, 15) * 5; b = R(8, 12) * 5;
+    return { q: `The base of the triangle is extended. Find the angle marked ?${triSVG(b, c, ['Cbase'], [iC(c, c + '°'), xC(c, '?')])}`, a: `${180 - c}°`,
+      s: ['Angles on a straight line add to 180°.', `180 − ${c} = ${180 - c}°`] };
+  }
+  if (L === 2) {
+    const k = R(0, 2);
+    if (k === 0) { pair(6, 16); const e = 180 - c, a = 180 - b - c;
+      return { q: `The base of the triangle is extended. Find the angle marked ?${triSVG(b, c, ['Cbase'], [iB(b, b + '°'), xC(c, e + '°'), iA(b, c, '?')])}`, a: `${a}°`,
+        s: [`Angles on a straight line add to 180°. The inside angle at the right corner is 180 − ${e} = ${c}°`, 'The angles in a triangle add to 180°.', `180 − ${b} − ${c} = ${a}°`] }; }
+    if (k === 1) { pair(6, 16); const a = 180 - b - c;
+      return { q: `Two sides of the triangle are extended so the lines cross. Find the angle marked ?${triSVG(b, c, ['Cbase', 'CA'], [iB(b, b + '°'), voC(c, c + '°'), iA(b, c, '?')])}`, a: `${a}°`,
+        s: [`Vertically opposite angles are equal, so the inside angle at the right corner is ${c}°.`, 'The angles in a triangle add to 180°.', `180 − ${b} − ${c} = ${a}°`] }; }
+    const base = R(8, 15) * 5, apex = 180 - 2 * base, giveApex = Math.random() < .5;
+    return { q: `This is an isosceles triangle. The marked sides are equal. Find the angle marked ?${triSVG(base, base, [], giveApex ? [iA(base, base, apex + '°'), iB(base, '?')] : [iB(base, base + '°'), iA(base, base, '?')], [['A', 'B'], ['A', 'C']])}`,
+      a: `${giveApex ? base : apex}°`,
+      s: giveApex ? ['An isosceles triangle has two equal angles at the bottom of the equal sides.', `180 − ${apex} = ${180 - apex}`, `${180 - apex} ÷ 2 = ${base}°`]
+        : ['An isosceles triangle has two equal angles at the bottom of the equal sides, so both are ' + base + '°.', `${base} + ${base} = ${2 * base}`, `180 − ${2 * base} = ${apex}°`] };
+  }
+  const k = R(0, 3);
+  if (k === 0) { pair(7, 16); const eB = 180 - b, eC = 180 - c, a = 180 - b - c;
+    return { q: `The base of the triangle is extended both ways. Find the angle marked ?${triSVG(b, c, ['Cbase', 'Bbase'], [xB(b, eB + '°'), xC(c, eC + '°'), iA(b, c, '?')])}`, a: `${a}°`,
+      s: [`Straight line on the left. 180 − ${eB} = ${b}°`, `Straight line on the right. 180 − ${eC} = ${c}°`, `Triangle angle sum. 180 − ${b} − ${c} = ${a}°`] }; }
+  if (k === 1) { pair(7, 16); const eB = 180 - b, x = b + c;
+    return { q: `Sides of the triangle are extended. Find the angle marked ?${triSVG(b, c, ['Bbase', 'Cbase', 'CA', 'BA'], [xB(b, eB + '°'), voC(c, c + '°'), xA(b, c, '?')])}`, a: `${x}°`,
+      s: [`Straight line on the left. 180 − ${eB} = ${b}°`, `Vertically opposite angles are equal, so the right corner inside is ${c}°.`, `Triangle angle sum. The top inside angle is 180 − ${b} − ${c} = ${180 - x}°`, `Straight line at the top. 180 − ${180 - x} = ${x}°`] }; }
+  if (k === 2) { const base = R(9, 16) * 5, e = 180 - base, apex = 180 - 2 * base;
+    return { q: `This is an isosceles triangle. The marked sides are equal and the base is extended. Find the angle marked ?${triSVG(base, base, ['Cbase'], [xC(base, e + '°'), iA(base, base, '?')], [['A', 'B'], ['A', 'C']])}`, a: `${apex}°`,
+      s: [`Straight line. 180 − ${e} = ${base}°`, `Isosceles, so the other bottom angle is also ${base}°.`, `Triangle angle sum. 180 − ${base} − ${base} = ${apex}°`] }; }
+  b = 90; c = R(6, 12) * 5; const a = 90 - c, e = 180 - a;
+  return { q: `This is a right-angled triangle with one side extended. Find the angle marked ?${triSVG(b, c, ['BA'], [{ at: 'B', right: true, from: 0 }, iC(c, c + '°'), xA(b, c, '?')])}`, a: `${e}°`,
+    s: ['The square corner is 90°.', `Triangle angle sum. The top inside angle is 180 − 90 − ${c} = ${a}°`, `Straight line. 180 − ${a} = ${e}°`] };
+},
+
 coords(L) {
   if (L === 1) { const x = R(1, 7), y = R(1, 7);
     return { q: `What are the coordinates of point A?${coordSVG(0, 8, [{ x, y, lab: 'A' }])}`, a: `(${x}, ${y})`, s: ['Read the x-coordinate first (across), then the y-coordinate (up).', `Across ${x}, up ${y}, so A is (${x}, ${y}).`] }; }
@@ -2150,6 +2232,7 @@ const TOPICS = [
   { id: 'units', name: 'Unit conversion', group: 'Measurement' },
   { id: 'time', name: 'Time', group: 'Measurement' },
   { id: 'angles', name: 'Angles', group: 'Space and Geometry' },
+  { id: 'anglereason', name: 'Angle reasoning', group: 'Space and Geometry' },
   { id: 'shapes3', name: '2D and 3D shapes', group: 'Space and Geometry' },
   { id: 'symmetry', name: 'Symmetry', group: 'Space and Geometry' },
   { id: 'coords', name: 'Coordinates', group: 'Space and Geometry' },
@@ -2580,6 +2663,7 @@ const APK_MAP = {
   shapes2: { 2: ['addFacts', 'compare', 'skipCount', 'doubles'] },
   shapes3: { 3: ['addFacts', 'subFacts', 'compare', 'skipCount'] },
   angles: { 3: ['subFacts', 'addFacts', 'bonds', 'halves'] },
+  anglereason: { 3: ['gen:3:angles:2', 'gen:3:angles:3', 'subFacts', 'addFacts'] },
   symmetry: { 2: ['doubles', 'halves', 'compare', 'skipCount'], 3: ['doubles', 'halves', 'compare', 'compass'] },
   gridref: { 2: ['alphaOrder', 'compass', 'compare', 'skipCount:1'] },
   coords: { 3: ['negNumbers', 'compare', 'addFacts', 'compass'] },
