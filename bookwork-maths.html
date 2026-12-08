@@ -287,6 +287,10 @@
   .grid.n12 .num { width: 58px; font-size: 30px; }
   .grid.n12 .q { font-size: 25px; }
   .grid.n12 .card { min-height: 150px; }
+  .grid.n9 { grid-template-rows: repeat(3, auto); }
+  .grid.n9 .num { width: 66px; font-size: 34px; }
+  .grid.n9 .q { font-size: 29px; }
+  .grid.n9 .card { min-height: 190px; }
   .grid.n1 { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; max-width: 1150px; margin: 20px auto 0; }
   .grid.n1 .card { min-height: 300px; }
   .grid.n1 .num { width: 120px; font-size: 64px; }
@@ -371,7 +375,7 @@
         <div class="tp-row"><button class="primary" id="tPause">Pause</button><button id="tReset">Reset</button></div>
       </div>
     </div>
-    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="12">12</button></div>
+    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="9">9</button><button data-n="12">12</button></div>
     <div class="seg" id="levelSeg"><button data-l="1" class="g">★</button><button data-l="2" class="o">★★</button><button data-l="3" class="r">★★★</button></div>
     <button class="primary" id="gen">Generate 12 problems</button>
     <button id="revealAll">Reveal all</button>
@@ -2163,10 +2167,10 @@ try { const st = +localStorage.getItem('bookworkStage'); if (st === 1 || st === 
 let { GEN, TOPICS } = STAGES[stage];
 
 const LEVELS = [null, { cls: 'g', stars: '★' }, { cls: 'o', stars: '★★' }, { cls: 'r', stars: '★★★' }];
-const PLANS = { 12: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], 3: [1, 2, 3] }; // a column of 4 per level
-let count = 12, singleLevel = 1, apkMode = false, tpsMode = false, tpsLevel = 2, tpsPhase = 0;
+const PLANS = { 12: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], 9: [1, 1, 1, 2, 2, 2, 3, 3, 3], 3: [1, 2, 3] }; // one column per level (4 or 3 per column)
+let count = 9, singleLevel = 1, apkMode = false, tpsMode = false, tpsLevel = 2, tpsPhase = 0;
 try { if (localStorage.getItem('bookworkTPSLevel') === '3') tpsLevel = 3; } catch (e) {}
-try { const c = +localStorage.getItem('bookworkCount'); if ([1, 3, 12].includes(c)) count = c; const l = +localStorage.getItem('bookworkLevel'); if ([1, 2, 3].includes(l)) singleLevel = l; } catch (e) {}
+try { const c = +localStorage.getItem('bookworkCount'); if ([1, 3, 9, 12].includes(c)) count = c; const l = +localStorage.getItem('bookworkLevel'); if ([1, 2, 3].includes(l)) singleLevel = l; } catch (e) {}
 const planFor = () => count === 1 ? [singleLevel] : PLANS[count];
 
 let selected;
@@ -2676,7 +2680,7 @@ function generate() {
 }
 function render() {
   grid.innerHTML = '';
-  grid.className = 'grid' + (apkMode ? ' napk' : tpsMode ? ' n1 ntps' : count === 1 ? ' n1' : count === 3 ? ' n3' : ' n12');
+  grid.className = 'grid' + (apkMode ? ' napk' : tpsMode ? ' n1 ntps' : count === 1 ? ' n1' : count === 3 ? ' n3' : count === 9 ? ' n12 n9' : ' n12');
   if (tpsMode) grid.appendChild(tpsPanel());
   if (apkMode) {
     const head = document.createElement('div'); head.className = 'apk-head';
