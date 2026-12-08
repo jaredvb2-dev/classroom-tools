@@ -2067,7 +2067,7 @@ anglereason(L) {
   const pair = (lo, hi) => { do { b = R(lo, hi) * 5; c = R(lo, hi) * 5; } while (!T(b, c)); };
   if (L === 1) {
     const k = R(0, 2);
-    if (k === 0) { pair(6, 16); const a = 180 - b - c;
+    if (k === 0) { do pair(6, 16); while (b + c > 115); const a = 180 - b - c; // keep it wide so the two base labels never touch
       return { q: `Find the missing angle in the triangle.${triSVG(b, c, [], [iB(b, b + '°'), iC(c, c + '°'), iA(b, c, '?')])}`, a: `${a}°`,
         s: ['The angles in a triangle add to 180°.', `${b} + ${c} = ${b + c}`, `180 − ${b + c} = ${a}°`] }; }
     if (k === 1) { b = 90; c = R(6, 12) * 5; const a = 90 - c;
@@ -2095,7 +2095,7 @@ anglereason(L) {
   if (k === 0) { pair(7, 16); const eB = 180 - b, eC = 180 - c, a = 180 - b - c;
     return { q: `The base of the triangle is extended both ways. Find the angle marked ?${triSVG(b, c, ['Cbase', 'Bbase'], [xB(b, eB + '°'), xC(c, eC + '°'), iA(b, c, '?')])}`, a: `${a}°`,
       s: [`Straight line on the left. 180 − ${eB} = ${b}°`, `Straight line on the right. 180 − ${eC} = ${c}°`, `Triangle angle sum. 180 − ${b} − ${c} = ${a}°`] }; }
-  if (k === 1) { pair(7, 16); const eB = 180 - b, x = b + c;
+  if (k === 1) { pair(7, 13); const eB = 180 - b, x = b + c; // 35–65° keeps the four-line diagram open and readable
     return { q: `Sides of the triangle are extended. Find the angle marked ?${triSVG(b, c, ['Bbase', 'Cbase', 'CA', 'BA'], [xB(b, eB + '°'), voC(c, c + '°'), xA(b, c, '?')])}`, a: `${x}°`,
       s: [`Straight line on the left. 180 − ${eB} = ${b}°`, `Vertically opposite angles are equal, so the right corner inside is ${c}°.`, `Triangle angle sum. The top inside angle is 180 − ${b} − ${c} = ${180 - x}°`, `Straight line at the top. 180 − ${180 - x} = ${x}°`] }; }
   if (k === 2) { const base = R(9, 16) * 5, e = 180 - base, apex = 180 - 2 * base;
