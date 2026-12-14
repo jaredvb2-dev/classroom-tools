@@ -276,6 +276,29 @@ body.adjust .team .adj{display:flex}
 .mk span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk.on{background:var(--c);color:#14112F;transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .mk.on .tick{background:#14112F;color:var(--c);border-color:#14112F}
+.fs{display:flex;flex-direction:column;gap:.3em}
+.fs-sub{font-size:.42em;font-weight:700;color:#55547A}
+.fs-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.5em}
+.fs-col{border:4px solid #E3DCC4;border-radius:14px;padding:.25em .45em;background:#fff;min-width:0}
+.fs-h{display:flex;align-items:center;gap:.35em;font-size:.5em;font-weight:900}
+.fs-ts{display:inline-flex;gap:4px}
+.fs-ts i{font-style:normal;width:1.35em;height:1.35em;border-radius:6px;display:grid;place-items:center;color:#14112F;font-size:.8em}
+.fs-nm{font-size:.32em;font-weight:700;color:#55547A;margin-bottom:.15em}
+.fs-l{margin:0;padding-left:1.7em;font-size:.62em;line-height:1.32;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fs-l.two{columns:2;column-gap:1.4em}
+.fs-l li{break-inside:avoid}
+.qtext .fs-l b.sa{color:#0F8A4A;font-weight:900}
+.ans.fsans .v{font-size:50px}
+.ans.fsans .w{font-size:22px}
+.mk.fsm{cursor:pointer;gap:8px;padding:10px 8px}
+.mk.fsm .fsv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk.fsm .fsb{width:34px;height:34px;border-radius:8px;border:2px solid var(--c);background:rgba(0,0,0,.25);color:#fff;font-weight:900;font-size:22px;line-height:1;flex-shrink:0}
+.mk.fsm.part{background:rgba(255,255,255,.16)}
+.mk.fsm.on .fsb{border-color:#14112F;color:#14112F;background:rgba(255,255,255,.35)}
+.fs-lvs{display:grid;grid-template-columns:repeat(4,auto);gap:6px 12px;justify-content:end}
+.fs-lv{display:flex;align-items:center;gap:6px;font-weight:800}
+.fs-lv .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.fs-lv select{background:#120F3A;color:#fff;border:2px solid var(--line);border-radius:9px;padding:5px 6px;font:inherit;font-size:15px;font-weight:700}
 
 /* ---------- OVERLAYS ---------- */
 .burst{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;overflow:hidden;text-align:center}
@@ -474,6 +497,12 @@ body.adjust .team .adj{display:flex}
      <div class="hint">One question per line, written as <b>question | answer</b>. Add a second <b>|</b> for an optional working line. Fractions like <b>3/4</b> are shown stacked automatically.</div>
      <div class="warn" id="customWarn"></div>
     </div>
+    <h3 style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:14px 0 0">Fact sprints</h3>
+    <div class="row"><div><label>Fact sprint doors</label><small id="factDesc"></small></div><div class="seg" data-k="factDoors"><button data-v="0">Off</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div id="factBox">
+     <div class="row"><div><label>Facts per sprint</label><small>Groups pass one board. Each person writes the next answer</small></div><div class="seg" data-k="factN"><button data-v="6">6</button><button data-v="8">8</button><button data-v="10">10</button></div></div>
+     <div class="row"><div><label>Level for each group</label><small id="factLvDesc"></small></div><div class="fs-lvs" id="factLvs"></div></div>
+    </div>
     <h3 style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:14px 0 0">Extras</h3>
     <div class="row"><div><label>Everyone wins door</label><small>Hidden. If every group is right, all get a bonus 100</small></div><button class="tog" data-k="allDoor"></button></div>
     <div class="row"><div><label>Vault-cracking scene</label><small>As each door opens. Enter skips it</small></div><button class="tog" data-k="crackFx"></button></div>
@@ -573,7 +602,7 @@ body.adjust .team .adj{display:flex}
   <div><span class="key">Enter</span><span class="key">Page Down</span></div><div>Next step. Open door, start timer, boards up, reveal, award points. The gold button on screen does the same, and the clicker works too.</div>
   <div><span class="key">Page Up</span><span class="key">Esc</span></div><div>Step back. Closes a door before the reveal so it can be used later.</div>
   <div><span class="key">← → ↑ ↓</span></div><div>Choose a door on the board</div>
-  <div><span class="key">1</span>to<span class="key">6</span></div><div>Mark a group correct after the reveal (or tap their button)</div>
+  <div><span class="key">1</span>to<span class="key">6</span></div><div>Mark a group correct after the reveal (or tap their button). On a fact sprint door, the first press gives full marks and each press after takes one off</div>
   <div><span class="key">Space</span></div><div>Pause or restart the timer</div>
   <div><span class="key">T</span></div><div>Add 15 seconds</div>
   <div><span class="key">N</span></div><div>Swap for a new question (before the reveal)</div>
@@ -1377,7 +1406,7 @@ if (typeof module !== 'undefined') module.exports = { TOPICS, makeQ };
 /* ================= APP ================= */
 const TEAMC = ['var(--t1)', 'var(--t2)', 'var(--t3)', 'var(--t4)', 'var(--t5)', 'var(--t6)'];
 const TEAMHEX = ['#FF4D6D', '#FF9F1C', '#FFD60A', '#2BD97C', '#3A86FF', '#B15EFF'];
-const DEF = { teams: ['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5', 'Group 6'], level: 2, doors: 12, doubles: 3, timer: 60, autoStart: true, target: 6, explainer: true, groupSize: 4, sound: true, music: 2, finalVault: true, allDoor: true, crackFx: true, jackpot: 500, roster: '', quietSecs: 5, quietPen: 50, mode: 'gen', custom: '', topics: null };
+const DEF = { teams: ['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5', 'Group 6'], level: 2, doors: 12, doubles: 3, timer: 60, autoStart: true, target: 6, explainer: true, groupSize: 4, sound: true, music: 2, finalVault: true, allDoor: true, crackFx: true, jackpot: 500, roster: '', quietSecs: 5, quietPen: 50, mode: 'gen', custom: '', topics: null, factDoors: 2, factN: 8, factLv: [3, 3, 3, 3, 3, 3] };
 const $ = s => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let S = Object.assign({}, DEF, store.get('vb_settings', {}));
@@ -1529,6 +1558,7 @@ function buildSetup() {
   ta.oninput = () => { S.custom = ta.value; saveS(); customWarn(); };
   customWarn();
   $('#resumeBtn').style.display = G && !G.over && G.doors.some(d => d.opened) ? '' : 'none';
+  buildFactSetup();
 }
 function parseCustom() {
   return S.custom.split('\n').map(l => l.trim()).filter(l => l.includes('|')).map(l => { const p = l.split('|').map(x => x.trim()); return { q: richText(p[0]), a: richText(p[1] || ''), w: p[2] ? richText(p[2]) : '', topic: 'Pretaught', tid: 'custom' }; }).filter(x => x.q && x.a);
@@ -1541,6 +1571,148 @@ function customWarn() {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function richText(s) { return esc(s).replace(/(\d+)\s+(\d+)\/(\d+)/g, (m, w, n, d) => mx(w, n, d)).replace(/\b(\d+)\/(\d+)\b/g, (m, n, d) => fr(n, d)).replace(/(^|\s)-(\d)/g, '$1' + MINUS + '$2'); }
+
+/* =================== fact fluency levels =================== */
+// Twelve levels of number facts, from adding to 10 up to bigger facts like 15 × 5.
+// Each sheet is about 70% facts from its own level and 30% review from the three levels below.
+const FACTS = (() => {
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const mix = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const flip = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+  const add = (a, b) => ({ q: `${a} + ${b}`, a: a + b, k: 'a' + Math.min(a, b) + ',' + Math.max(a, b) });
+  const addF = (a, b) => add(...flip(a, b));
+  const sub = (a, b) => ({ q: `${a} − ${b}`, a: a - b, k: 's' + a + ',' + b });
+  const mul = (a, b) => { [a, b] = flip(a, b); return { q: `${a} × ${b}`, a: a * b, k: 'm' + Math.min(a, b) + ',' + Math.max(a, b) }; };
+  const div = (p, d) => ({ q: `${p} ÷ ${d}`, a: p / d, k: 'd' + p + ',' + d });
+  const tables = (ks, hi = 10) => ks.flatMap(k => span(1, hi).map(n => mul(n, k)));
+  const divs = ks => ks.flatMap(k => span(1, 12).map(n => div(n * k, k)));
+  const L = [null,
+    { name: 'Add to 10', tip: 'Start with the bigger number and count on.',
+      pool: () => span(1, 9).flatMap(a => span(1, 3).filter(b => a + b <= 10 && a >= b).map(b => addF(a, b))) },
+    { name: 'Make 10, doubles, take from 10', tip: 'Know your friends of 10 and your doubles.',
+      pool: () => [...span(1, 9).map(a => add(a, 10 - a)), ...span(1, 10).map(n => add(n, n)), ...span(1, 9).map(a => sub(10, a))] },
+    { name: 'Add to 20', tip: 'Make 10 first. 8 + 5 is 8 + 2 + 3.',
+      pool: () => [...span(2, 9).flatMap(a => span(2, 9).filter(b => b <= a && a + b > 10).map(b => addF(a, b))), ...span(11, 17).map(t => addF(t, ri(1, 20 - t))), ...span(1, 9).map(n => addF(10, n))] },
+    { name: 'Take away to 20', tip: 'Think addition. For 14 − 6, ask 6 + ? = 14.',
+      pool: () => [...span(11, 18).flatMap(c => span(2, 9).filter(b => c - b < 10 && c - b >= 2).map(b => sub(c, b))), ...span(13, 19).map(c => sub(c, ri(1, c - 11))), ...span(2, 9).map(b => sub(20, b))] },
+    { name: 'Two-digit add and take away', tip: 'Do the tens, then the ones. 12 + 15 is 10 + 10, then 2 + 5.',
+      pool: () => {
+        const out = [];
+        for (let i = 0; i < 30; i++) { const a1 = ri(1, 6), a0 = ri(0, 8), b1 = ri(1, 8 - a1 + 1), b0 = ri(0, 9 - a0); if (a1 + b1 <= 9) out.push(addF(a1 * 10 + a0, b1 * 10 + b0)); }
+        for (let i = 0; i < 30; i++) { const a1 = ri(3, 9), a0 = ri(1, 9), b1 = ri(1, a1 - 1), b0 = ri(0, a0); out.push(sub(a1 * 10 + a0, b1 * 10 + b0)); }
+        for (let i = 0; i < 8; i++) { const a = ri(1, 7), b = ri(1, 9 - a); out.push(i % 2 ? addF(a * 10, b * 10) : sub((a + b) * 10, b * 10)); }
+        return out;
+      } },
+    { name: '×2, ×5, ×10', tip: '×5 is half of ×10.', pool: () => tables([2, 5, 10]) },
+    { name: '×3 and ×4', tip: '×4 is double, then double again.', pool: () => tables([3, 4]) },
+    { name: '×6 and ×8', tip: '×6 is double ×3. ×8 is double ×4.', pool: () => tables([6, 8]) },
+    { name: '×7 and ×9', tip: '×9 is ×10 take away one group.', pool: () => tables([7, 9]) },
+    { name: 'Division facts', tip: 'Think multiplication. For 56 ÷ 7, ask 7 × ? = 56.', pool: () => span(2, 10).flatMap(d => span(2, 10).map(n => div(n * d, d))) },
+    { name: 'Tables to 12 × 12', tip: '×12 is ×10 plus ×2. ×11 is ×10 plus one group.', pool: () => [...tables([11, 12], 12).filter(f => f.a > 12), ...divs([11, 12]).filter(f => f.a > 1), ...span(6, 9).flatMap(a => span(6, 9).filter(b => b >= a).map(b => mul(a, b)))] },
+    { name: 'Bigger facts', tip: 'Split the number. 15 × 5 is 10 × 5 plus 5 × 5.',
+      pool: () => [...span(2, 9).map(n => mul(15, n)), ...span(2, 8).map(n => mul(25, n)), ...span(2, 9).map(t => mul(t * 10, ri(2, 9))), ...span(2, 9).map(t => { const k = ri(3, 9); return div(t * 10 * k, k); }), ...[[100, 4], [100, 5], [75, 5], [90, 6], [84, 7], [96, 8], [60, 4]].map(([p, d]) => div(p, d))] }
+  ];
+  const MAX = L.length - 1;
+  function take(pool, n, seen) { const out = []; for (const f of mix(pool)) { if (out.length >= n) break; if (seen.has(f.k)) continue; seen.add(f.k); out.push(f); } return out; }
+  // n facts for level lv: mostly new, some review, no repeats where the pools allow it
+  function sheet(lv, n) {
+    lv = Math.max(1, Math.min(MAX, lv | 0));
+    const seen = new Set(), nNew = lv === 1 ? n : Math.round(n * 0.7);
+    let out = take(L[lv].pool(), nNew, seen);
+    const review = []; for (let k = Math.max(1, lv - 3); k < lv; k++) review.push(...L[k].pool());
+    out = out.concat(take(review, n - out.length, seen));
+    // small pools (level 1) run out: allow the turned-around fact, then repeats
+    if (out.length < n) { const qs = new Set(out.map(f => f.q)); out = out.concat(mix(L[lv].pool().flatMap(f => [f, { q: f.q.split(' + ').reverse().join(' + '), a: f.a }])).filter(f => !qs.has(f.q) && qs.add(f.q)).slice(0, n - out.length)); }
+    while (out.length < n) out.push(mix(L[lv].pool())[0]);
+    return mix(out).map(({ q, a }) => ({ q, a }));
+  }
+  return { MAX, sheet, name: lv => L[lv].name, tip: lv => L[lv].tip, levels: span(1, MAX).map(n => ({ n, name: L[n].name })) };
+})();
+
+/* =================== fact sprints =================== */
+// A few doors become timed fact relays. Each group works at its own level.
+// Partner groups swap boards and check. No student names are stored.
+function fsNorm() {
+  if (![0, 2, 3, 4].includes(+S.factDoors)) S.factDoors = 0;
+  if (![6, 8, 10].includes(+S.factN)) S.factN = 8;
+  if (!Array.isArray(S.factLv)) S.factLv = [];
+  S.factLv = Array.from({ length: 6 }, (_, i) => Math.min(FACTS.MAX, Math.max(1, Math.round(+S.factLv[i]) || 3)));
+}
+function sprintQ() {
+  fsNorm();
+  const by = {};
+  S.factLv.forEach((l, i) => { (by[l] = by[l] || []).push(i); });
+  const cols = Object.keys(by).map(Number).sort((a, b) => a - b).map(l => ({ lv: l, teams: by[l], facts: FACTS.sheet(l, S.factN) }));
+  const q = { sprint: true, topic: 'Fact sprint', tid: 'sprint', n: S.factN, cols, a: '' };
+  q.q = sprintHTML(q, false);
+  return q;
+}
+function sprintHTML(q, ans) {
+  const two = q.cols.length <= 2;
+  return `<div class="fs"><div class="fs-sub">Relay. Pass the board. Each person writes the next answer.</div><div class="fs-cols" style="--n:${q.cols.length}">${q.cols.map(c => `<div class="fs-col"><div class="fs-h"><span class="fs-ts">${c.teams.map(i => `<i style="background:${TEAMHEX[i]}">${i + 1}</i>`).join('')}</span>Level ${c.lv}</div><div class="fs-nm">${esc(FACTS.name(c.lv))}</div><ol class="fs-l${two ? ' two' : ''}">${c.facts.map(f => `<li>${esc(f.q)} =${ans ? ` <b class="sa">${f.a}</b>` : ''}</li>`).join('')}</ol></div>`).join('')}</div></div>`;
+}
+function addSprints(qs) {
+  const want = +S.factDoors || 0;
+  if (!want) return qs;
+  if (S.mode === 'custom') {
+    const k = Math.min(want, qs.length), T = qs.length + k, at = new Set(Array.from({ length: k }, (_, j) => Math.floor((j + .5) * T / k)));
+    const out = [], src = qs.slice();
+    for (let p = 0; p < T; p++) out.push(at.has(p) ? sprintQ() : src.shift());
+    return out;
+  }
+  const k = Math.min(want, Math.floor(qs.length / 2));
+  for (let j = 0; j < k; j++) qs[Math.floor((j + .5) * qs.length / k)] = sprintQ();
+  return qs;
+}
+function pairText() {
+  const t = G.teams, pr = [[0, 1], [2, 3], [4, 5]].map(([a, b]) => `${esc(t[a])} and ${esc(t[b])}`).join(' · ');
+  return `Swap boards with your partner group. Tick each right answer. A blank is not right.<br>${pr}`;
+}
+let fsMarks = [];
+function sprintReveal(d) {
+  $('#qText').innerHTML = sprintHTML(d.q, true);
+  $('#ansV').textContent = 'Swap and check';
+  $('#ansW').innerHTML = pairText(); $('#ansW').style.display = '';
+  fsMarks = G.teams.map(() => null);
+  $('#mark').innerHTML = G.teams.map((n, i) => `<div class="mk fsm" style="--c:${TEAMC[i]}" data-i="${i}"><span class="t">${esc(n)}</span><button class="fsb" data-d="-1" aria-label="One less">−</button><span class="fsv"></span><button class="fsb" data-d="1" aria-label="One more">+</button></div>`).join('');
+  $('#mark').querySelectorAll('.mk').forEach(b => b.onclick = e => { const bt = e.target.closest('.fsb'); sprintStep(+b.dataset.i, bt ? +bt.dataset.d : 0); });
+  sprintDraw();
+}
+function sprintStep(i, dir) {
+  const N = curD().q.n, v = fsMarks[i];
+  if (dir > 0) fsMarks[i] = Math.min(N, (v || 0) + 1);
+  else if (dir < 0) fsMarks[i] = Math.max(0, (v === null ? N : v) - 1);
+  else fsMarks[i] = v === null || v === 0 ? N : v - 1;
+  SFX.click(); sprintDraw();
+}
+function sprintDraw() {
+  const N = curD().q.n;
+  $('#mark').querySelectorAll('.mk').forEach(b => {
+    const v = fsMarks[+b.dataset.i];
+    b.querySelector('.fsv').textContent = `${v === null ? '–' : v} / ${N}`;
+    b.classList.toggle('on', v === N); b.classList.toggle('part', v !== null && v < N);
+  });
+}
+function sprintAward(d, pts, pops) {
+  const N = d.q.n; marks = new Set();
+  fsMarks.forEach((c, i) => {
+    const p = Math.round(pts * (c || 0) / N / 10) * 10;
+    if (p > 0) { G.scores[i] += p; pops[i] = p; }
+    if (c === N) marks.add(i);
+  });
+}
+function buildFactSetup() {
+  fsNorm(); saveS();
+  const on = S.factDoors > 0;
+  $('#factBox').style.display = on ? '' : 'none';
+  const k = S.mode === 'custom' ? S.factDoors : Math.min(S.factDoors, Math.floor(S.doors / 2));
+  $('#factDesc').textContent = !on ? 'Off. Every door is a topic question' : `${k} doors become fact relays.${k < S.factDoors ? ` Only ${k} fit with ${S.doors} doors.` : ''} Partner groups swap and check`;
+  const opts = sel => FACTS.levels.map(l => `<option value="${l.n}"${l.n === sel ? ' selected' : ''}>Level ${l.n}</option>`).join('');
+  $('#factLvs').innerHTML = S.factLv.map((l, i) => `<label class="fs-lv"><span class="sw" style="background:${TEAMC[i]}"></span>${i + 1}<select data-i="${i}">${opts(l)}</select></label>`).join('') + `<label class="fs-lv fs-all">All<select data-i="all"><option value="">Set all</option>${opts(0)}</select></label>`;
+  $('#factLvs').querySelectorAll('select').forEach(s => s.onchange = () => { if (!s.value) return; if (s.dataset.i === 'all') S.factLv = S.factLv.map(() => +s.value); else S.factLv[+s.dataset.i] = +s.value; saveS(); buildFactSetup(); });
+  $('#factLvDesc').textContent = [...new Set(S.factLv)].sort((a, b) => a - b).map(l => `Level ${l} is ${FACTS.name(l)}`).join('. ');
+}
 
 /* ---------- NEW GAME ---------- */
 function topicQueue() { let q = []; return () => { if (!q.length) q = shuffle(TOPICS.filter(t => S.topics[t.id]).map(t => t.id)); return q.pop(); }; }
@@ -1556,8 +1728,9 @@ function newGame() {
   if (S.mode === 'custom') qs = cust.slice(0, S.doors);
   else if (S.mode === 'mix') { const c = cust.slice(0, Math.ceil(S.doors / 2)); qs = shuffle(c.concat(Array.from({ length: S.doors - c.length }, genOne))); }
   else qs = Array.from({ length: S.doors }, genOne);
+  qs = addSprints(qs);
   const dbl = new Set(shuffle([...qs.keys()]).slice(0, Math.min(S.doubles, Math.max(1, qs.length - 1))));
-  const free = shuffle([...qs.keys()].filter(i => !dbl.has(i))), allI = S.allDoor && qs.length >= 5 && free.length ? free[0] : -1;
+  const free = shuffle([...qs.keys()].filter(i => !dbl.has(i) && !qs[i].sprint)), allI = S.allDoor && qs.length >= 5 && free.length ? free[0] : -1;
   G = { id: Date.now(), doors: qs.map((q, i) => ({ q, double: dbl.has(i), all: i === allI, opened: false })), scores: [0, 0, 0, 0, 0, 0], escaped: [], focus: 0, cur: null, over: false, teams: S.teams.slice(), target: S.target, streak: [0, 0, 0, 0, 0, 0] };
   G.code = Array.from({ length: qs.length <= 6 ? 3 : 4 }, () => R(0, 9)); G.codeShown = 0;
   saveG(); return true;
@@ -1714,6 +1887,8 @@ function showQ() {
   $('#qTopic').textContent = fin ? `Hardest question · ${d.q.topic}` : d.q.topic;
   if (fin) { const w = $('#qWho'); w.textContent = `Only ${G.final.teams.map(i => G.teams[i]).join(' and ')}`; w.style.setProperty('--c', TEAMC[G.final.teams[0]]); }
   const p = $('#qPts'); p.textContent = fin ? `★ JACKPOT · ${S.jackpot} POINTS` : d.double ? '★ DOUBLE · 200 POINTS' : d.all ? '★ EVERYONE WINS · 100 POINTS' : '100 POINTS'; p.classList.toggle('dbl', d.double || fin || !!d.all);
+  if (!fin && d.q.sprint) p.textContent = d.double ? '★ DOUBLE FACT SPRINT · UP TO 200' : 'FACT SPRINT · UP TO 100';
+  $('#ans').classList.toggle('fsans', !fin && !!d.q.sprint);
   $('#qText').innerHTML = d.q.q; $('#qDia').innerHTML = d.q.svg || '';
   $('#ans').classList.remove('on'); $('#exp').classList.remove('on'); $('#upBox').classList.remove('on'); $('#tbox').style.display = '';
   $('#mark').classList.remove('on'); $('#keyhint').style.display = '';
@@ -1723,11 +1898,11 @@ function showQ() {
   if (S.autoStart && !quietOn) startTimer(); else setStage('ready');
 }
 function fitQ() {
-  const card = $('#qCard'), t = $('#qText'); let s = t.textContent.replace(/\s+/g, ' ').length < 34 ? 100 : 68;
+  const card = $('#qCard'), t = $('#qText'), sp = !!t.querySelector('.fs'); let s = sp ? 60 : t.textContent.replace(/\s+/g, ' ').length < 34 ? 100 : 68;
   const hasDia = !!$('#qDia').innerHTML; card.style.setProperty('--dh', ($('#ans').classList.contains('on') ? 330 : 480) + 'px');
   if (hasDia) s = Math.min(s, 58);
   t.style.setProperty('--qs', s + 'px');
-  let guard = 0; while (card.scrollHeight > card.clientHeight + 2 && s > 22 && guard++ < 40) { s -= 3; t.style.setProperty('--qs', s + 'px'); }
+  let guard = 0; while ((card.scrollHeight > card.clientHeight + 2 || (sp && card.scrollWidth > card.clientWidth + 2)) && s > 22 && guard++ < 40) { s -= 3; t.style.setProperty('--qs', s + 'px'); }
 }
 function setStage(st) {
   stage = st;
@@ -1752,19 +1927,20 @@ function reveal() {
   const d = curD(), who = G.cur === -1 ? G.final.teams : G.teams.map((n, i) => i);
   $('#ansV').innerHTML = d.q.a; $('#ansW').innerHTML = d.q.w || ''; $('#ansW').style.display = d.q.w ? '' : 'none';
   $('#ans').classList.add('on'); SFX.reveal(); Music.setMode('board');
-  if (S.explainer) { explainerN = R(1, S.groupSize); $('#expN').textContent = explainerN; $('#tbox').style.display = 'none'; $('#exp').classList.add('on'); }
+  if (S.explainer && !d.q.sprint) { explainerN = R(1, S.groupSize); $('#expN').textContent = explainerN; $('#tbox').style.display = 'none'; $('#exp').classList.add('on'); }
   $('#keyhint').style.display = 'none';
   $('#mark').innerHTML = who.map(i => [G.teams[i], i]).map(([n, i]) => `<button class="mk" style="--c:${TEAMC[i]}" data-i="${i}"><span class="tick">✓</span><span class="t">${esc(n)}</span></button>`).join('');
   $('#mark').querySelectorAll('.mk').forEach(b => b.onclick = () => toggleMark(+b.dataset.i));
+  if (d.q.sprint) sprintReveal(d);
   $('#mark').classList.add('on');
   setStage('revealed'); fitQ();
 }
-function toggleMark(i) { if (stage !== 'revealed') return; marks.has(i) ? marks.delete(i) : marks.add(i); SFX.click(); $('#mark').querySelectorAll('.mk').forEach(b => b.classList.toggle('on', marks.has(+b.dataset.i))); }
+function toggleMark(i) { if (stage !== 'revealed') return; if (G.cur !== -1 && curD().q.sprint) { if (i < G.teams.length) sprintStep(i, 0); return; } marks.has(i) ? marks.delete(i) : marks.add(i); SFX.click(); $('#mark').querySelectorAll('.mk').forEach(b => b.classList.toggle('on', marks.has(+b.dataset.i))); }
 function award() {
   if (G.cur === -1) return finalAward();
   ensureG();
   const d = G.doors[G.cur], pts = d.double ? 200 : 100, pops = {};
-  marks.forEach(i => { G.scores[i] += pts; pops[i] = pts; });
+  if (d.q.sprint) sprintAward(d, pts, pops); else marks.forEach(i => { G.scores[i] += pts; pops[i] = pts; });
   const classBonus = d.all && marks.size === G.teams.length;
   if (classBonus) G.teams.forEach((n, i) => { G.scores[i] += 100; pops[i] = (pops[i] || 0) + 100; });
   const fireNew = [];
@@ -1774,7 +1950,7 @@ function award() {
   const newEsc = G.escaped.filter(i => !before.includes(i));
   G.cur = null; const nx = nextClosed(G.focus); G.focus = nx < 0 ? G.focus : nx; saveG();
   stage = 'board'; show('game'); renderBoard(); renderTeams(pops, fireNew);
-  if (marks.size) SFX.coin();
+  if (Object.keys(pops).length) SFX.coin();
   if (fireNew.length) setTimeout(() => SFX.fire(), 350);
   const gotDigit = revealCode();
   const allDone = G.doors.every(x => x.opened), seq = [];
@@ -1793,6 +1969,7 @@ function newQuestion() {
   if (!['timing', 'paused', 'ready', 'up'].includes(stage)) return;
   const d = curD();
   if (G.cur === -1) { d.q = hardQ(); saveG(); SFX.click(); clearInterval(timer); return showQ(); }
+  if (d.q.sprint) { d.q = sprintQ(); saveG(); SFX.click(); clearInterval(timer); return showQ(); }
   if (d.q.tid === 'custom') { const pool = parseCustom().filter(c => !G.doors.some(x => x.q.q === c.q)); if (pool.length) d.q = pick(pool); else return; }
   else { if (!nextTopic) nextTopic = topicQueue(); d.q = genOne(); }
   saveG(); SFX.click(); clearInterval(timer); showQ();
