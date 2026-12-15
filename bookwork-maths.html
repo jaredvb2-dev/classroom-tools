@@ -249,6 +249,49 @@
   .tps-say { font-size: 30px; font-weight: 700; line-height: 1.3; }
   .tps-stems { margin: 0; padding-left: 30px; font-size: 26px; line-height: 1.5; }
   .tps-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* fact fluency */
+  .grid.nfacts { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+  .ff { border: 4px solid var(--p-edge); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .ff-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 2px solid #D0D0D0; }
+  .ff-bar button, .ff-bar .sel { font-size: 16px; }
+  .ff-seg span { font-size: 15px; font-weight: 700; padding: 0 4px; }
+  .ff-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ff-steps button { padding: 6px 14px; border: 3px solid #BDBDBD; border-radius: 6px; font-size: 18px; font-weight: 700; color: #777; background: #fff; }
+  .ff-steps button.done { border-color: var(--p-edge); color: var(--p-edge); }
+  .ff-steps button.on { background: var(--p-edge); border-color: var(--p-edge); color: #fff; }
+  .ff-say { font-size: 32px; font-weight: 700; line-height: 1.3; }
+  .ff-msg { font-size: 20px; font-weight: 700; color: var(--g-edge); }
+  .ff-cols { display: flex; gap: 16px; align-items: flex-start; }
+  .ff-col { flex: 1; min-width: 0; border: 3px solid #000; border-radius: 8px; padding: 10px 14px; }
+  .ff-lvl { font-size: 18px; font-weight: 700; color: var(--p-edge); margin-bottom: 8px; }
+  .ff-big { font-size: 84px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ff-a { visibility: hidden; color: var(--g-edge); } .ff-a.on { visibility: visible; }
+  .ff-tip { font-size: 20px; color: #444; margin-top: 6px; }
+  .ff-facts { list-style: none; margin: 0; padding: 0; display: grid; justify-content: space-between; gap: 8px 28px; font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ff-facts li { white-space: nowrap; }
+  .ff-facts b { display: inline-block; min-width: 1.9em; color: #777; font-size: .7em; }
+  .ff-ans { color: var(--g-edge); font-weight: 800; }
+  .ff-wait { font-size: 26px; color: #555; padding: 40px 20px; text-align: center; border: 3px dashed #BDBDBD; border-radius: 8px; }
+  .ff-list { margin: 0; padding-left: 34px; font-size: 26px; line-height: 1.5; }
+  .ff-rule { font-size: 22px; font-weight: 700; border-left: 6px solid var(--p-edge); padding-left: 12px; }
+  .ff-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ff-small button { font-size: 15px; padding: 6px 10px; }
+  .ff-count { font-size: 18px; font-weight: 700; color: #555; }
+  .ff-clock { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 10px; }
+  .ff-clock.ff-hid { visibility: hidden; width: 0; padding: 0; overflow: hidden; }
+  .ff-note { font-size: 17px; color: #444; margin: 0; }
+  .ff-warn { font-size: 17px; font-weight: 700; color: var(--r-edge); }
+  .ff-names { width: 100%; max-width: 520px; font-family: inherit; font-size: 18px; border: 3px solid #000; border-radius: 6px; padding: 8px; box-sizing: border-box; }
+  .ff-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(470px, 1fr)); gap: 2px 24px; }
+  .ff-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #DDD; padding: 3px 4px; font-size: 18px; }
+  .ff-row.up { background: #E8F5E9; }
+  .ff-nm { flex: 0 0 130px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ff-slv { font-size: 15px; padding: 3px 4px; border-width: 2px; }
+  .ff-last { flex: 1; font-size: 15px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ff-in { width: 58px; font-family: inherit; font-size: 18px; font-weight: 700; border: 3px solid #000; border-radius: 6px; padding: 3px 6px; text-align: center; }
+  .ff-in.bad { border-color: var(--r-edge); background: #FFEBEE; }
+  .ff-of { font-size: 16px; color: #555; }
+  @media (max-width: 1000px) { .ff-cols { flex-direction: column; } .ff-col { width: 100%; box-sizing: border-box; } .ff-big { font-size: 56px; } .ff-facts { font-size: 24px; } }
   .grid.ntps .controls { display: none; }
   .grid.ntps .card { min-height: 0; }
   .apk-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 2px 2px 4px; }
@@ -407,7 +450,7 @@
         <div class="tp-row"><button class="primary" id="tPause">Pause</button><button id="tReset">Reset</button></div>
       </div>
     </div>
-    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="we" title="Worked examples: a fully worked example beside a matching problem, one pair per level">Eg</button><button data-n="fix" title="Spot the mistake: find and fix the error in each worked solution">Fix</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="9">9</button><button data-n="12">12</button></div>
+    <div class="seg" id="countSeg"><span>Show</span><button data-n="apk" title="Activate prior knowledge: warm-up questions on the skills this topic needs">APK</button><button data-n="tps" title="Think-Pair-Share: one orange or red question for partners to solve together">TPS</button><button data-n="we" title="Worked examples: a fully worked example beside a matching problem, one pair per level">Eg</button><button data-n="fix" title="Spot the mistake: find and fix the error in each worked solution">Fix</button><button data-n="facts" title="Fact fluency: say it together, timed facts, partner check, then record scores">Facts</button><button data-n="1">1</button><button data-n="3">3</button><button data-n="9">9</button><button data-n="12">12</button></div>
     <div class="seg" id="levelSeg"><button data-l="1" class="g">★</button><button data-l="2" class="o">★★</button><button data-l="3" class="r">★★★</button></div>
     <button class="primary" id="gen">Generate 12 problems</button>
     <button id="revealAll">Reveal all</button>
@@ -2992,6 +3035,262 @@ function generateAPK() {
   problems = Array.from({ length: APK_COUNT }, (_, i) => { const p = apkProblem(order[i % order.length], practise, used); used.add(p.q); return p; });
 }
 
+/* =================== fact fluency levels =================== */
+// Twelve levels of number facts, from adding to 10 up to bigger facts like 15 × 5.
+// Each sheet is about 70% facts from its own level and 30% review from the three levels below.
+const FACTS = (() => {
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const mix = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const flip = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+  const add = (a, b) => ({ q: `${a} + ${b}`, a: a + b, k: 'a' + Math.min(a, b) + ',' + Math.max(a, b) });
+  const addF = (a, b) => add(...flip(a, b));
+  const sub = (a, b) => ({ q: `${a} − ${b}`, a: a - b, k: 's' + a + ',' + b });
+  const mul = (a, b) => { [a, b] = flip(a, b); return { q: `${a} × ${b}`, a: a * b, k: 'm' + Math.min(a, b) + ',' + Math.max(a, b) }; };
+  const div = (p, d) => ({ q: `${p} ÷ ${d}`, a: p / d, k: 'd' + p + ',' + d });
+  const tables = (ks, hi = 10) => ks.flatMap(k => span(1, hi).map(n => mul(n, k)));
+  const divs = ks => ks.flatMap(k => span(1, 12).map(n => div(n * k, k)));
+  const L = [null,
+    { name: 'Add to 10', tip: 'Start with the bigger number and count on.',
+      pool: () => span(1, 9).flatMap(a => span(1, 3).filter(b => a + b <= 10 && a >= b).map(b => addF(a, b))) },
+    { name: 'Make 10, doubles, take from 10', tip: 'Know your friends of 10 and your doubles.',
+      pool: () => [...span(1, 9).map(a => add(a, 10 - a)), ...span(1, 10).map(n => add(n, n)), ...span(1, 9).map(a => sub(10, a))] },
+    { name: 'Add to 20', tip: 'Make 10 first. 8 + 5 is 8 + 2 + 3.',
+      pool: () => [...span(2, 9).flatMap(a => span(2, 9).filter(b => b <= a && a + b > 10).map(b => addF(a, b))), ...span(11, 17).map(t => addF(t, ri(1, 20 - t))), ...span(1, 9).map(n => addF(10, n))] },
+    { name: 'Take away to 20', tip: 'Think addition. For 14 − 6, ask 6 + ? = 14.',
+      pool: () => [...span(11, 18).flatMap(c => span(2, 9).filter(b => c - b < 10 && c - b >= 2).map(b => sub(c, b))), ...span(13, 19).map(c => sub(c, ri(1, c - 11))), ...span(2, 9).map(b => sub(20, b))] },
+    { name: 'Two-digit add and take away', tip: 'Do the tens, then the ones. 12 + 15 is 10 + 10, then 2 + 5.',
+      pool: () => {
+        const out = [];
+        for (let i = 0; i < 30; i++) { const a1 = ri(1, 6), a0 = ri(0, 8), b1 = ri(1, 8 - a1 + 1), b0 = ri(0, 9 - a0); if (a1 + b1 <= 9) out.push(addF(a1 * 10 + a0, b1 * 10 + b0)); }
+        for (let i = 0; i < 30; i++) { const a1 = ri(3, 9), a0 = ri(1, 9), b1 = ri(1, a1 - 1), b0 = ri(0, a0); out.push(sub(a1 * 10 + a0, b1 * 10 + b0)); }
+        for (let i = 0; i < 8; i++) { const a = ri(1, 7), b = ri(1, 9 - a); out.push(i % 2 ? addF(a * 10, b * 10) : sub((a + b) * 10, b * 10)); }
+        return out;
+      } },
+    { name: '×2, ×5, ×10', tip: '×5 is half of ×10.', pool: () => tables([2, 5, 10]) },
+    { name: '×3 and ×4', tip: '×4 is double, then double again.', pool: () => tables([3, 4]) },
+    { name: '×6 and ×8', tip: '×6 is double ×3. ×8 is double ×4.', pool: () => tables([6, 8]) },
+    { name: '×7 and ×9', tip: '×9 is ×10 take away one group.', pool: () => tables([7, 9]) },
+    { name: 'Division facts', tip: 'Think multiplication. For 56 ÷ 7, ask 7 × ? = 56.', pool: () => span(2, 10).flatMap(d => span(2, 10).map(n => div(n * d, d))) },
+    { name: 'Tables to 12 × 12', tip: '×12 is ×10 plus ×2. ×11 is ×10 plus one group.', pool: () => [...tables([11, 12], 12).filter(f => f.a > 12), ...divs([11, 12]).filter(f => f.a > 1), ...span(6, 9).flatMap(a => span(6, 9).filter(b => b >= a).map(b => mul(a, b)))] },
+    { name: 'Bigger facts', tip: 'Split the number. 15 × 5 is 10 × 5 plus 5 × 5.',
+      pool: () => [...span(2, 9).map(n => mul(15, n)), ...span(2, 8).map(n => mul(25, n)), ...span(2, 9).map(t => mul(t * 10, ri(2, 9))), ...span(2, 9).map(t => { const k = ri(3, 9); return div(t * 10 * k, k); }), ...[[100, 4], [100, 5], [75, 5], [90, 6], [84, 7], [96, 8], [60, 4]].map(([p, d]) => div(p, d))] }
+  ];
+  const MAX = L.length - 1;
+  function take(pool, n, seen) { const out = []; for (const f of mix(pool)) { if (out.length >= n) break; if (seen.has(f.k)) continue; seen.add(f.k); out.push(f); } return out; }
+  // n facts for level lv: mostly new, some review, no repeats where the pools allow it
+  function sheet(lv, n) {
+    lv = Math.max(1, Math.min(MAX, lv | 0));
+    const seen = new Set(), nNew = lv === 1 ? n : Math.round(n * 0.7);
+    let out = take(L[lv].pool(), nNew, seen);
+    const review = []; for (let k = Math.max(1, lv - 3); k < lv; k++) review.push(...L[k].pool());
+    out = out.concat(take(review, n - out.length, seen));
+    // small pools (level 1) run out: allow the turned-around fact, then repeats
+    if (out.length < n) { const qs = new Set(out.map(f => f.q)); out = out.concat(mix(L[lv].pool().flatMap(f => [f, { q: f.q.split(' + ').reverse().join(' + '), a: f.a }])).filter(f => !qs.has(f.q) && qs.add(f.q)).slice(0, n - out.length)); }
+    while (out.length < n) out.push(mix(L[lv].pool())[0]);
+    return mix(out).map(({ q, a }) => ({ q, a }));
+  }
+  return { MAX, sheet, name: lv => L[lv].name, tip: lv => L[lv].tip, levels: span(1, MAX).map(n => ({ n, name: L[n].name })) };
+})();
+
+/* =================== fact fluency (run like EMP) =================== */
+// 1 Say it: oral facts, the class answers together. 2 Pencils up: a timed set, written on whiteboards or in books.
+// 3 Partner check: swap, tick, score. 4 Record: type each student's score. 90% twice in a row moves them up a level.
+// Student names and scores are saved only in this browser. Download a backup, because a browser update can wipe saved data.
+let factMode = false;
+const FF = Object.assign({ cols: [3], n: 20, mins: 2, where: 'boards', clock: false }, (() => { try { return JSON.parse(localStorage.getItem('bookworkFact') || '{}') || {}; } catch (e) { return {}; } })());
+if (!Array.isArray(FF.cols) || !FF.cols.length) FF.cols = [3];
+const ffSave = () => { try { localStorage.setItem('bookworkFact', JSON.stringify(FF)); } catch (e) {} };
+const FF_STEPS = ['Say it', 'Pencils up', 'Partner check', 'Record'];
+const ffEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let ffPhase = 0, ffSheets = [], ffOral = [], ffI = 0, ffShowOral = false, ffRun = null, ffDone = false, ffMsg = '', ffEditList = false, ffMoved = [], ffClearArmed = 0;
+function ffStop() { if (ffRun) { clearInterval(ffRun.t); ffRun = null; } }
+function generateFacts(keepPhase) {
+  ffStop(); problems = [];
+  FF.cols = FF.cols.slice(0, 3).map(l => Math.max(1, Math.min(FACTS.MAX, Math.round(+l) || 3)));
+  ffSheets = FF.cols.map(lv => FACTS.sheet(lv, FF.n));
+  ffOral = FF.cols.map(lv => FACTS.sheet(lv, 8));
+  ffPhase = keepPhase ? ffPhase : 0; ffI = 0; ffShowOral = false; ffDone = false;
+  if (!keepPhase) { ffMsg = ''; ffMoved = []; }
+}
+const ffClock = () => { const s = ffRun ? Math.max(0, Math.ceil((ffRun.end - Date.now()) / 1000)) : FF.mins * 60; return Math.floor(s / 60) + ':' + pad2(s % 60); };
+function ffTick() {
+  const c = grid.querySelector('.ff-clock'); if (c && c.firstChild) c.firstChild.nodeValue = ffClock(); // text change only, so the fit-to-screen does not re-run
+  if (ffRun && Date.now() >= ffRun.end) { ffStop(); ffDone = true; beep(); render(); }
+}
+function ffGrid(ans) {
+  const per = [5, 3, 2][FF.cols.length - 1];
+  return `<div class="ff-cols">${FF.cols.map((lv, c) => `<div class="ff-col"><div class="ff-lvl">Level ${lv} · ${FACTS.name(lv)}</div><ol class="ff-facts" style="grid-template-columns:repeat(${per}, auto)">${ffSheets[c].map((f, i) => `<li><b>${i + 1}.</b>${f.q}${ans ? ` <span class="ff-ans">= ${f.a}</span>` : ''}</li>`).join('')}</ol></div>`).join('')}</div>`;
+}
+
+/* ---------- class tracker: names and scores stay in this browser ---------- */
+const FFC_KEY = 'bookworkFactClass';
+function ffClass() { try { const c = JSON.parse(localStorage.getItem(FFC_KEY) || 'null'); if (c && Array.isArray(c.students)) return c; } catch (e) {} return { students: [], backup: '' }; }
+function ffClassSave(c) { try { localStorage.setItem(FFC_KEY, JSON.stringify(c)); return true; } catch (e) { alert('Could not save the scores. Download a backup now.'); return false; } }
+function ffDownload(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function ffBackup() {
+  const c = ffClass(); if (!c.students.length) return;
+  ffDownload(`fact-fluency-backup-${todayStr()}.json`, JSON.stringify({ app: 'Bookwork Maths fact fluency', version: 1, saved: todayStr(), students: c.students }), 'application/json');
+  c.backup = todayStr(); ffClassSave(c); ffMsg = 'Backup downloaded. Keep the file somewhere safe, like your school Google Drive.'; render();
+}
+function ffSpreadsheet() {
+  const c = ffClass(), q = v => '"' + String(v).replace(/"/g, '""') + '"', rows = [['Name', 'Date', 'Level', 'Score', 'Out of', 'Percent', 'Level now'].map(q).join(',')];
+  c.students.forEach(s => s.scores.forEach(x => rows.push([s.name, x.d, x.lv, x.s, x.n, Math.round(100 * x.s / x.n), s.level].map(q).join(','))));
+  ffDownload(`fact-fluency-scores-${todayStr()}.csv`, '﻿' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function ffRestore() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try { d = JSON.parse(r.result); } catch (e) { d = null; }
+      const ok = d && Array.isArray(d.students) && d.students.every(s => s && typeof s.name === 'string' && Array.isArray(s.scores));
+      if (!ok) { alert('That file is not a fact fluency backup.'); return; }
+      if (!confirm(`Load this backup from ${d.saved || 'an unknown date'}? It has ${d.students.length} students and replaces the class list and scores in this browser.`)) return;
+      const students = d.students.map(s => ({ name: String(s.name).slice(0, 40), level: Math.max(1, Math.min(FACTS.MAX, Math.round(+s.level) || 3)),
+        scores: s.scores.filter(x => x && x.n > 0).map(x => ({ d: String(x.d || ''), lv: +x.lv || 1, s: +x.s || 0, n: +x.n })) }));
+      if (ffClassSave({ students, backup: d.saved || todayStr() })) { ffEditList = false; ffMsg = `Backup loaded. ${students.length} students.`; render(); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function ffSaveList(el) {
+  const c = ffClass(), names = [...new Set(el.querySelector('.ff-names').value.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean))];
+  const gone = c.students.filter(s => !names.includes(s.name) && s.scores.length);
+  if (gone.length && !confirm(`This removes ${gone.map(s => s.name).join(', ')} and their scores. Go ahead?`)) return;
+  const start = Math.min(...FF.cols);
+  c.students = names.map(n => c.students.find(s => s.name === n) || { name: n, level: start, scores: [] });
+  if (ffClassSave(c)) { ffEditList = false; ffMsg = ''; render(); }
+}
+function ffSaveScores(el) {
+  const c = ffClass(), n = FF.n, ins = [...el.querySelectorAll('.ff-in')];
+  let bad = false;
+  ins.forEach(inp => { const v = inp.value.trim(), ok = v === '' || (/^\d+$/.test(v) && +v <= n); inp.classList.toggle('bad', !ok); if (!ok) bad = true; });
+  if (bad) { alert(`Each score is a whole number from 0 to ${n}. Fix the boxes in red, then save again.`); return; }
+  const d = todayStr(), moved = []; let count = 0;
+  ins.forEach(inp => {
+    if (inp.value.trim() === '') return;
+    const s = c.students[+inp.dataset.i]; if (!s) return;
+    s.scores.push({ d, lv: s.level, s: +inp.value, n }); count++;
+    const two = s.scores.slice(-2); // 90% or more two times in a row, at this level, moves them up
+    if (two.length === 2 && two.every(x => x.lv === s.level && x.s / x.n >= 0.9) && s.level < FACTS.MAX) { s.level++; moved.push(s); }
+  });
+  if (!count) { ffMsg = 'No scores typed yet. Leave a box blank if a student was away.'; render(); return; }
+  if (!ffClassSave(c)) return;
+  ffMoved = moved.map(s => s.name);
+  ffMsg = `Saved ${count} score${count > 1 ? 's' : ''}.` + (moved.length ? ` Moving up: ${moved.map(s => `${ffEsc(s.name)} to Level ${s.level}`).join(', ')}.` : '');
+  render();
+}
+function ffUseClassLevels() {
+  const c = ffClass(), tally = {};
+  c.students.forEach(s => { tally[s.level] = (tally[s.level] || 0) + 1; });
+  const top = Object.keys(tally).map(Number).sort((a, b) => tally[b] - tally[a] || a - b).slice(0, 3).sort((a, b) => a - b);
+  if (!top.length) return;
+  FF.cols = top; ffSave(); generateFacts(true);
+  const left = Object.keys(tally).length - top.length;
+  ffMsg = `On screen now: Level ${top.join(', Level ')}.` + (left > 0 ? ` ${left} other level${left > 1 ? 's are' : ' is'} in use. Three fit on screen at once.` : '');
+  render();
+}
+function ffTracker() {
+  const c = ffClass(), n = FF.n;
+  if (!c.students.length || ffEditList) {
+    return `<div class="ff-say">Class list</div><p class="ff-note">Type first names, one per line. They are saved only in this browser on this computer and never leave it.</p>
+      <textarea class="ff-names" rows="10" spellcheck="false">${c.students.map(s => ffEsc(s.name)).join('\n')}</textarea>
+      <div class="ff-btns"><button class="primary" data-f="saveList">Save class list</button>${c.students.length ? '<button data-f="cancelList">Cancel</button>' : ''}<button data-f="restore">Load a backup</button></div>`;
+  }
+  const days = c.backup ? daysSince(c.backup) : null, stale = days === null || days >= 7;
+  const backupTxt = days === null ? 'No backup yet.' : `Last backup ${days === 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'}.`;
+  const rows = c.students.map((s, i) => {
+    const last = s.scores.slice(-3).map(x => `${x.s}/${x.n}`).join(' · ') || 'No scores yet';
+    return `<div class="ff-row${ffMoved.includes(s.name) ? ' up' : ''}"><span class="ff-nm" title="${ffEsc(s.name)}">${ffEsc(s.name)}</span><select class="sel ff-slv" data-i="${i}" aria-label="Level for ${ffEsc(s.name)}">${FACTS.levels.map(l => `<option value="${l.n}"${l.n === s.level ? ' selected' : ''}>Level ${l.n}</option>`).join('')}</select><span class="ff-last">${last}</span><input class="ff-in" data-i="${i}" inputmode="numeric" autocomplete="off" aria-label="Score for ${ffEsc(s.name)}"><span class="ff-of">/ ${n}</span></div>`;
+  }).join('');
+  return `<div class="ff-note">Type each score out of ${n}. Leave the box blank if a student was away. Enter moves to the next name.</div>
+    <div class="ff-rows">${rows}</div>
+    <div class="ff-btns"><button class="primary" data-f="saveScores">Save scores</button><button data-f="useLevels">Put class levels on screen</button><button data-f="editList">Edit class list</button></div>
+    <div class="ff-btns ff-small"><span class="${stale ? 'ff-warn' : 'ff-note'}">${backupTxt}${stale ? ' A browser update can wipe saved scores.' : ''}</span><button data-f="backup">Download backup</button><button data-f="restore">Load a backup</button><button data-f="csv">Download spreadsheet</button><button data-f="clear">${Date.now() - ffClearArmed < 3000 ? 'Tap again to clear' : 'Clear names and scores'}</button></div>`;
+}
+
+function factPanel() {
+  const el = document.createElement('div'); el.className = 'ff';
+  const seg = (k, vals, lab, fmt = v => v) => `<div class="seg ff-seg" data-k="${k}"><span>${lab}</span>${vals.map(v => `<button data-v="${v}" class="${String(FF[k]) === String(v) ? 'on' : ''}">${fmt(v)}</button>`).join('')}</div>`;
+  const bar = `<div class="ff-bar"><div class="seg ff-seg" data-k="ncols"><span>Levels</span>${[1, 2, 3].map(v => `<button data-v="${v}" class="${FF.cols.length === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+    ${FF.cols.map((lv, i) => `<select class="sel ff-lv" data-c="${i}" aria-label="Level ${i + 1}">${FACTS.levels.map(l => `<option value="${l.n}"${l.n === lv ? ' selected' : ''}>Level ${l.n} · ${l.name}</option>`).join('')}</select>`).join('')}
+    ${seg('n', [10, 20, 30], 'Facts')}${seg('mins', [1, 2, 3], 'Min')}${seg('where', ['boards', 'books'], 'On', v => v === 'boards' ? 'Whiteboards' : 'Books')}<button data-f="new">New facts</button></div>`;
+  const steps = `<div class="ff-steps">${FF_STEPS.map((t, i) => `<button data-step="${i}" class="${i === ffPhase ? 'on' : i < ffPhase ? 'done' : ''}">${i + 1}. ${t}</button>`).join('')}</div>`;
+  const thing = FF.where === 'boards' ? 'whiteboard' : 'book';
+  let say = '', body = '', btns = '';
+  if (ffPhase === 0) {
+    say = 'I say the fact. You say the answer together on my signal.';
+    body = `<div class="ff-cols">${FF.cols.map((lv, c) => { const f = ffOral[c][ffI]; return `<div class="ff-col"><div class="ff-lvl">Level ${lv} · ${FACTS.name(lv)}</div><div class="ff-big">${f.q}<span class="ff-a${ffShowOral ? ' on' : ''}"> = ${f.a}</span></div><div class="ff-tip">${FACTS.tip(lv)}</div></div>`; }).join('')}</div>`;
+    btns = `<button data-f="oralAns">${ffShowOral ? 'Hide answer' : 'Show answer'}</button><button data-f="oralNext">Next fact ▸</button><span class="ff-count">Fact ${ffI + 1} of ${ffOral[0].length}</span><button class="primary" data-f="next">Pencils up ▸</button>`;
+  } else if (ffPhase === 1) {
+    if (!ffRun && !ffDone) {
+      say = `Write the number and the answer only, in your ${thing}. Work along the rows. It's ok if you don't finish. Just try your best!`;
+      body = `<div class="ff-wait">The facts appear when you start. ${FF.n} facts${FF.cols.length > 1 ? ' at each level' : ''}, ${FF.mins} minute${FF.mins > 1 ? 's' : ''}.</div>`;
+      btns = `<button class="primary" data-f="go">Up up, pencils up! ▸</button><label class="chk"><input type="checkbox" data-f="clock"${FF.clock ? ' checked' : ''}> Show the clock to the class</label>`;
+    } else if (ffRun) {
+      say = 'Up up, pencils up!';
+      body = ffGrid(false);
+      btns = `<span class="ff-clock${FF.clock ? '' : ' ff-hid'}">${ffClock()}</span><button data-f="stop">Stop now</button>`;
+    } else {
+      say = 'Down down, pencils down!';
+      body = ffGrid(false);
+      btns = `<button class="primary" data-f="next">Partner check ▸</button>`;
+    }
+  } else if (ffPhase === 2) {
+    const pass = Math.ceil(FF.n * 0.9);
+    say = `Swap ${thing}s with your partner.`;
+    body = `<ol class="ff-list"><li>Tick each right answer. A blank is not right.</li><li>Write the score, like ${pass} / ${FF.n}, and your initials.</li><li>Swap back. Check your partner marked it fairly.</li></ol>
+      <div class="ff-rule">${pass} / ${FF.n} or more is 90%. Get 90% two times in a row to move up a level.</div>${ffGrid(true)}`;
+    btns = `<button class="primary" data-f="next">Record scores ▸</button>`;
+  } else {
+    say = ''; body = ffTracker(); btns = `<button data-f="new">Start a new set ▸</button>`;
+  }
+  el.innerHTML = bar + steps + (say ? `<div class="ff-say">${say}</div>` : '') + (ffMsg ? `<div class="ff-msg">${ffMsg}</div>` : '') + body + `<div class="ff-btns">${btns}</div>`;
+
+  el.querySelectorAll('.ff-seg button').forEach(b => b.onclick = () => {
+    const k = b.parentNode.dataset.k, v = b.dataset.v;
+    if (k === 'ncols') { const want = +v; while (FF.cols.length < want) FF.cols.push(Math.min(FACTS.MAX, FF.cols[FF.cols.length - 1] + 1)); FF.cols.length = want; }
+    else FF[k] = isNaN(+v) ? v : +v;
+    ffSave();
+    if (k === 'ncols' || k === 'n') generateFacts(ffPhase === 3);
+    render();
+  });
+  el.querySelectorAll('.ff-lv').forEach(s => s.onchange = () => { FF.cols[+s.dataset.c] = +s.value; ffSave(); generateFacts(ffPhase === 3); render(); });
+  el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { ffStop(); ffPhase = +b.dataset.step; ffDone = false; render(); });
+  const clk = el.querySelector('[data-f="clock"]'); if (clk) clk.onchange = () => { FF.clock = clk.checked; ffSave(); };
+  el.querySelectorAll('.ff-slv').forEach(s => s.onchange = () => { const c = ffClass(), st = c.students[+s.dataset.i]; if (st) { st.level = +s.value; ffClassSave(c); } });
+  const ins = [...el.querySelectorAll('.ff-in')];
+  ins.forEach((inp, i) => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); (ins[i + 1] || inp).focus(); if (ins[i + 1]) ins[i + 1].select(); } });
+  el.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    if (f === 'new') { generateFacts(); render(); }
+    else if (f === 'next') { ffStop(); ffPhase = Math.min(3, ffPhase + 1); ffDone = false; ffMsg = ''; render(); }
+    else if (f === 'oralAns') { ffShowOral = !ffShowOral; render(); }
+    else if (f === 'oralNext') { ffI = (ffI + 1) % ffOral[0].length; ffShowOral = false; render(); }
+    else if (f === 'go') { ensureAudio(); ffDone = false; ffRun = { end: Date.now() + FF.mins * 60000, t: setInterval(ffTick, 250) }; render(); }
+    else if (f === 'stop') { ffStop(); ffDone = true; beep(); render(); }
+    else if (f === 'saveList') ffSaveList(el);
+    else if (f === 'cancelList') { ffEditList = false; render(); }
+    else if (f === 'editList') { ffEditList = true; ffMsg = ''; render(); }
+    else if (f === 'saveScores') ffSaveScores(el);
+    else if (f === 'useLevels') ffUseClassLevels();
+    else if (f === 'backup') ffBackup();
+    else if (f === 'restore') ffRestore();
+    else if (f === 'csv') ffSpreadsheet();
+    else if (f === 'clear') {
+      if (Date.now() - ffClearArmed > 3000) { ffClearArmed = Date.now(); render(); setTimeout(() => { if (factMode && ffPhase === 3) render(); }, 3100); return; }
+      ffClearArmed = 0; try { localStorage.removeItem(FFC_KEY); } catch (e) {} ffMsg = 'Names and scores cleared from this browser.'; ffMoved = []; render();
+    }
+  });
+  return el;
+}
+
 /* =================== think-pair-share mode =================== */
 // One orange or red question. The teacher taps through Think, Pair, Share and Answer.
 // Choosing who shares is left to the teacher (the picker is always there if wanted).
@@ -3131,7 +3430,7 @@ function makeProblem(level, topicId, avoid) {
   do { p = GEN[topicId](level); tries++; } while (avoid.has(p.q) && tries < 20);
   return Object.assign(p, { level, topicId });
 }
-const anyMode = () => apkMode || tpsMode || weMode || fixMode;
+const anyMode = () => apkMode || tpsMode || weMode || fixMode || factMode;
 // the single topic being practised today, or null for Daily review / Spaced review
 const topicFocus = () => practise !== 'review' && practise !== 'spaced' && GEN[practise] ? practise : null;
 
@@ -3180,6 +3479,7 @@ function topicPool() {
 
 function generate() {
   modeNote = ''; tallies = []; tallySaved = false;
+  ffStop(); if (factMode) { generateFacts(); render(); return; }
   if (topicFocus() && !apkMode) logTaught(practise);
   if (apkMode) {
     if (!topicFocus()) problems = []; else generateAPK();
@@ -3217,8 +3517,9 @@ function generate() {
 }
 function render() {
   grid.innerHTML = '';
-  grid.className = 'grid' + (apkMode ? ' napk' : tpsMode ? ' n1 ntps' : weMode ? ' nwe' : fixMode ? ' nfix' : count === 1 ? ' n1' : count === 3 ? ' n3' : count === 9 ? ' n12 n9' : ' n12');
+  grid.className = 'grid' + (factMode ? ' nfacts' : apkMode ? ' napk' : tpsMode ? ' n1 ntps' : weMode ? ' nwe' : fixMode ? ' nfix' : count === 1 ? ' n1' : count === 3 ? ' n3' : count === 9 ? ' n12 n9' : ' n12');
   if (tpsMode) grid.appendChild(tpsPanel());
+  if (factMode) grid.appendChild(factPanel());
   if (apkMode) {
     const head = document.createElement('div'); head.className = 'apk-head';
     head.innerHTML = !topicFocus()
@@ -3276,7 +3577,7 @@ const plainText = html => html.replace(/<div class="dg[\s\S]*?<\/svg><\/div>/g, 
   .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, ' $1/$2 ').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 function saveTallies() {
   const hist = resultsHistory(), now = new Date(), focus = topicFocus() ? TOPICS.find(t => t.id === practise).name : practise === 'spaced' ? 'Spaced review' : 'Daily review';
-  const modeName = apkMode ? 'APK' : tpsMode ? 'Think-Pair-Share' : weMode ? 'Worked examples' : fixMode ? 'Spot the mistake' : count + ' questions';
+  const modeName = factMode ? 'Fact fluency' : apkMode ? 'APK' : tpsMode ? 'Think-Pair-Share' : weMode ? 'Worked examples' : fixMode ? 'Spot the mistake' : count + ' questions';
   problems.forEach((p, i) => {
     if (p.kind === 'ex') return;
     hist.push({ date: todayStr(), time: now.toTimeString().slice(0, 5), stage, focus, mode: modeName, n: p.kind === 'turn' ? i / 2 + 0.5 : i + 1, level: p.apk ? 'APK' : ['', 'Green', 'Orange', 'Red'][p.level],
@@ -3383,7 +3684,7 @@ document.getElementById('allOff').onclick = () => { selected = new Set(); saveTo
 
 function syncControls() {
   document.querySelectorAll('#stageSeg button').forEach(b => b.classList.toggle('on', +b.dataset.s === stage));
-  document.querySelectorAll('#countSeg button').forEach(b => b.classList.toggle('on', b.dataset.n === 'apk' ? apkMode : b.dataset.n === 'tps' ? tpsMode : b.dataset.n === 'we' ? weMode : b.dataset.n === 'fix' ? fixMode : !anyMode() && +b.dataset.n === count));
+  document.querySelectorAll('#countSeg button').forEach(b => b.classList.toggle('on', b.dataset.n === 'facts' ? factMode : b.dataset.n === 'apk' ? apkMode : b.dataset.n === 'tps' ? tpsMode : b.dataset.n === 'we' ? weMode : b.dataset.n === 'fix' ? fixMode : !anyMode() && +b.dataset.n === count));
   document.querySelectorAll('#levelSeg button').forEach(b => {
     b.classList.toggle('on', +b.dataset.l === (tpsMode ? tpsLevel : singleLevel));
     b.style.display = tpsMode && b.dataset.l === '1' ? 'none' : '';
@@ -3398,7 +3699,7 @@ document.querySelectorAll('#stageSeg button').forEach(b => b.onclick = () => {
   loadSelected(); loadFocus(); syncMix(); renderChips(); syncControls(); generate();
 });
 document.querySelectorAll('#countSeg button').forEach(b => b.onclick = () => {
-  apkMode = b.dataset.n === 'apk'; tpsMode = b.dataset.n === 'tps'; weMode = b.dataset.n === 'we'; fixMode = b.dataset.n === 'fix';
+  factMode = b.dataset.n === 'facts'; apkMode = b.dataset.n === 'apk'; tpsMode = b.dataset.n === 'tps'; weMode = b.dataset.n === 'we'; fixMode = b.dataset.n === 'fix';
   if (!anyMode()) count = +b.dataset.n;
   syncControls(); generate();
 });
@@ -3461,6 +3762,7 @@ function fitPages(pa) {
   pa.setAttribute('style', prev);
 }
 function printSet() {
+  if (factMode) { alert('Fact fluency has nothing to print. Students answer on whiteboards or in their books.'); return; }
   const pa = document.getElementById('printArea');
   pa.innerHTML = printHTML(); fitPages(pa);
   try { window.print(); } catch (e) {}
@@ -3511,6 +3813,7 @@ function raceFinish() {
   raceArc.setAttribute('stroke-dashoffset', '0');
 }
 function raceStart() {
+  if (factMode) { alert('Race the timer works with question sets. Choose 1, 3, 9 or 12 first.'); return; }
   if (!problems.length) generate();
   ensureAudio();
   const q = +document.getElementById('raceSecs').value, a = +document.getElementById('raceAns').value;
