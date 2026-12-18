@@ -94,6 +94,7 @@ body.teamsOpen .tback{opacity:1;pointer-events:auto}
 .weeknav button{width:2em;height:2em;border-radius:50%;background:var(--fill);border:0;color:var(--ink2);font-size:clamp(11px,.85vw,16px);cursor:pointer}
 .weeknav button:hover{background:var(--fill2);color:var(--ink)}
 .stage{flex:1;min-height:0;position:relative;margin:0 .9vw .9vw;border-radius:var(--rs);overflow:hidden;background:#8cc25a}
+#kru{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f2f2f7}
 #scene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 
 /* timetable */
@@ -197,7 +198,7 @@ body.teamsOpen .tback{opacity:1;pointer-events:auto}
         </div>
       </div>
     </div>
-    <div class="stage" id="stage"><canvas id="scene"></canvas></div>
+    <div class="stage" id="stage"><canvas id="scene"></canvas><iframe id="kru" title="KRU unit scene" hidden></iframe></div>
   </section>
   <section class="card tt" id="ttPanel">
     <div class="ch"><h2>Today</h2><button class="tool" id="editBtn" title="Edit lessons">Edit</button></div>
@@ -227,6 +228,7 @@ body.teamsOpen .tback{opacity:1;pointer-events:auto}
 
     <h3>Weather and scene</h3>
     <div class="tgrid">
+      <div><label>Garden scene</label><select id="sKru"><option value="1">KRU unit scenes in Term 1</option><option value="2">KRU unit scenes in Term 2</option><option value="3">KRU unit scenes in Term 3</option><option value="4">KRU unit scenes in Term 4</option><option value="0">Robot garden only</option></select></div>
       <div><label>Live weather</label><select id="sWx"><option value="1">On</option><option value="0">Off</option></select></div>
       <div><label>Test the scene weather</label><select id="sWxTest"><option value="">Use live weather</option><option value="clear">Clear</option><option value="cloud">Cloudy</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="wind">Windy</option></select></div>
       <div><label>Test a time of day</label><select id="sTod"><option value="">Real time</option><option value="dawn">Early morning</option><option value="day">Midday</option><option value="dusk">Afternoon</option><option value="night">Night</option></select></div>
@@ -241,7 +243,7 @@ body.teamsOpen .tback{opacity:1;pointer-events:auto}
     <div class="btns"><button class="btn ghost" id="copyCode">Copy code</button><button class="btn ghost" id="loadCode">Load pasted code</button><button class="btn ghost" id="resetAll">Reset everything</button></div>
 
     <div class="btns" style="margin-top:2vh"><button class="btn" id="saveSet">Save and close</button><button class="btn ghost" id="closeSet">Close without saving</button></div>
-    <p class="small" style="margin-top:1.4vh">Garden art: Ninja Adventure by Pixel-boy and AAA (CC0). Robots and crops made for this page. Weather by Open-Meteo.com, CC BY 4.0.</p>
+    <p class="small" style="margin-top:1.4vh">Garden art: Ninja Adventure by Pixel-boy and AAA (CC0). Robots and crops made for this page. KRU world maps from Köppen-Geiger climate data (Rubel and Kottek, 2017). Weather by Open-Meteo.com, CC BY 4.0.</p>
   </div>
 </div>
 
@@ -299,7 +301,7 @@ function defaultTT(){
 }
 /* 2027 NSW Eastern division, students' first and last days */
 const NSW2027=[{start:"2027-02-03",end:"2027-04-09"},{start:"2027-04-29",end:"2027-07-02"},{start:"2027-07-20",end:"2027-09-24"},{start:"2027-10-11",end:"2027-12-17"}];
-function defaults(){return{v:2,sample:true,crews:defaultCrews(),terms:JSON.parse(JSON.stringify(NSW2027)),tt:defaultTT(),weather:true,showTeams:true}}
+function defaults(){return{v:2,sample:true,crews:defaultCrews(),terms:JSON.parse(JSON.stringify(NSW2027)),tt:defaultTT(),weather:true,showTeams:true,kruTerm:1}}
 function fixTerms(ts){return (ts||[]).map(t=>{if(t.end)return{start:t.start,end:t.end};const s=parseD(t.start);const e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+((+t.weeks||10)*7)-3);return{start:t.start,end:ymd(e)}})}
 let S;
 function load(){
@@ -1089,14 +1091,25 @@ G.rebuild=function(){
   G.animals=G.animals.filter(a=>a.kind==="cat"||a.temp||want.includes(a.kind));
   want.forEach(k=>{if(!G.animals.find(a=>a.kind===k))G.animals.push(makeAnimal(k))});
   G.things=[];
-  G.crop=cropState();G.headKey="";updateHead();
+  G.crop=cropState();G.headKey="";kruSync();updateHead();
 };
+/* ---------- KRU unit scenes: in the chosen term, weeks 1 to 8 show the unit's place for that week ---------- */
+const KRU_WEEKS=["Why Climate Is Uneven","Climate Shapes Vegetation","People Rely on the Environment","Core Knowledge Review 1","Amazon Rainforest","Antarctica","India","Core Knowledge Review 2"];
+function kruView(){const v=G.view,kt=S.kruTerm==null?1:S.kruTerm;
+  if(!kt||!v||!v.inTerm||v.term!==kt||v.week<1||v.week>8)return null;
+  const{dow}=dayNow();return{week:v.week,day:dow>=1&&dow<=5?dow:5}}
+function kruSync(){const k=kruView(),f=$("kru"),cv=$("scene");G.kru=!!k;
+  if(!k){if(!f.hidden){f.hidden=true;f.removeAttribute("src")}cv.style.visibility="";return}
+  const src="kru.html?embed&week="+k.week+"&day="+k.day+"&seed="+(k.week*7+k.day);
+  if(f.getAttribute("src")!==src)f.setAttribute("src",src);f.hidden=false;cv.style.visibility="hidden"}
 function pick2(r,a){return a[Math.floor(r()*a.length)]}
 function listCrops(){const n=G.beds.map(b=>CROP_PL[b.kind]);return n[0]+", "+n[1]+" and "+n[2]}
 function updateHead(){
   const v=G.view;if(!v)return;const c=G.crop||{mode:"holiday"};
   let title,sub;
-  if(v.inTerm){
+  const kv=G.kru?kruView():null;
+  if(kv){title="KRU · Week "+kv.week+(v.preview?" (peek)":"");sub=KRU_WEEKS[kv.week-1]}
+  else if(v.inTerm){
     title="Our garden · Term "+v.term+", week "+v.week+" of "+v.weeks+(v.preview?" (peek)":"");
     if(partyOn())sub="Last day of term. Giant Term Pumpkin party!";
     else if(c.mode==="peek")sub="This week's beds: "+listCrops();
@@ -1636,12 +1649,12 @@ function loop(ts){
     G.animals=G.animals.filter(a=>!a.gone);
     G.things.forEach(t=>{t.age+=dt;t.step(dt)});G.things=G.things.filter(t=>!t.dead);
     seasonFx(dt);stepParts(dt);
-    if(T>G.nextCrop){G.nextCrop=T+2;const c=cropState();if(JSON.stringify(c)!==JSON.stringify(G.crop))G.crop=c;G.grow=growNow();updateHead()}
+    if(T>G.nextCrop){G.nextCrop=T+2;const c=cropState();if(JSON.stringify(c)!==JSON.stringify(G.crop))G.crop=c;G.grow=growNow();kruSync();updateHead()}
     if(T>G.nextSwap&&!(partyOn()&&T<G.partyEnd)){swapOne();G.nextSwap=T+R(40,110)}
     if(partyOn()&&T>G.nextParty){partyGather();G.nextParty=T+R(55,85);G.partyEnd=T+14}
     if(T>G.nextEvent){const tod=todNow();const ks=Object.keys(EVENTS).filter(k=>k!=="party"&&!G.lastEv.includes(k)&&(k!=="star"||tod==="dusk"||tod==="night")&&!(k==="crow"&&G.crop.mode==="weekend"));runEvent(pick(ks));G.nextEvent=T+R(45,120)}
     if(G.preview!=null&&Date.now()-G.previewT>120000){G.preview=null;G.rebuild()}
-    draw(dt);
+    if(!G.kru)draw(dt);
   }
   requestAnimationFrame(loop);
 }
@@ -1656,7 +1669,7 @@ function openSettings(){
       Object.entries(COLORS).map(([k,v])=>'<option value="'+k+'"'+(k===c.color?" selected":"")+'>'+v.label+'</option>').join("")+'</select><label>Members, one per line (Name - Job)</label><textarea data-k="members">'+esc(c.members.map(m=>m.name+(m.job?" - "+m.job:"")).join("\n"))+'</textarea>';
     sc.appendChild(d)});
   const st=$("sTerms");st.innerHTML="";S.terms.forEach((t,i)=>{const d=document.createElement("div");d.innerHTML='<label>Term '+(i+1)+' first day</label><input type="date" data-t="'+i+'" value="'+t.start+'"><label>Term '+(i+1)+' last day</label><input type="date" data-e="'+i+'" value="'+t.end+'">';st.appendChild(d)});
-  $("sWx").value=S.weather?"1":"0";$("sWxTest").value=TEST.wx;$("sTod").value=TEST.tod;$("sSea").value=TEST.season;$("sDay").value=TEST.wday;
+  $("sWx").value=S.weather?"1":"0";$("sKru").value=String(S.kruTerm==null?1:S.kruTerm);$("sWxTest").value=TEST.wx;$("sTod").value=TEST.tod;$("sSea").value=TEST.season;$("sDay").value=TEST.wday;
   const ev=$("sEv");ev.innerHTML='<option value="">Pick one</option>'+Object.entries(EVENTS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
   $("sCode").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
   $("ov").classList.add("open");
@@ -1666,7 +1679,7 @@ function readSettings(){
   S.crews=boxes.map(b=>{const g=k=>b.querySelector('[data-k="'+k+'"]').value;
     return{name:g("name").trim()||"Team",area:g("area").trim(),color:g("color"),members:g("members").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/\s+-\s+|\s*[-–]\s+/);return{name:m[0].trim().slice(0,14),job:(m.slice(1).join(" - ")||"").trim()}})}});
   S.terms=S.terms.map((t,i)=>({start:document.querySelector('[data-t="'+i+'"]').value||t.start,end:document.querySelector('[data-e="'+i+'"]').value||t.end}));
-  S.weather=$("sWx").value==="1";S.sample=false;
+  S.weather=$("sWx").value==="1";S.kruTerm=+$("sKru").value;S.sample=false;
 }
 function applyAll(){save();lastDayKey="";tickHeader();renderCrews();fetchWx();setTimeout(resize,50)}
 $("setBtn").onclick=openSettings;
