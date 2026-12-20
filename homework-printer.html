@@ -451,6 +451,13 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
 }
 @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .rail { position: static; height: auto; } }
 
+
+.phone .mode { display: flex; margin: 8px 12px 0; background: var(--ink); border-radius: 12px; padding: 3px; gap: 3px; }
+.phone .mode button { flex: 1; border: 0; border-radius: 9px; background: transparent; color: #c9d8f2; font: 600 14.5px var(--ui); padding: 8px 0; cursor: pointer; }
+.phone .mode button.on { background: #fff; color: var(--ink); }
+.phone .psheet { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 12px 4px; -webkit-overflow-scrolling: touch; }
+.phone .psheet .page { flex: none; margin: 0; scroll-snap-align: center; zoom: var(--z, .45); }
+.phone .phint { text-align: center; font-size: 12.5px; color: var(--muted); margin: 4px 16px 0; }
 /* ===== Phone view A: week circles, level tabs, answer cards (his pick, 20 Dec) ===== */
 .phone { display: none; }
 @media screen and (max-width: 700px) {
@@ -5304,15 +5311,25 @@ function fillLevels() {
 }
 
 /* ---------------- phone view (A) ---------------- */
+let pMode = localStorage.getItem("hwPhoneMode") === "answers" ? "answers" : "sheet";
+function fitPhoneSheet() {
+  const ps = $("psheet"); if (!ps) return;
+  const z = Math.max(.2, Math.min(1, (Math.min(window.innerWidth || 390, 700) - 24) / 793.7));
+  ps.style.setProperty("--z", z.toFixed(3));
+}
+window.addEventListener("resize", fitPhoneSheet);
 let pLvl = ["shark", "wolf", "lion"].includes(localStorage.getItem("hwPhoneLvl")) ? localStorage.getItem("hwPhoneLvl") : "shark";
 function renderPhone() {
   const el = $("phone"); if (!el) return;
   const w = WEEKS[weekIdx];
   const g = (w.grammar && w.grammar.title) || "";
-  let h = `<div class="ptop"><div class="ey">Term ${esc(w.term || 1)} answers</div><h1>Week ${esc(w.week)}${g ? " · " + esc(g) : ""}</h1></div>`;
+  let h = `<div class="ptop"><div class="ey">Term ${esc(w.term || 1)} ${pMode === "sheet" ? "homework" : "answers"}</div><h1>Week ${esc(w.week)}${g ? " · " + esc(g) : ""}</h1></div>`;
   h += `<div class="chips" id="pchips">${WEEKS.map((x, i) => `<button type="button" data-w="${i}" class="${i === weekIdx ? "on" : ""}" aria-label="Week ${esc(x.week)}">${esc(x.week)}</button>`).join("")}</div>`;
   h += `<div class="seg">${LEVELS.map(l => `<button type="button" data-l="${l.id}" class="${l.id === pLvl ? "on" : ""}"><img src="${ICONS[l.id]}" alt="">${esc(l.name)}</button>`).join("")}</div>`;
-  boardKeys(w).forEach(k => {
+  h += `<div class="mode">${[["sheet", "Sheet"], ["answers", "Answers"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${m === pMode ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  if (pMode === "sheet") {
+    h += `<div class="psheet" id="psheet">${sheet(w, pLvl)}</div><p class="phint">Front page shown. Swipe across for the back, and pinch to zoom.</p>`;
+  } else boardKeys(w).forEach(k => {
     const d = boardItems(w, pLvl, k);
     const same = LEVELS.every(l => JSON.stringify(boardItems(w, l.id, k).items) === JSON.stringify(d.items));
     let body = "";
@@ -5327,6 +5344,10 @@ function renderPhone() {
   el.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => {
     weekIdx = +b.dataset.w; localStorage.setItem("hwWeek", weekIdx); if ($("week")) $("week").value = weekIdx; render();
   }));
+  el.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+    pMode = b.dataset.m; localStorage.setItem("hwPhoneMode", pMode); renderPhone();
+  }));
+  fitPhoneSheet();
   el.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => {
     pLvl = b.dataset.l; localStorage.setItem("hwPhoneLvl", pLvl); renderPhone();
   }));
