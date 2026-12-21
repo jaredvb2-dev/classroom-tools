@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HIIT builder</title>
-<meta name="claude:search" content="A build-your-own gym workout tool for one-hour HIIT sessions. Pick your equipment and level, then build a session from four blocks (warm-up, HIIT intervals, strength finisher and cool-down), swapping or shuffling any block. Sessions can be saved as favourites and run with an optional interval timer. Dark navy and ice-blue workout planner, like an interval timer app.">
+<meta name="claude:search" content="A build-your-own gym workout tool for one-hour HIIT sessions, with a large library of rower, bike, ski erg, treadmill, dumbbell, kettlebell and bodyweight workouts. Pick your equipment and level, then build a session from four blocks (warm-up, HIIT intervals, strength finisher and cool-down), swapping or shuffling any block. Sessions can be saved as favourites and run with an optional interval timer, with beat-your-score logging, deck-of-cards and dice workouts. Dark navy and ice-blue workout planner, like an interval timer app.">
 <meta name="theme-color" content="#0D1B2A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ic{display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;flex:none}
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 48px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,19 +86,27 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
 .ctl .btn{background:var(--bg)}
 .ctl .btn.pri{background:var(--acc)}
+.effl{margin:6px 0 0;color:var(--ice);font-size:14px;min-height:20px}
+.die{width:40px;height:40px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif}
+.pc{min-width:52px;height:68px;padding:0 8px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif}
+.pc.red{color:#C0392B}
+.draw{width:100%;margin:2px 0 12px;font-size:17px}
+#tDesc b{color:var(--acc)}
 </style>
 <section id="timer" hidden aria-label="Interval timer">
   <div class="tt"><span id="tBlock">Ready</span><span id="tLeft"></span></div>
   <div class="clock" id="tClock">0:00</div>
-  <span class="kind" id="tKind">Get ready</span>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="kind" id="tKind">Get ready</span><span class="die" id="tDie" hidden></span><span class="pc" id="tCard" hidden></span></div>
+  <p class="effl" id="tEff"></p>
   <p class="now" id="tNow">Press start when you're set</p>
   <p class="next" id="tNext"></p>
   <p id="tDesc" style="margin:-4px 0 12px;font-size:15px;color:var(--ice)"></p>
+  <button type="button" class="btn pri draw" id="tDraw" hidden>Draw card</button>
   <div class="prog"><i id="tProg"></i></div>
   <div class="ctl">
     <button type="button" class="btn" id="tBack" aria-label="Previous interval"><span class="ic" style="--i:var(--i-arrow-small-left)"></span></button>
     <button type="button" class="btn pri" id="tPlay"><span class="ic" id="tPlayIc" style="--i:var(--i-play)"></span><span id="tPlayTx">Start</span></button>
-    <button type="button" class="btn" id="tSkip" aria-label="Next interval"><span class="ic" style="--i:var(--i-arrow-small-right)"></span></button>
+    <button type="button" class="btn" id="tSkip" aria-label="Next interval"><span id="tSkipTx"></span><span class="ic" style="--i:var(--i-arrow-small-right)"></span></button>
   </div>
 </section>
 
@@ -132,8 +142,28 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .opt strong{display:block;font-weight:600}
 .opt small{color:var(--soft);font-size:14px}
 .none{color:var(--soft);font-size:15px;margin:10px 0 0}
+.ft{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--deep);color:var(--ice);margin-right:4px;vertical-align:1px}
+.eff{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.eff span{display:inline-block;background:var(--acc);color:var(--bg);font-weight:600;font-size:13px;padding:2px 7px;border-radius:4px;margin-right:6px}
+.how{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--ice)}
+.how b{color:var(--ink);font-weight:600}
+.help{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:0 12px}
+.help summary{cursor:pointer;min-height:42px;display:flex;align-items:center;color:var(--acc);font-weight:600;font-size:15px}
+.help p{margin:0 0 12px;font-size:15px;color:var(--ice)}
+.score{margin-top:14px;background:var(--deep);border-radius:6px;padding:12px}
+.sl{margin:4px 0 0;font-size:15px}.sl b{color:var(--ice);font-size:18px}
+.tip{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.sr{display:flex;gap:8px;margin-top:8px}
+.sr input{flex:1;min-height:44px;font:16px Barlow,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 12px}
+.sr .btn{background:var(--acc);border-color:var(--acc);color:var(--bg);min-width:80px}
+.grp{border:1px solid var(--line);border-radius:6px;padding:0 10px}
+.grp>summary{cursor:pointer;min-height:46px;display:flex;justify-content:space-between;align-items:center;font-weight:600;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary small{color:var(--soft);font-weight:400;font-size:13px}
+.grp[open]>summary{color:var(--acc)}
+.grp .opt{width:100%;margin:0 0 6px}
 </style>
-<p style="margin:16px 0 0;color:var(--soft);font-size:14px">Tap any exercise to see how to do it.</p>
+<p style="margin:16px 0 0;color:var(--soft);font-size:14px">Each card explains how the workout runs. Tap any exercise to see how to do it.</p>
 <div id="blocks"></div>
 
 <style>
@@ -145,9 +175,28 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .fav button{background:none;border:1px solid var(--line);border-radius:6px;min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--ice);padding:0 10px;font-weight:600}
 footer{margin-top:28px;color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 </style>
-<h3 class="lab" style="font-size:13px">Favourites</h3>
+<div class="lab"><span>Favourites</span><button type="button" id="copySc">Copy all scores</button></div>
 <div id="favs"></div>
-<footer>Beginner sessions use slower, low-impact swaps for jumping moves. Ease off if you feel dizzy or faint, and stop if you get chest pain.</footer>
+<style>
+.gl{margin-top:26px}
+.gl dl{margin:8px 0 0;display:grid;gap:10px}
+.gl dt{font-weight:600}
+.gl dd{margin:2px 0 0;color:var(--soft);font-size:15px}
+</style>
+<section class="gl"><h3 class="lab" style="font-size:13px;margin:0">Words you'll see</h3><dl>
+<dt>Effort out of 10</dt><dd>How hard something should feel. 3 is an easy walk, 7 is hard but you could say a few words, 10 is everything you've got. The talk test is the easiest guide.</dd>
+<dt>Interval</dt><dd>A burst of work followed by a rest. HIIT is short hard intervals with easier recovery in between.</dd>
+<dt>EMOM</dt><dd>Every minute on the minute. Start a task as each minute begins, then rest for whatever's left of that minute.</dd>
+<dt>AMRAP</dt><dd>As many rounds as possible. Keep cycling through a list of exercises until the time runs out, then count your rounds.</dd>
+<dt>Tabata</dt><dd>20 seconds of work and 10 seconds of rest, 8 times in a row. Beginners get longer rests.</dd>
+<dt>Pyramid and ladder</dt><dd>Efforts that get longer (or bigger) step by step. A pyramid comes back down again, a ladder keeps climbing.</dd>
+<dt>Reps and rounds</dt><dd>A rep is one go of an exercise (one squat). A round is one trip through the whole list.</dd>
+<dt>Split</dt><dd>On a rower or ski erg, the time it would take to cover 500 m at your current pace. Lower is faster.</dd>
+<dt>spm and RPM</dt><dd>Strokes per minute on a rower or ski erg, and pedal turns per minute on a bike. Both show on the screen.</dd>
+<dt>Damper</dt><dd>The lever on the side of a rower or ski erg fan. Set it to 3 to 5. Higher only makes each stroke feel heavier.</dd>
+<dt>Incline</dt><dd>How steep the treadmill is, shown as a percentage. Walking uphill gets your heart rate up without running.</dd>
+</dl></section>
+<footer><span id="libCount"></span>. Beginner sessions use slower, low-impact swaps for jumping moves. Ease off if you feel dizzy or faint, and stop if you get chest pain.</footer>
 </div>
 
 <script>
@@ -158,60 +207,6 @@ for(const k in IC)root.setProperty('--i-'+k,`url("${IC[k]}")`);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>`<span class="ic" style="--i:var(--i-${n})" aria-hidden="true"></span>`;
-
-const EQ=[["rower","Rower","water"],["bike","Bike","stationary-bike"],["tread","Treadmill","treadmill"],["ski","Ski erg","skiing-nordic"],["db","Dumbbells","gym"],["kb","Kettlebell","dumbbell-ray"],["rope","Jump rope","jumping-rope"],["bag","Boxing bag","boxing-glove"],["body","Bodyweight","person-lunge"]];
-const EQN=Object.fromEntries(EQ.map(e=>[e[0],e]));
-const LV=[["b","Beginner"],["i","Intermediate"],["a","Advanced"]];
-const BL=[["warm","Warm-up","running"],["hiit","HIIT","flame"],["fin","Finisher","muscle"],["cool","Cool-down","snowflake"]];
-
-const S=(name,eq,steps)=>({name,eq,steps});
-const H=(name,eq,moves,lv)=>({name,eq,moves,lv});
-const F=(name,eq,moves)=>({name,eq,moves});
-const O={
-warm:[
- S("Bike ramp and mobility",["bike","body"],[["Bike easy",180],["Bike moderate",120],["Leg swings",60],["Hip openers",60],["Arm circles",60],["Bodyweight squats",60],["Bike, build to brisk",60]]),
- S("Rower primer",["rower","body"],[["Row easy",180],["Row, 5 firm strokes each minute",120],["Cat-cow",60],["Glute bridges",60],["Inchworms",60],["World's greatest stretch",60],["Row, build pace",60]]),
- S("Treadmill walk to jog",["tread","body"],[["Brisk walk",180],["Incline walk",120],["Easy jog or fast walk",120],["Walking lunges",60],["Leg swings",60],["Arm circles",60]]),
- S("Ski erg and shoulders",["ski","body"],[["Ski easy",180],["Arm circles and shoulder rolls",60],["Ski moderate",120],["Hip hinges",60],["Bodyweight squats",60],["Ski, build pace",120]]),
- S("Bodyweight flow",["body"],[["March on the spot",120],["Step jacks",60],["Bodyweight squats",60],["Inchworms",60],["Reverse lunges",60],["World's greatest stretch",60],["Glute bridges",60],["Fast feet, easy",60],["Arm circles",60]]),
- S("Jump rope primer",["rope","body"],[["Easy bounce, rope or no rope",60],["Rest and shake out",30],["Easy bounce",60],["Rest",30],["Leg swings",60],["Hip openers",60],["Bodyweight squats",60],["Easy bounce",60],["Inchworms",60],["Arm circles",60],["March on the spot",60]])
-],
-hiit:[
- H("Rower sprints",["rower"],["Row hard"]),
- H("Bike sprints",["bike"],["Bike sprint"]),
- H("Ski erg intervals",["ski"],["Ski hard"]),
- H("Treadmill intervals",["tread"],["Fast run|Fast incline walk"]),
- H("Row and burpees",["rower","body"],["Row hard","Burpees|Step-back burpees"]),
- H("Bike and swings",["bike","kb"],["Bike sprint","Kettlebell swings"]),
- H("Machine mix",["rower","bike","ski"],["Row hard","Bike sprint","Ski hard"]),
- H("Dumbbell complex",["db"],["Dumbbell thrusters","Renegade rows|Bent-over rows","Dumbbell reverse lunges","Push press"]),
- H("Kettlebell blitz",["kb","body"],["Kettlebell swings","Goblet squats","High pulls|Kettlebell deadlifts","Mountain climbers|Slow mountain climbers"]),
- H("Bodyweight blast",["body"],["Squat jumps|Air squats","Push-ups|Incline push-ups","Skaters|Side steps","Mountain climbers|Slow mountain climbers","High knees|Fast marching"]),
- H("Rope and floor",["rope","body"],["Jump rope|Rope, steady pace","Plank shoulder taps","Jump rope|Rope, steady pace","Reverse lunges"]),
- H("Treadmill and dumbbells",["tread","db"],["Fast run|Fast incline walk","Dumbbell thrusters"]),
- H("Boxing bag rounds",["bag","body"],["Straight punches, 1-2","Hooks and uppercuts","Punches and squats|Punches, steady"],{b:[60,60,10],i:[90,30,10],a:[120,30,8]}),
- H("Ski and burpees",["ski","body"],["Ski hard","Burpees|Step-back burpees"])
-],
-fin:[
- F("Dumbbell full body",["db"],["Goblet squats","Dumbbell floor press","Dumbbell rows","Romanian deadlifts","Shoulder press"]),
- F("Kettlebell strength",["kb"],["Kettlebell deadlifts","Goblet squats","Single-arm rows","Kettlebell floor press","Farmer carry"]),
- F("Core finisher",["body"],["Dead bugs","Plank|Knee plank","Side plank, switch halfway|Knee side plank, switch halfway","Bird dogs","Glute bridges"]),
- F("Lower body burner",["db","body"],["Goblet squats","Reverse lunges","Step-ups","Glute bridges","Wall sit"]),
- F("Upper push and pull",["db","body"],["Push-ups|Incline push-ups","Dumbbell rows","Shoulder press","Bicep curls","Triceps extensions"]),
- F("Bodyweight strength",["body"],["Squats","Push-ups|Incline push-ups","Reverse lunges","Superman holds","Plank|Knee plank"]),
- F("Kettlebell and core",["kb","body"],["Kettlebell swings","Russian twists","Kettlebell halos","Dead bugs","Farmer carry"]),
- F("Machine and core",["bike","rower","body"],["Bike, moderate","Plank|Knee plank","Row, moderate","Dead bugs"]),
- F("Dumbbells and rope",["db","rope"],["Jump rope|Rope, steady pace","Dumbbell thrusters","Jump rope|Rope, steady pace","Dumbbell rows"]),
- F("Bag and core",["bag","body"],["Bag, steady combos","Dead bugs","Bag, steady combos","Plank|Knee plank"])
-],
-cool:[
- S("Walk and stretch",["tread","body"],[["Easy treadmill walk",180],["Hamstring stretch",60],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Chest stretch",60],["Child's pose",60]]),
- S("Bike spin-out",["bike","body"],[["Easy spin",180],["Calf stretch",60],["Pigeon stretch, switch sides",60],["Hamstring stretch",60],["Slow breathing",60]]),
- S("Row easy and stretch",["rower","body"],[["Easy row",180],["Cat-cow",60],["Child's pose",60],["Figure-four stretch, switch sides",60],["Slow breathing",60]]),
- S("Floor stretch",["body"],[["Slow walk around",120],["Hamstring stretch",60],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Supine twist, switch sides",60],["Child's pose",60],["Slow breathing",60]]),
- S("Yoga flow",["body"],[["Cat-cow",60],["Downward dog",60],["Low lunge, switch sides",60],["Pigeon, switch sides",120],["Supine twist, switch sides",60],["Child's pose",60],["Slow breathing",60]])
-]};
-
 const DEF=[
 [/^Rest/,null],
 [/Step-back burpees/,"Squat, put your hands on the floor and step your feet back one at a time into a plank. Step them back in and stand up. No jump.","step back burpee no jump"],
@@ -277,156 +272,493 @@ const DEF=[
 [/Chest stretch/,"Forearm against a doorframe or post with the elbow at shoulder height. Turn your body away until your chest stretches.","doorway chest stretch"],
 [/Slow breathing/,"Sit or lie comfortably. Breathe in through your nose for 4 counts and out slowly for 6.","box breathing cool down"],
 [/Slow walk around/,"Walk slowly around the gym to bring your heart rate down.","cool down walk"],
+[/Legs-only rowing/,"Arms straight and back upright the whole time. Push back using only your legs, then slide forward. This teaches the legs-first order of a good stroke.","rowing machine legs only drill"],
+[/Legs and body rowing/,"Push with your legs, then lean back slightly from the hips. Arms stay straight. Then return the same way.","rowing machine legs and body drill"],
+[/Arms-only ski/,"Stand tall with soft knees and pull the handles down using only your arms, without bending at the hips. Light and relaxed.","ski erg arms only drill"],
+[/Shadow boxing/,"No bag needed. Bounce lightly on your toes and throw relaxed punches into the air in front of you.","shadow boxing for beginners"],
+[/Triceps stretch/,"Reach one hand down behind your head toward your upper back. Gently push that elbow with the other hand. Switch sides.","overhead triceps stretch"],
+[/Shoulder stretch/,"Pull one straight arm across your chest with the other hand until the back of the shoulder stretches. Switch sides.","cross body shoulder stretch"],
 [/[Rr]ow/,"On the rowing machine, push with your legs first, then lean back slightly and pull the handle to your lower ribs. Return in reverse (arms, body, knees). Hard means a fast, strong pace you can only just hold for the interval. Easy means light, relaxed strokes.","how to use a rowing machine beginners"],
 [/Ski/,"On the ski erg, stand facing the machine and pull both handles down from overhead, hinging at the hips with slightly bent knees. Stand tall and let the handles rise. Hard means fast and strong, easy means light and relaxed.","ski erg technique beginners"],
 [/Bike|spin/,"On the air bike or spin bike. Sprint means as fast as you can for the interval. Easy means light pedalling to recover.","air bike sprint intervals beginners"],
-[/walk|jog|run|Fast run/,"On the treadmill. A fast incline walk means raising the incline to about 5 to 10% and walking briskly without leaning on the rails. During rest intervals, slow right down or step onto the side rails.","treadmill incline walk intervals"],
+[/walk|jog|run/i,"On the treadmill. A fast incline walk means raising the incline to about 5 to 10% and walking briskly without leaning on the rails. During rest intervals, slow right down or step onto the side rails.","treadmill incline walk intervals"],
 [/[Bb]ounce|Jump rope|Rope/,"Small, light hops on the balls of your feet while turning the rope with your wrists. No rope? Do the same bounce without it.","jump rope for beginners"],
 [/Straight punches/,"Jab then cross. Punch straight with your front hand, then your back hand, turning the back foot. Wear bag gloves or wraps.","jab cross punching bag beginners"],
 [/Hooks and uppercuts/,"Hooks are bent-arm punches that swing round from the side. Uppercuts drive up from below. Alternate hands.","hook uppercut punching bag"],
 [/Punches and squats/,"Throw a quick jab-cross on the bag, do one squat, and repeat.","punching bag workout squats"],
 [/Punches, steady|Bag, steady/,"Light, relaxed punches at a steady pace. Focus on technique and breathing.","punching bag beginner combos"]
 ];
-const info=n=>{for(const d of DEF)if(d[0].test(n))return d[1]?{t:d[1],q:d[2]}:null;return null};
+const info=n=>{n=String(n).replace(/^Light (\w)/,(x,c)=>c.toUpperCase());for(const d of DEF)if(d[0].test(n))return d[1]?{t:d[1],q:d[2]}:null;return null};
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 
+
+/* ---------- basics ---------- */
+const EQ=[["rower","Rower","water"],["bike","Bike","stationary-bike"],["tread","Treadmill","treadmill"],["ski","Ski erg","skiing-nordic"],["db","Dumbbells","gym"],["kb","Kettlebell","dumbbell-ray"],["rope","Jump rope","jumping-rope"],["bag","Boxing bag","boxing-glove"],["body","Bodyweight","person-lunge"]];
+const EQN=Object.fromEntries(EQ.map(e=>[e[0],e]));
+const LV=[["b","Beginner"],["i","Intermediate"],["a","Advanced"]];
+const BL=[["warm","Warm-up","running"],["hiit","HIIT","flame"],["fin","Finisher","muscle"],["cool","Cool-down","snowflake"]];
+const GR=[["rower","Rower"],["bike","Bike"],["ski","Ski erg"],["tread","Treadmill"],["mixed","Machine and floor"],["db","Dumbbells"],["kb","Kettlebell"],["body","Bodyweight"],["rope","Jump rope"],["bag","Boxing bag"]];
+const GRN=Object.fromEntries(GR);
+const EFF={3:"Easy. You could chat the whole time.",4:"Light. Breathing is comfortable.",5:"Steady. You can still talk in full sentences.",6:"Working. Short sentences only.",7:"Hard but in control. A few words at a time.",8:"Very hard. One or two words at most.",9:"Close to your max. No talking.",10:"Everything you've got."};
+const lv=(l,b,i,a)=>({b,i,a})[l];
+const EH={b:7,i:8,a:9};
+const mv=(m,l)=>{const[p,s]=m.replace(/^@/,"").split("|");return l==="b"&&s?s:p};
+const timed=m=>m.startsWith("@");
+const RP={b:8,i:10,a:12},TS={b:20,i:30,a:40};
+const fm=(m,l,r)=>timed(m)?`${mv(m,l)} for ${TS[l]} s`:`${mv(m,l)} × ${r}`;
+const S=(n,s,k,e,x)=>Object.assign({n,s,k,e},x||{});
+const mm=s=>{s=Math.round(s);if(s<60)return s+" s";const m=Math.floor(s/60),r=s%60;return r?`${m}:${String(r).padStart(2,"0")}`:`${m} min`};
+const clock=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+const W=[];
+const add=o=>{o.id=o.blk+"-"+o.g+"-"+slug(o.name);W.push(o)};
+
+/* ---------- machines ---------- */
+const MC={
+ rower:{N:"Rower",noun:"rower",V:"Row",ving:"rowing",hard:"Row hard",easy:"Row easy",mod:"Row, moderate",eq:["rower"],
+  cue:"push hard with your legs and pull strong, quick strokes",uw:"metres",spu:.24,rep:[250,"250 m"],pyr:[100,200,300,200,100],pu:"m",emom:{b:"120 m",i:"150 m",a:"180 m"},
+  rate:{nm:"stroke-rate ladder",sh:"spm",v:[20,24,28,24],how:"Stroke rate is how many strokes you take each minute. The screen shows it as \"spm\" or \"s/m\"."},
+  setup:"Sit on the seat and strap your feet in so the strap crosses the widest part of your shoe. Find the lever on the side of the fan (the damper) and set it to 3 to 5. Higher only makes it feel heavier, not better. Press any button to wake the screen and choose Just Row. The big number is your split, which is how long it would take to row 500 m at your current pace. A lower split means faster. \"spm\" is strokes per minute."},
+ ski:{N:"Ski erg",noun:"ski erg",V:"Ski",ving:"skiing",hard:"Ski hard",easy:"Ski easy",mod:"Ski moderate",eq:["ski"],
+  cue:"pull the handles down hard and fast, bending at the hips",uw:"metres",spu:.26,rep:[250,"250 m"],pyr:[100,200,300,200,100],pu:"m",emom:{b:"100 m",i:"130 m",a:"150 m"},
+  rate:{nm:"stroke-rate ladder",sh:"spm",v:[28,32,36,32],how:"Stroke rate is how many pulls you do each minute. The screen shows it as \"spm\" or \"s/m\"."},
+  setup:"Stand on the platform facing the machine, feet hip-width apart. Set the damper (the lever on the fan) to 3 to 5. Reach up and hold both handles. Pull down by hinging at the hips and bending your knees a little, finishing with your hands past your hips, then let the handles rise as you stand tall. The screen shows your split, the time it would take to ski 500 m at your current pace."},
+ bike:{N:"Bike",noun:"bike",V:"Bike",ving:"pedalling",hard:"Bike sprint",easy:"Bike easy",mod:"Bike moderate",eq:["bike"],
+  cue:"pedal fast and push and pull the handles",uw:"calories",spu:4,rep:[10,"10 calories"],pyr:[5,10,15,10,5],pu:" cal",emom:{b:"6 calories",i:"8 calories",a:"10 calories"},
+  rate:{nm:"cadence ladder",sh:"RPM",v:[60,70,80,70],how:"Cadence (RPM) is how many times the pedals go round each minute. It shows on the screen."},
+  setup:"Most gyms have an air bike (a big fan at the front and handles that move) or a spin bike. Set the seat so your leg is almost straight when the pedal is at the bottom. On an air bike, push and pull the handles as you pedal. The harder you go, the more the fan pushes back. The screen shows calories and RPM (pedal turns per minute)."},
+ tread:{N:"Treadmill",noun:"treadmill",V:"Run",ving:"walking",hard:"Fast run|Fast incline walk",easy:"Brisk walk",mod:"Easy jog or fast walk",eq:["tread"],
+  cue:"run fast (Beginner, set the incline to 5 to 8% and walk briskly instead)",uw:"kilometres",spu:.3,rep:[200,"200 m"],pyr:[100,200,300,200,100],pu:"m",
+  rate:{nm:"speed ladder",sh:"",v:[0,1,2,1],how:"Each step, raise the speed by about 1 km/h from an easy jog. Beginner, keep walking and raise the incline by 2% each step instead."},
+  setup:"Stand on the side rails, not the belt, and clip the red safety key to your clothes. It stops the belt if you slip. Press Start, then step on once the belt is moving slowly. Use the speed buttons (km/h) and the incline buttons (how steep the hill is). Walking is about 4 to 6 km/h and jogging about 7 to 9. To stop, press Stop or pull the key."}
+};
+const TN=" On the treadmill, press the speed down to a walk for the easy parts. The belt takes a few seconds to change, so press just before the timer switches.";
+const H=(m,l)=>mv(m.hard,l);
 const HL={b:[20,40,20],i:[30,30,20],a:[40,20,20]};
+const mScore=m=>({t:"num",lab:`Total ${m.uw} on the screen`,tip:"Reset the machine's screen to zero before you start, then log the total at the end."});
+
+const CF=[
+ {nm:m=>`${m.N} sprints`,f:"Intervals",
+  how:(m,l)=>{const[w,r,n]=HL[l];return `Short bursts on the ${m.noun}, each followed by an easy recovery. For the hard ${w} seconds, ${m.cue}. For the easy ${r} seconds, keep ${m.ving} slowly so your breathing settles. The timer beeps when it's time to switch. ${n} rounds in total.`},
+  seg:(m,l)=>{const[w,r,n]=HL[l],o=[];for(let i=0;i<n;i++){o.push(S(H(m,l),w,"work",EH[l],{r:`${i+1}/${n}`}));o.push(S(m.easy,r,"rest",3))}return o},
+  sum:(m,l)=>{const[w,r,n]=HL[l];return `${w} s hard, ${r} s easy × ${n}`}},
+ {nm:m=>`${m.N} pyramid`,f:"Pyramid",
+  how:(m,l)=>`The hard efforts get longer, then shorter again, like walking up and down a pyramid. 20 seconds, 40, 60, 40, then 20, each followed by easy ${m.ving}. Then you start the pyramid again. ${lv(l,3,4,4)} pyramids in total.`,
+  seg:(m,l)=>{const o=[],R=lv(l,1,.75,.5),n=lv(l,3,4,4);for(let p=0;p<n;p++)[20,40,60,40,20].forEach(w=>{o.push(S(H(m,l),w,"work",EH[l],{r:`Pyramid ${p+1}/${n}`}));o.push(S(m.easy,Math.round(w*R),"rest",3))});return o},
+  sum:(m,l)=>`20-40-60-40-20 s hard × ${lv(l,3,4,4)}`},
+ {nm:m=>`${m.N} ladder`,f:"Ladder",
+  how:(m,l)=>`Each hard effort is 15 seconds longer than the last (${lv(l,"30, 45, 60 then 75","30, 45, 60, 75 then 90","30, 45, 60, 75 then 90")} seconds), with an easy recovery after each one. After the top step of the ladder you get 2 easy minutes, then climb it again.`,
+  seg:(m,l)=>{const o=[],st=l==="b"?[30,45,60,75]:[30,45,60,75,90],R=lv(l,1,.5,.4);for(let k=0;k<2;k++){st.forEach(w=>{o.push(S(H(m,l),w,"work",EH[l],{r:`Ladder ${k+1}/2`}));o.push(S(m.easy,Math.round(w*R),"rest",3))});o.push(S(m.easy+", long recovery",120,"rest",3))}return o},
+  sum:(m,l)=>`Climb ${l==="b"?"30 to 75":"30 to 90"} s, twice`},
+ {nm:m=>`${m.N} ${m.rate.nm}`,f:"Pace ladder",
+  how:(m,l)=>`You keep going for the whole block, but change your pace every 4 minutes. ${m.rate.how} ${m.N==="Treadmill"?"":`Aim for ${m.rate.v.join(", then ")} ${m.rate.sh}.`} There's 1 easy minute between each step. Going slower doesn't mean going lazy, so keep every ${m.N==="Bike"?"pedal stroke":"stroke"} strong.`,
+  seg:(m,l)=>{const o=[];m.rate.v.forEach((v,j)=>{const nm=m.N==="Treadmill"?(l==="b"?`Walk, incline ${[2,4,6,4][j]}%`:["Easy jog","Jog, 1 km/h faster","Jog, 2 km/h faster","Jog, 1 km/h faster"][j]):`${m.V} at ${v} ${m.rate.sh}`;o.push(S(nm,240,"work",[5,6,7,6][j],{r:`Step ${j+1}/4`}));o.push(S(m.easy,60,"rest",3))});return o},
+  sum:(m,l)=>m.N==="Treadmill"?"4 steps of 4 min, pace rising":`4 min each at ${m.rate.v.join("/")} ${m.rate.sh}`},
+ {nm:m=>`${m.N} Tabata`,f:"Tabata",
+  how:(m,l)=>`Very short bursts with very short rests. 20 seconds hard, then ${lv(l,20,10,10)} seconds easy, ${lv(l,6,8,8)} times in a row. That makes one block. Rest ${lv(l,"90 seconds","1 minute","1 minute")}, then do the next block. 4 blocks in total. It goes fast, so focus on just getting through each 20 seconds.`,
+  seg:(m,l)=>{const o=[],n=lv(l,6,8,8),r=lv(l,20,10,10);for(let b=0;b<4;b++){for(let i=0;i<n;i++){o.push(S(H(m,l),20,"work",EH[l],{r:`Block ${b+1}/4 · ${i+1}/${n}`}));o.push(S(m.easy,r,"rest",3))}if(b<3)o.push(S("Rest between blocks, "+m.easy.toLowerCase(),lv(l,90,60,60),"rest",3))}return o},
+  sum:(m,l)=>`4 blocks of 20 s on, ${lv(l,20,10,10)} s off × ${lv(l,6,8,8)}`},
+ {nm:m=>`${m.N} ${m.rep[1].replace(" calories","-calorie")} repeats`,f:"Distance",
+  how:(m,l)=>`Instead of a set time, each hard effort is a set ${m.N==="Bike"?"number of calories":"distance"} (${m.rep[1]}). Watch the number on the ${m.noun}'s screen. When you reach ${m.rep[1]}, tap Done and the timer gives you your rest. ${lv(l,6,8,10)} efforts in total. Your score is your average time per effort, so next time you can try to beat it.${m.N==="Treadmill"?TN:""}`,
+  seg:(m,l)=>{const o=[],n=lv(l,6,8,10);for(let i=0;i<n;i++){o.push(S(`${H(m,l)}, ${m.rep[1]}`,0,"work",EH[l],{up:1,est:m.rep[0]*m.spu*lv(l,1.3,1.1,1),r:`${i+1}/${n}`}));o.push(S(m.easy,lv(l,120,90,60),"rest",3))}return o},
+  sum:(m,l)=>`${lv(l,6,8,10)} × ${m.rep[1]}, ${lv(l,"2 min","90 s","1 min")} rest`,
+  sc:()=>({t:"time",lab:"Average time per effort",low:1,auto:"avg"})},
+ {nm:m=>`${m.N} distance pyramid`,f:"Distance",
+  how:(m,l)=>`A pyramid of ${m.N==="Bike"?"calorie targets":"distances"}. ${m.pyr.map(d=>d+m.pu).join(", ")}, each followed by 1 minute easy. ${l==="b"?"Do it once.":"Then do the whole pyramid again."} Watch the screen and tap Done when you hit each target. Your score is your total time for the hard efforts.${m.N==="Treadmill"?TN:""}`,
+  seg:(m,l)=>{const o=[],n=lv(l,1,2,2);for(let p=0;p<n;p++)m.pyr.forEach(d=>{o.push(S(`${H(m,l)}, ${d}${m.pu}`,0,"work",EH[l],{up:1,est:d*m.spu*lv(l,1.3,1.1,1),r:`Pyramid ${p+1}/${n}`}));o.push(S(m.easy,60,"rest",3))});if(l==="b")o.push(S(m.easy+", extra recovery",240,"rest",3));return o},
+  sum:(m,l)=>`${m.pyr.join("-")}${m.pu.trim()} × ${lv(l,1,2,2)}`,
+  sc:()=>({t:"time",lab:"Total time of the hard efforts",low:1,auto:"sum"})},
+ {nm:m=>`${m.N} 10-minute test`,f:"Test",
+  how:(m,l)=>`A test to see how far you can go in 10 minutes at a strong, even pace. Build up gently for 3 minutes, do the 10-minute effort, then ease right off. Start at a pace you can hold for the whole 10 minutes, not a sprint. Log the ${m.uw} on the screen at the end. Repeat this test every few weeks to see your progress.`,
+  seg:(m,l)=>[S(`${m.easy}, building gently`,180,"steady",4),S(`${m.V} 10-minute test, strong and even`,600,"work",lv(l,7,8,8)),S(m.easy,180,"rest",3),S("Slow walk around and breathe",60,"rest",3)],
+  sum:()=>"10 min for max distance",
+  sc:m=>({t:"num",lab:`${m.uw[0].toUpperCase()+m.uw.slice(1)} in 10 minutes`,tip:"Reset the screen just before the 10-minute part starts."})},
+ {nm:m=>`${m.N} over-unders`,f:"Intervals",
+  how:(m,l)=>`No stopping. Swap between 1 minute at a working pace (6 out of 10) and 1 minute pushing harder (${lv(l,7,8,8)} out of 10), ${lv(l,8,10,10)} times. The working minutes are still part of the effort, so keep moving.`,
+  seg:(m,l)=>{const o=[],n=lv(l,8,10,10);for(let i=0;i<n;i++){o.push(S(m.mod,60,"work",6,{r:`${i+1}/${n}`}));o.push(S(H(m,l)+", push the pace",60,"work",lv(l,7,8,8),{r:`${i+1}/${n}`}))}return o},
+  sum:(m,l)=>`1 min steady, 1 min hard × ${lv(l,8,10,10)}`},
+ {nm:m=>`${m.N} 30-20-10`,f:"Intervals",
+  how:(m,l)=>`Every minute has three gears. 30 seconds easy, 20 seconds at a medium pace, then 10 seconds as fast as you can. Do 5 of these minutes in a row, rest 2 minutes, then repeat (${lv(l,2,3,3)} sets). Danish researchers tested this method and it's good for beginners because the flat-out part is only 10 seconds.${m.N==="Treadmill"?" On the treadmill, use the incline instead of speed for the fast 10 seconds if changing speed is too slow.":""}`,
+  seg:(m,l)=>{const o=[],n=lv(l,2,3,3);for(let s=0;s<n;s++){for(let k=0;k<5;k++){o.push(S(m.easy,30,"steady",3,{r:`Set ${s+1}/${n} · ${k+1}/5`}));o.push(S(m.mod,20,"work",6,{r:`Set ${s+1}/${n} · ${k+1}/5`}));o.push(S(H(m,l)+", all out",10,"work",lv(l,8,9,10),{r:`Set ${s+1}/${n} · ${k+1}/5`}))}o.push(S("Rest, "+m.easy.toLowerCase(),120,"rest",3))}return o},
+  sum:(m,l)=>`${lv(l,2,3,3)} sets of 5 × 30-20-10 s`},
+ {nm:m=>`${m.N} dice roulette`,f:"Dice",only:["rower","bike","ski"],
+  how:(m,l)=>`A game of chance. Every round the app rolls a dice to decide how hard you go for the next 40 seconds. 1 or 2 means steady, 3 or 4 means hard, 5 means a flat-out sprint and 6 means a lucky easy round. After each round you get 20 seconds easy. Your score is the total ${m.uw} on the screen at the end.`,
+  seg:(m,l)=>{const o=[];for(let i=0;i<20;i++){o.push(S("Dice round",40,"dice",null,{r:`${i+1}/20`,dice:[[`${m.V} steady`,5],[`${m.V} steady`,5],[H(m,l),lv(l,7,8,8)],[H(m,l),lv(l,7,8,8)],[`${m.V} sprint, all out`,lv(l,8,9,9)],[`Lucky 6, ${m.easy.toLowerCase()}`,3]]}));o.push(S(m.easy,20,"rest",3))}return o},
+  sum:()=>"20 rounds of 40 s, dice sets the effort",sc:mScore},
+ {nm:m=>`${m.N} EMOM`,f:"EMOM",only:["rower","bike","ski"],
+  how:(m,l)=>`EMOM means "every minute on the minute". When each minute starts, ${m.V.toLowerCase()} ${m.emom[l]} as quickly as you can, then rest for whatever's left of that minute. The faster you finish, the more rest you get. If you can't reach ${m.emom[l]} before the minute ends, go a little easier next minute. Your score is how many minutes you hit the target.`,
+  seg:(m,l)=>{const o=[];for(let i=0;i<20;i++)o.push(S(`${m.V} ${m.emom[l]}, then rest`,60,"work",lv(l,6,7,8),{r:`Minute ${i+1}/20`}));return o},
+  sum:(m,l)=>`20 min, ${m.emom[l]} every minute`,
+  sc:()=>({t:"num",lab:"Minutes you hit the target (out of 20)"})},
+ {nm:()=>"Treadmill hill ladder",f:"Hills",only:["tread"],
+  how:(m,l)=>`A walk that gets steeper. Every 2 minutes, raise the incline (the hill setting) by 2%, up to 10%, then come back down. Walk at about ${lv(l,"5","5.5","6")} km/h the whole time and don't hold the rails, so your legs do the work.`,
+  seg:(m,l)=>{const o=[];[2,4,6,8,10,8,6,4,2].forEach((g,j)=>o.push(S(`Walk, incline ${g}%`,120,"work",[4,5,6,7,8,7,6,5,4][j],{r:`Step ${j+1}/9`})));o.push(S("Walk, incline 0%",120,"rest",3));return o},
+  sum:(m,l)=>`2-10% incline, ${lv(l,"5","5.5","6")} km/h walk`},
+ {nm:()=>"Treadmill hill repeats",f:"Hills",only:["tread"],
+  how:(m,l)=>`Ten steep efforts. For 1 minute, ${lv(l,"walk briskly at incline 8%","walk fast at incline 10%","jog at incline 6 to 8%")}. Then for 1 minute, drop the incline to flat and walk easy. Changing the incline takes a few seconds, so start pressing just before the timer switches.`,
+  seg:(m,l)=>{const o=[];for(let i=0;i<10;i++){o.push(S(lv(l,"Brisk walk, incline 8%","Fast walk, incline 10%","Jog, incline 6-8%"),60,"work",lv(l,7,8,8),{r:`${i+1}/10`}));o.push(S("Walk, incline 0%",60,"rest",3))}return o},
+  sum:(m,l)=>`10 × 1 min uphill, 1 min flat`}
+];
+for(const g in MC){const m=MC[g];CF.forEach(f=>{if(f.only&&!f.only.includes(g))return;add({blk:"hiit",g,mc:g,f:f.f,eq:m.eq,name:f.nm(m),how:l=>f.how(m,l)+(g==="tread"&&["Intervals","Pyramid","Ladder","Tabata"].includes(f.f)&&!/hill/i.test(f.nm(m))?TN:""),seg:l=>f.seg(m,l),sum:l=>f.sum(m,l),sc:f.sc?f.sc(m):mScore(m),moves:l=>[...new Set(f.seg(m,l).filter(s=>s.k!=="dice").map(s=>s.n.split(",")[0]))].slice(0,4)})})}
+
+/* ---------- floor sets ---------- */
+const FS=[
+ {g:"db",eq:["db"],nm:"Full body",mv:["Dumbbell thrusters","Dumbbell rows","Romanian deadlifts","Dumbbell reverse lunges"]},
+ {g:"db",eq:["db"],nm:"Legs and shoulders",mv:["Goblet squats","Shoulder press","Step-ups","Push press"],b:1},
+ {g:"kb",eq:["kb"],nm:"Swing focus",mv:["Kettlebell swings","Goblet squats","High pulls|Kettlebell deadlifts","Kettlebell halos"]},
+ {g:"kb",eq:["kb","body"],nm:"Hinge and twist",mv:["Kettlebell deadlifts","Single-arm rows","Russian twists","Kettlebell swings"],b:1},
+ {g:"body",eq:["body"],nm:"Classic",mv:["Air squats","Push-ups|Incline push-ups","Reverse lunges","Mountain climbers|Slow mountain climbers"]},
+ {g:"body",eq:["body"],nm:"Cardio blast",mv:["Burpees|Step-back burpees","Skaters|Side steps","High knees|Fast marching","Squat jumps|Air squats"],b:1},
+ {g:"rope",eq:["rope","body"],nm:"Skip and squat",mv:["@Jump rope|Rope, steady pace","Air squats","Push-ups|Incline push-ups","Reverse lunges"]},
+ {g:"rope",eq:["rope","body"],nm:"Skip and core",mv:["@Jump rope|Rope, steady pace","Plank shoulder taps","Glute bridges","Mountain climbers|Slow mountain climbers"],b:1},
+ {g:"bag",eq:["bag","body"],nm:"Punch and squat",mv:["@Straight punches, 1-2","@Hooks and uppercuts","Air squats","Mountain climbers|Slow mountain climbers"]},
+ {g:"bag",eq:["bag","body"],nm:"Fight conditioning",mv:["@Straight punches, 1-2","Burpees|Step-back burpees","@Hooks and uppercuts","High knees|Fast marching"],b:1}
+];
+const reps=o=>o.mv.filter(m=>!timed(m));
+const FF=[
+ {k:"ints",f:"Intervals",nm:"Intervals",
+  how:(o,l)=>{const[w,r]=HL[l];return `Work for ${w} seconds, rest for ${r}. Each round moves to the next exercise in the list, then starts again from the top. In the work time, do as many good-form reps as you can at a steady rhythm. 20 rounds in total.`},
+  seg:(o,l)=>{const[w,r]=HL[l],x=[];for(let i=0;i<20;i++){x.push(S(mv(o.mv[i%4],l),w,"work",EH[l],{r:`${i+1}/20`}));x.push(S("Rest",r,"rest",3))}return x},
+  sum:l=>{const[w,r]=HL[l];return `${w} s on, ${r} s off × 20`}},
+ {k:"emom",f:"EMOM",nm:"Every minute (EMOM)",
+  how:(o,l)=>`EMOM means "every minute on the minute". When each minute starts, do the reps shown for that minute's exercise, then rest for whatever's left of the minute. The exercises take turns, one per minute. ${lv(l,16,20,20)} minutes in total.`,
+  seg:(o,l)=>{const x=[],n=lv(l,16,20,20);for(let i=0;i<n;i++)x.push(S(fm(o.mv[i%4],l,RP[l])+", then rest",60,"work",lv(l,6,7,8),{r:`Minute ${i+1}/${n}`}));return x},
+  sum:l=>`${lv(l,16,20,20)} min, ${RP[l]} reps each minute`},
+ {k:"amrap",f:"AMRAP",nm:"Max rounds (AMRAP)",
+  how:(o,l)=>`AMRAP means "as many rounds as possible". In each ${lv(l,5,6,6)}-minute block, do the reps for each exercise in order, then start back at the top and keep going until the timer ends. Count your rounds. You get ${lv(l,"90 seconds","1 minute","1 minute")} of rest between the 3 blocks. Your score is your total rounds, adding all 3 blocks.`,
+  seg:(o,l)=>{const x=[];for(let k=0;k<3;k++){x.push(S(o.mv.map(m=>fm(m,l,RP[l])).join(", "),lv(l,300,360,360),"work",lv(l,6,7,8),{r:`Block ${k+1}/3`,multi:1}));if(k<2)x.push(S("Rest, sip water",lv(l,90,60,60),"rest",3))}return x},
+  sum:l=>`3 × ${lv(l,5,6,6)} min, ${RP[l]} reps each`,
+  sc:()=>({t:"num",lab:"Total rounds (all 3 blocks)"})},
+ {k:"tabata",f:"Tabata",nm:"Tabata",
+  how:(o,l)=>`One exercise per block. 20 seconds of work, ${lv(l,20,10,10)} seconds of rest, ${lv(l,6,8,8)} times in a row. Then 1 minute of rest and the next exercise. Count your reps in each 20 seconds. Your score is your lowest count in any round, which rewards keeping an even pace.`,
+  seg:(o,l)=>{const x=[],n=lv(l,6,8,8);o.mv.forEach((m,b)=>{for(let i=0;i<n;i++){x.push(S(mv(m,l),20,"work",EH[l],{r:`Block ${b+1}/4 · ${i+1}/${n}`}));x.push(S("Rest",lv(l,20,10,10),"rest",3))}if(b<3)x.push(S("Rest between blocks",60,"rest",3))});return x},
+  sum:l=>`4 blocks of 20 s on, ${lv(l,20,10,10)} s off`,
+  sc:()=>({t:"num",lab:"Lowest reps in any 20 seconds"})},
+ {k:"ladder",f:"Ladder",nm:"Ladder",need:2,
+  how:(o,l)=>{const[a,b]=reps(o);return `Start with 2 ${mv(a,l).toLowerCase()} and 2 ${mv(b,l).toLowerCase()}. Then do 4 of each, then 6, adding 2 every round until the ${lv(l,12,15,18)} minutes run out. Rest whenever you need to, but the clock keeps going. Your score is the number of reps in the last round you fully finished.`},
+  seg:(o,l)=>{const[a,b]=reps(o);return [S(`Ladder with ${mv(a,l)} and ${mv(b,l)}, 2 more reps each round`,lv(l,12,15,18)*60,"work",lv(l,6,7,8),{multi:1})]},
+  sum:l=>`${lv(l,12,15,18)} min, 2-4-6-8 and up`,
+  sc:()=>({t:"num",lab:"Reps in your last finished round"})},
+ {k:"desc",f:"Countdown",nm:"Countdown rounds",need:3,
+  how:(o,l)=>`Three rounds, with fewer reps each time (${lv(l,"12, then 9, then 6","15, then 12, then 9","21, then 15, then 9")} of each exercise). Finish all the reps of one exercise before moving to the next. Go at your own pace and rest when you need to. Tap Done after each round. After a 3-minute rest you do the whole countdown a second time. Your score is your total time for both, so next time try to be a little quicker.`,
+  seg:(o,l)=>{const r=lv(l,[12,9,6],[15,12,9],[21,15,9]),e=reps(o).slice(0,3),x=[];for(let p=0;p<2;p++){r.forEach((n,k)=>x.push(S(`Round ${k+1} · `+e.map(m=>`${mv(m,l)} × ${n}`).join(", "),0,"work",lv(l,6,7,8),{up:1,est:n*3*4,multi:1,r:`Countdown ${p+1}/2`})));if(!p)x.push(S("Rest, sip water",180,"rest",3))}return x},
+  sum:l=>`${lv(l,"12-9-6","15-12-9","21-15-9")} reps for time, twice`,
+  sc:()=>({t:"time",lab:"Total time",low:1,auto:"sum"})},
+ {k:"death",f:"Add one",nm:"Add one each minute",need:2,
+  how:(o,l)=>{const[a,b]=reps(o);return `Minute 1, do 1 ${mv(a,l).toLowerCase()} and 1 ${mv(b,l).toLowerCase()}. Minute 2, do 2 of each. Keep adding one rep each minute and rest for whatever's left of the minute. It starts easy and gets hard fast. When you can't finish the reps before the minute ends, stop and walk it off. Your score is the last minute you finished.`},
+  seg:(o,l)=>{const[a,b]=reps(o),n=lv(l,12,15,18),x=[];for(let k=1;k<=n;k++)x.push(S(`${mv(a,l)} × ${k}, ${mv(b,l)} × ${k}`,60,"work",Math.min(9,4+Math.floor(k/3)),{r:`Minute ${k}/${n}`,multi:1}));return x},
+  sum:l=>`1 more rep every minute, up to ${lv(l,12,15,18)}`,
+  sc:()=>({t:"num",lab:"Last minute you finished"})},
+ {k:"cards",f:"Cards",nm:"Deck of cards",need:4,
+  how:(o,l)=>`Tap Draw card in the timer. The suit tells you the exercise and the number tells you the reps. Picture cards count as 10 and aces as 11.${l==="b"?" At Beginner level the app halves every number for you.":""} Do the reps, then draw the next card. Keep going until the ${lv(l,12,15,18)} minutes are up. Your score is how many cards you finished.`,
+  seg:(o,l)=>[S("Deck of cards",lv(l,12,15,18)*60,"cards",lv(l,6,7,8),{suits:reps(o).slice(0,4)})],
+  sum:l=>`${lv(l,12,15,18)} min, draw and do`,
+  sc:()=>({t:"num",lab:"Cards finished",auto:"cards"})},
+ {k:"dice",f:"Dice",nm:"Dice roll",
+  how:(o,l)=>{const[w,r]=lv(l,[40,20],[45,15],[50,10]);return `A game of chance. At the start of each round the app rolls a dice. 1 to 4 picks the exercise (it's numbered in the list below), 5 means your choice and 6 is a lucky rest round. Work for ${w} seconds, rest for ${r}. 20 rounds in total.`},
+  seg:(o,l)=>{const[w,r]=lv(l,[40,20],[45,15],[50,10]),x=[];for(let i=0;i<20;i++){x.push(S("Dice round",w,"dice",null,{r:`${i+1}/20`,dice:[...o.mv.map(m=>[mv(m,l),EH[l]]),["Your choice of any exercise on the card",EH[l]],["Lucky 6, rest and breathe",3]]}));x.push(S("Rest",r,"rest",3))}return x},
+  sum:l=>{const[w,r]=lv(l,[40,20],[45,15],[50,10]);return `20 rounds, ${w} s on, ${r} s off`}}
+];
+FS.forEach(o=>FF.forEach(f=>{
+  if(o.b&&!["ints","emom","amrap","cards","dice"].includes(f.k))return;
+  if(f.need&&reps(o).length<f.need)return;
+  add({blk:"hiit",g:o.g,f:f.f,eq:o.eq,name:`${f.nm}, ${o.nm.toLowerCase()}`,how:l=>f.how(o,l),seg:l=>f.seg(o,l),sum:f.sum,sc:f.sc&&f.sc(),moves:l=>o.mv.map(m=>mv(m,l)),num:1});
+}));
+
+/* ---------- machine + floor ---------- */
+[["rower","Burpees|Step-back burpees",["body"]],["bike","Kettlebell swings",["kb"]],["ski","Dumbbell thrusters",["db"]],["rower","Push-ups|Incline push-ups",["body"]],["bike","Squat jumps|Air squats",["body"]],["ski","Kettlebell swings",["kb"]],["rower","Goblet squats",["db"]],["bike","Dumbbell thrusters",["db"]]].forEach(([g,f,e])=>{
+  const m=MC[g],fn=x=>mv(f,x),eq=[...m.eq,...e];
+  add({blk:"hiit",g:"mixed",mc:g,f:"Intervals",eq,name:`${m.V} and ${mv(f,"i").toLowerCase()}`,
+   how:l=>{const[w,r]=HL[l];return `Swap between the ${m.noun} and ${fn(l).toLowerCase()} every round. ${w} seconds of work, ${r} seconds of rest, 20 rounds. Set up your ${e[0]==="body"?"floor space":EQN[e[0]][1].toLowerCase()} right beside the ${m.noun} before you start, so you can move between them in the rest time.`},
+   seg:l=>{const[w,r]=HL[l],x=[];for(let i=0;i<20;i++){x.push(S(i%2?fn(l):H(m,l),w,"work",EH[l],{r:`${i+1}/20`}));x.push(S("Rest, move to the "+(i%2?m.noun:"floor"),r,"rest",3))}return x},
+   sum:l=>{const[w,r]=HL[l];return `${w} s on, ${r} s off × 20, alternating`},moves:l=>[H(m,l),fn(l)],sc:null});
+  add({blk:"hiit",g:"mixed",mc:g,f:"EMOM",eq,name:`${m.V} and ${mv(f,"i").toLowerCase()} EMOM`,
+   how:l=>`EMOM means "every minute on the minute". Odd minutes, ${m.V.toLowerCase()} ${m.emom[l]}. Even minutes, do ${fn(l).toLowerCase()} × ${RP[l]}. Whatever's left of each minute is your rest. 20 minutes in total.`,
+   seg:l=>{const x=[];for(let i=0;i<20;i++)x.push(S(i%2?`${fn(l)} × ${RP[l]}, then rest`:`${m.V} ${m.emom[l]}, then rest`,60,"work",lv(l,6,7,8),{r:`Minute ${i+1}/20`}));return x},
+   sum:l=>`20 min alternating, ${m.emom[l]} / ${RP[l]} reps`,moves:l=>[H(m,l),fn(l)],sc:null});
+});
+
+/* ---------- finishers ---------- */
+const FN=[
+ {g:"db",eq:["db"],nm:"Dumbbell full body",mv:["Goblet squats","Dumbbell floor press","Dumbbell rows","Romanian deadlifts","Shoulder press"]},
+ {g:"db",eq:["db","body"],nm:"Dumbbell upper body",mv:["Shoulder press","Dumbbell rows","Bicep curls","Triceps extensions","Push-ups|Incline push-ups"]},
+ {g:"db",eq:["db","body"],nm:"Dumbbell legs",mv:["Goblet squats","Dumbbell reverse lunges","Romanian deadlifts","Step-ups","Glute bridges"]},
+ {g:"db",eq:["db","kb"],nm:"Mixed iron",mv:["Kettlebell swings","Dumbbell thrusters","Single-arm rows","Goblet squats"]},
+ {g:"kb",eq:["kb"],nm:"Kettlebell strength",mv:["Kettlebell deadlifts","Goblet squats","Single-arm rows","Kettlebell floor press","@Farmer carry"]},
+ {g:"kb",eq:["kb","body"],nm:"Kettlebell and core",mv:["Kettlebell swings","Russian twists","Kettlebell halos","Dead bugs","@Farmer carry"]},
+ {g:"body",eq:["body"],nm:"Bodyweight strength",mv:["Air squats","Push-ups|Incline push-ups","Reverse lunges","@Superman holds","@Plank|Knee plank"]},
+ {g:"body",eq:["body"],nm:"Core",mv:["Dead bugs","@Plank|Knee plank","@Side plank, switch halfway|Knee side plank, switch halfway","Bird dogs","Glute bridges"]},
+ {g:"body",eq:["body"],nm:"Bodyweight legs",mv:["Air squats","Reverse lunges","Glute bridges","Step-ups","@Wall sit"]},
+ {g:"body",eq:["body"],nm:"Push-ups and core",mv:["Push-ups|Incline push-ups","Plank shoulder taps","@Superman holds","Dead bugs"]},
+ {g:"mixed",eq:["bike","rower","body"],nm:"Machine and core",mv:["@Bike, moderate","@Plank|Knee plank","@Row, moderate","Dead bugs"]},
+ {g:"bag",eq:["bag","body"],nm:"Bag and core",mv:["@Bag, steady combos","Dead bugs","@Punches, steady","@Plank|Knee plank"]}
+];
 const FL={b:[40,20,60],i:[45,15,45],a:[50,10,30]};
-const mv=(m,l)=>{const[p,s]=m.split('|');return l==='b'&&s?s:p};
-const mm=s=>{if(s<60)return s+' s';const m=Math.floor(s/60),r=Math.round(s%60);return r?`${m}:${String(r).padStart(2,'0')}`:`${m} min`};
+const WT=" Pick a weight you could lift about 12 to 15 times with good form. If the last few reps get messy, go lighter.";
+const FFF=[
+ {k:"circuit",f:"Circuit",nm:"circuit",
+  how:(o,l)=>{const[w,r,rr]=FL[l],R=o.mv.length>=5?3:4;return `Do each exercise for ${w} seconds, rest ${r} seconds, then move to the next one. After the last exercise, rest ${rr} seconds and go round again. ${R} rounds. Move with control. This part is about strength, not speed.`},
+  seg:(o,l)=>{const[w,r,rr]=FL[l],R=o.mv.length>=5?3:4,x=[];for(let j=0;j<R;j++){o.mv.forEach((m,i)=>{x.push(S(mv(m,l),w,"work",lv(l,6,7,7),{r:`Round ${j+1}/${R}`}));if(i<o.mv.length-1)x.push(S("Rest",r,"rest",3))});if(j<R-1)x.push(S("Round rest, sip water",rr,"rest",3))}return x},
+  sum:(o,l)=>{const[w,r]=FL[l];return `${o.mv.length>=5?3:4} rounds, ${w} s on, ${r} s off`}},
+ {k:"pairs",f:"Pairs",nm:"pairs",
+  how:(o,l)=>`Exercises come in pairs. Do the first for ${lv(l,40,45,45)} seconds, then the second for ${lv(l,40,45,45)} seconds, then rest ${lv(l,75,60,45)} seconds. Repeat that pair 3 times, then move to the next pair. Pairing works one area while the other recovers.`,
+  seg:(o,l)=>{const x=[],w=lv(l,40,45,45),r=lv(l,75,60,45),p=[[0,1],[2,3]];p.forEach(([a,b],pi)=>{for(let s=0;s<3;s++){x.push(S(mv(o.mv[a],l),w,"work",lv(l,6,7,7),{r:`Pair ${pi+1} · set ${s+1}/3`}));x.push(S(mv(o.mv[b],l),w,"work",lv(l,6,7,7),{r:`Pair ${pi+1} · set ${s+1}/3`}));x.push(S("Rest",r,"rest",3))}});return x},
+  sum:(o,l)=>`2 pairs × 3 sets, ${lv(l,40,45,45)} s each`},
+ {k:"emom",f:"EMOM",nm:"EMOM",need:3,
+  how:(o,l)=>`EMOM means "every minute on the minute". When each minute starts, do the reps for that minute's exercise, slowly and with control, then rest until the next minute. The exercises take turns. ${lv(l,16,20,20)} minutes in total.`,
+  seg:(o,l)=>{const x=[],n=lv(l,16,20,20),L=o.mv.length;for(let i=0;i<n;i++)x.push(S(fm(o.mv[i%L],l,lv(l,8,10,12))+", then rest",60,"work",lv(l,6,7,7),{r:`Minute ${i+1}/${n}`}));return x},
+  sum:(o,l)=>`${lv(l,16,20,20)} min, ${lv(l,8,10,12)} reps a minute`},
+ {k:"amrap",f:"AMRAP",nm:"AMRAP",need:3,
+  how:(o,l)=>`AMRAP means "as many rounds as possible". Work through the list in order, doing the reps for each, then start again at the top. Keep going until ${lv(l,12,15,15)} minutes are up, resting whenever you need to. Count your rounds. That's your score.`,
+  seg:(o,l)=>[S(o.mv.map(m=>fm(m,l,lv(l,6,8,10))).join(", "),lv(l,12,15,15)*60,"work",lv(l,6,7,7),{multi:1})],
+  sum:(o,l)=>`${lv(l,12,15,15)} min of rounds`,
+  sc:()=>({t:"num",lab:"Rounds finished"})},
+ {k:"cards",f:"Cards",nm:"deck of cards",need:4,
+  how:(o,l)=>`Tap Draw card in the timer. The suit tells you the exercise and the number tells you the reps. Picture cards count as 10 and aces as 11.${l==="b"?" At Beginner level the app halves every number for you.":""} Do the reps with control, then draw the next card. Keep going for ${lv(l,12,15,15)} minutes. Your score is how many cards you finished.`,
+  seg:(o,l)=>[S("Deck of cards",lv(l,12,15,15)*60,"cards",lv(l,6,7,7),{suits:reps(o).slice(0,4)})],
+  sum:(o,l)=>`${lv(l,12,15,15)} min, draw and do`,
+  sc:()=>({t:"num",lab:"Cards finished",auto:"cards"})}
+];
+FN.forEach(o=>FFF.forEach(f=>{
+  if(f.need&&reps(o).length<f.need)return;
+  add({blk:"fin",g:o.g,f:f.f,eq:o.eq,name:`${o.nm} ${f.nm}`,how:l=>f.how(o,l)+(o.eq.some(e=>e==="db"||e==="kb")?WT:""),seg:l=>f.seg(o,l),sum:l=>f.sum(o,l),sc:f.sc&&f.sc(),moves:l=>o.mv.map(m=>mv(m,l)),wt:o.eq.some(e=>e==="db"||e==="kb")});
+}));
 
-function segs(blk,o,l){
-  const out=[];
-  if(o.steps)o.steps.forEach(([n,s])=>out.push({n,s,k:"steady"}));
-  else if(blk==="hiit"){const[w,r,n]=(o.lv||HL)[l];for(let i=0;i<n;i++){const m=mv(o.moves[i%o.moves.length],l);out.push({n:m,s:w,k:"work",r:`${i+1}/${n}`});out.push({n:"Rest, easy",s:r,k:"rest"})}}
-  else{const[w,r,rr]=FL[l],R=o.moves.length>=5?3:4;for(let j=0;j<R;j++){o.moves.forEach((m,i)=>{out.push({n:mv(m,l),s:w,k:"work",r:`Round ${j+1}/${R}`});if(i<o.moves.length-1)out.push({n:"Rest",s:r,k:"rest"})});if(j<R-1)out.push({n:"Round rest, sip water",s:rr,k:"rest"})}}
-  return out;
-}
-function proto(blk,o,l){
-  if(o.steps)return `${o.steps.length} steps, steady pace`;
-  if(blk==="hiit"){const[w,r,n]=(o.lv||HL)[l];return `${w} s hard, ${r} s easy × ${n}`}
-  const[w,r]=FL[l],R=o.moves.length>=5?3:4;return `${R} rounds · ${w} s on, ${r} s off`;
-}
+/* ---------- warm-ups and cool-downs ---------- */
+const ST=(blk,g,mc,name,eq,how,steps)=>add({blk,g,mc,f:"Steps",eq,name,how:()=>how,seg:()=>steps.map(([n,s,e])=>S(n,s,"steady",e||(blk==="warm"?4:3))),sum:()=>`${steps.length} steps, steady pace`,moves:()=>steps.map(s=>s[0]),steps});
+const WH="Work through each step in order. The timer tells you when to move on. You should feel warm and a little out of breath by the end, not tired.";
+const CH="Slow everything down. Hold each stretch gently, without bouncing, and breathe out slowly. A stretch should feel like a pull, never pain.";
+ST("warm","rower","rower","Rower ramp and mobility",["rower","body"],WH,[["Row easy",180],["Row, 5 firm strokes each minute",120,5],["Cat-cow",60],["Glute bridges",60],["Inchworms",60],["World's greatest stretch",60],["Row, build pace",60,5]]);
+ST("warm","rower","rower","Rower technique primer",["rower","body"],WH+" The drills teach the right order of a rowing stroke, legs then body then arms.",[["Legs-only rowing",60,3],["Legs and body rowing",60,3],["Row easy",120],["Hip hinges",60],["Bodyweight squats",60],["Arm circles",60],["Row, 5 firm strokes each minute",120,5],["Row easy",60]]);
+ST("warm","rower","rower","Rower pyramid primer",["rower","body"],WH,[["Row easy",120],["Row moderate",60,5],["Row easy",60],["Row moderate",120,5],["Row easy",60],["Leg swings",60],["World's greatest stretch",60],["Inchworms",60],["Row, build pace",60,6]]);
+ST("warm","bike","bike","Bike ramp and mobility",["bike","body"],WH,[["Bike easy",180],["Bike moderate",120,5],["Leg swings",60],["Hip openers",60],["Arm circles",60],["Bodyweight squats",60],["Bike, build to brisk",60,5]]);
+ST("warm","bike","bike","Bike pyramid primer",["bike","body"],WH,[["Bike easy",120],["Bike moderate",60,5],["Bike easy",60],["Bike moderate",120,5],["Bike easy",60],["Hip openers",60],["Glute bridges",60],["Inchworms",60],["Bike, build to brisk",60,6]]);
+ST("warm","bike","bike","Bike spin-up",["bike","body"],WH,[["Bike easy",120],["Bike, 10 quick pedal strokes each minute",180,5],["Leg swings",60],["Walking lunges",60],["Arm circles",60],["Bike moderate",120,5]]);
+ST("warm","ski","ski","Ski erg and shoulders",["ski","body"],WH,[["Ski easy",180],["Arm circles and shoulder rolls",60],["Ski moderate",120,5],["Hip hinges",60],["Bodyweight squats",60],["Ski, build pace",120,5]]);
+ST("warm","ski","ski","Ski technique primer",["ski","body"],WH+" The drills build up to a full ski stroke, arms first, then adding the hip bend.",[["Arms-only ski",60,3],["Ski easy",120],["Hip hinges",60],["Inchworms",60],["Ski moderate",120,5],["Arm circles",60],["Ski, build pace",60,6]]);
+ST("warm","ski","ski","Ski pyramid primer",["ski","body"],WH,[["Ski easy",120],["Ski moderate",60,5],["Ski easy",60],["Ski moderate",120,5],["Ski easy",60],["World's greatest stretch",60],["Bodyweight squats",60],["Ski, build pace",60,6]]);
+ST("warm","tread","tread","Treadmill walk to jog",["tread","body"],WH,[["Brisk walk",180],["Incline walk",120,5],["Easy jog or fast walk",120,5],["Walking lunges",60],["Leg swings",60],["Arm circles",60]]);
+ST("warm","tread","tread","Treadmill incline primer",["tread","body"],WH,[["Brisk walk",120],["Walk, incline 4%",120,5],["Walk, incline 6%",120,5],["Walk, incline 2%",60],["Leg swings",60],["Bodyweight squats",60],["Hip openers",60]]);
+ST("warm","tread","tread","Treadmill and drills",["tread","body"],WH,[["Brisk walk",180],["High knees|Fast marching",30,5],["March on the spot",30],["Inchworms",60],["World's greatest stretch",60],["Easy jog or fast walk",180,5]]);
+ST("warm","body","","Bodyweight flow",["body"],WH,[["March on the spot",120],["Step jacks",60],["Bodyweight squats",60],["Inchworms",60],["Reverse lunges",60],["World's greatest stretch",60],["Glute bridges",60],["Fast feet, easy",60,5],["Arm circles",60]]);
+ST("warm","body","","Dynamic stretch series",["body"],WH,[["March on the spot",60],["Leg swings",60],["Hip openers",60],["Walking lunges",60],["Inchworms",60],["Cat-cow",60],["World's greatest stretch",60],["Arm circles",60],["Bodyweight squats",60],["Fast feet, easy",60,5]]);
+ST("warm","rope","","Jump rope primer",["rope","body"],WH,[["Easy bounce, rope or no rope",60],["Rest and shake out",30,3],["Easy bounce",60],["Rest",30,3],["Leg swings",60],["Hip openers",60],["Bodyweight squats",60],["Easy bounce",60],["Inchworms",60],["Arm circles",60],["March on the spot",60]]);
+ST("warm","kb","","Kettlebell prep",["kb","body"],WH+" Use a light kettlebell for every step here.",[["March on the spot",60],["Hip hinges",60],["Light kettlebell halos",60],["Light goblet squats",60],["Glute bridges",60],["Light kettlebell deadlifts",60],["Arm circles",60],["Light kettlebell swings",60,5],["Inchworms",60],["Bodyweight squats",60]]);
+ST("warm","db","","Dumbbell prep",["db","body"],WH+" Use light dumbbells for every step here.",[["March on the spot",60],["Arm circles",60],["Light goblet squats",60],["Light dumbbell rows",60],["Reverse lunges",60],["Light shoulder press",60],["Hip hinges",60],["Inchworms",60],["Step jacks",60,5],["World's greatest stretch",60]]);
+ST("warm","bag","","Boxing warm-up",["bag","body"],WH,[["March on the spot",60],["Arm circles and shoulder rolls",60],["Shadow boxing",120,5],["Bodyweight squats",60],["Inchworms",60],["Step jacks",60],["Shadow boxing",120,5],["Punches, steady",60,5]]);
+ST("cool","tread","tread","Treadmill walk and stretch",["tread","body"],CH,[["Easy treadmill walk",180],["Hamstring stretch",60],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Chest stretch",60],["Child's pose",60]]);
+ST("cool","tread","tread","Treadmill walk and breathe",["tread","body"],CH,[["Brisk walk",120],["Easy treadmill walk",120],["Calf stretch",60],["Hamstring stretch",60],["Slow breathing",60]]);
+ST("cool","bike","bike","Bike spin-out",["bike","body"],CH,[["Easy spin",180],["Calf stretch",60],["Pigeon stretch, switch sides",60],["Hamstring stretch",60],["Slow breathing",60]]);
+ST("cool","bike","bike","Bike spin-out, full body stretch",["bike","body"],CH,[["Easy spin",120],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Chest stretch",60],["Shoulder stretch",60],["Child's pose",60]]);
+ST("cool","rower","rower","Row easy and stretch",["rower","body"],CH,[["Easy row",180],["Cat-cow",60],["Child's pose",60],["Figure-four stretch, switch sides",60],["Slow breathing",60]]);
+ST("cool","rower","rower","Row easy, upper body stretch",["rower","body"],CH,[["Easy row",120],["Chest stretch",60],["Shoulder stretch",60],["Triceps stretch",60],["Cat-cow",60],["Child's pose",60]]);
+ST("cool","ski","ski","Ski easy and stretch",["ski","body"],CH,[["Ski easy",150],["Shoulder stretch",60],["Triceps stretch",60],["Hamstring stretch",60],["Child's pose",60],["Slow breathing",60]]);
+ST("cool","ski","ski","Ski easy, back and hips",["ski","body"],CH,[["Ski easy",120],["Cat-cow",60],["Supine twist, switch sides",60],["Figure-four stretch, switch sides",60],["Slow breathing",60]]);
+ST("cool","body","","Floor stretch",["body"],CH,[["Slow walk around",120],["Hamstring stretch",60],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Supine twist, switch sides",60],["Child's pose",60],["Slow breathing",60]]);
+ST("cool","body","","Yoga flow",["body"],CH,[["Cat-cow",60],["Downward dog",60],["Low lunge, switch sides",60],["Pigeon, switch sides",120],["Supine twist, switch sides",60],["Child's pose",60],["Slow breathing",60]]);
+ST("cool","body","","Upper body stretch",["body"],CH,[["Slow walk around",60],["Chest stretch",60],["Shoulder stretch",60],["Triceps stretch",60],["Arm circles",60],["Cat-cow",60],["Child's pose",60]]);
+ST("cool","body","","Lower body stretch",["body"],CH,[["Slow walk around",60],["Calf stretch",60],["Hamstring stretch",60],["Quad stretch, switch sides",60],["Hip flexor stretch, switch sides",60],["Pigeon stretch, switch sides",120]]);
+ST("cool","body","","Hips and back release",["body"],CH,[["Cat-cow",60],["Child's pose",60],["Figure-four stretch, switch sides",60],["Supine twist, switch sides",60],["Glute bridges",60,3],["Slow breathing",120]]);
+ST("cool","body","","Breathing reset",["body"],CH+" This one is mostly about slowing your heart rate and breathing.",[["Slow walk around",120],["Slow breathing",120],["Child's pose",60],["Supine twist, switch sides",60],["Slow breathing",120]]);
+ST("cool","body","","Walk and stretch, no machine",["body"],CH,[["Slow walk around",180],["Calf stretch",60],["Quad stretch, switch sides",60],["Chest stretch",60],["Slow breathing",60]]);
 
-let st={l:"b",eq:EQ.map(e=>e[0]),sel:{},open:null,timer:false};
+const BY=Object.fromEntries(W.map(o=>[o.id,o]));
+const dur=(o,l)=>o.seg(l).reduce((a,s)=>a+(s.up?s.est:s.s),0);
+const mainE=(o,l)=>{const s=o.seg(l);let e=0;s.forEach(x=>{if(x.e&&x.e>e&&x.k!=="steady")e=x.e;if(x.dice)e=Math.max(e,...x.dice.map(d=>d[1]))});return e||Math.max(...s.map(x=>x.e||0))};
+
+/* ---------- state ---------- */
+let st={l:"b",eq:EQ.map(e=>e[0]),sel:{},open:null,timer:false,pend:{}};
 try{const s=JSON.parse(localStorage.getItem("hiitBuilder")||"null");if(s){st.l=s.l||st.l;st.eq=s.eq||st.eq;st.sel=s.sel||{}}}catch(e){}
 let favs=[];try{favs=JSON.parse(localStorage.getItem("hiitFavs")||"[]")}catch(e){}
-const keep=()=>{try{localStorage.setItem("hiitBuilder",JSON.stringify({l:st.l,eq:st.eq,sel:st.sel}))}catch(e){}window.claude?.hot?.snapshot?.(()=>({l:st.l,eq:st.eq,sel:st.sel,timer:st.timer}))};
+let SC={};try{SC=JSON.parse(localStorage.getItem("hiitScores")||"{}")}catch(e){}
+const keep=()=>{try{localStorage.setItem("hiitBuilder",JSON.stringify({l:st.l,eq:st.eq,sel:st.sel}))}catch(e){}window.claude?.hot?.snapshot?.(()=>({l:st.l,eq:st.eq,sel:st.sel,timer:st.timer,pend:st.pend}))};
 const fits=o=>o.eq.every(e=>st.eq.includes(e));
-const pick=(b,avoid)=>{const c=O[b].map((o,i)=>i).filter(i=>fits(O[b][i]));if(!c.length)return -1;const d=c.length>1?c.filter(i=>i!==avoid):c;return d[Math.floor(Math.random()*d.length)]};
-function fix(){BL.forEach(([b])=>{const i=st.sel[b];if(i==null||!O[b][i]||!fits(O[b][i]))st.sel[b]=pick(b)})}
+const pick=(b,avoid)=>{const c=W.filter(o=>o.blk===b&&fits(o));if(!c.length)return null;const d=c.length>1?c.filter(o=>o.id!==avoid):c;return d[Math.floor(Math.random()*d.length)].id};
+function fix(){BL.forEach(([b])=>{const o=BY[st.sel[b]];if(!o||o.blk!==b||!fits(o))st.sel[b]=pick(b)})}
+function say(t){$("msg").textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$("msg").textContent="",4000)}
+const fmtSc=(sc,v)=>sc.t==="time"?clock(v):String(Math.round(v*100)/100);
+const parseSc=(sc,s)=>{s=String(s).trim();if(!s)return null;if(sc.t==="time"){if(s.includes(":")){const[a,b]=s.split(":");const v=(+a)*60+(+b);return isNaN(v)?null:v}const v=+s;return isNaN(v)?null:v}const v=parseFloat(s.replace(/,/g,""));return isNaN(v)?null:v};
 
-function say(t){$("msg").textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$("msg").textContent="",3500)}
-
+/* ---------- render ---------- */
+function scoreBox(b,o){
+  if(!o.sc)return "";const sc=o.sc,h=SC[o.id]||[];
+  const best=h.length?h.reduce((a,x)=>sc.low?Math.min(a,x.v):Math.max(a,x.v),sc.low?1e9:-1e9):null;
+  const last=h[h.length-1];
+  return `<div class="score"><p class="meta">Beat your score · ${esc(sc.lab)}</p>
+  <p class="sl">${h.length?`Last time <b>${fmtSc(sc,last.v)}</b> · Best <b>${fmtSc(sc,best)}</b>`:"No score yet. Log one after the session."}</p>
+  ${sc.tip?`<p class="tip">${esc(sc.tip)}</p>`:""}
+  <div class="sr"><label class="sr-only" for="sc-${b}">Today's score</label><input id="sc-${b}" data-sc="${b}" inputmode="${sc.t==="time"?"text":"decimal"}" placeholder="${sc.t==="time"?"e.g. 1:52":"e.g. 12"}" value="${esc(st.pend[b]||"")}"><button type="button" class="btn" data-log="${b}">Log</button></div>
+  ${st.l==="b"?`<p class="tip">Beat it only at the effort shown. Going harder than that isn't the goal yet.</p>`:""}</div>`;
+}
 function render(){
   $("lvl").innerHTML=LV.map(([k,n])=>`<button type="button" data-l="${k}" aria-pressed="${st.l===k}">${n}</button>`).join("");
   $("eq").innerHTML=EQ.map(([k,n,i])=>`<button type="button" data-e="${k}" aria-pressed="${st.eq.includes(k)}">${ic(i)}${n}</button>`).join("");
-  let tot=0;
+  let tot=0;const l=st.l;
   $("blocks").innerHTML=BL.map(([b,bn,bi],x)=>{
-    const i=st.sel[b],o=O[b][i];
+    const o=BY[st.sel[b]];
     if(!o)return `<article class="card"><div class="ch"><div class="bi">${ic(bi)}</div><div><p class="meta">${x+1} · ${bn}</p><p class="none">No ${bn.toLowerCase()} options fit the equipment you've picked. Turn on Bodyweight or another machine.</p></div></div></article>`;
-    const sg=segs(b,o,st.l),sec=sg.reduce((a,s)=>a+s.s,0);tot+=sec;
-    const row=(n,s)=>{const d=info(n);const head=`<b>${esc(n)}</b><span>${s?mm(s):d?"How to":""}</span>`;return d?`<li><details><summary>${head}</summary><p>${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Watch a demo</a></p></details></li>`:`<li><div class="row">${head}</div></li>`};
-    const list=o.steps?o.steps.map(([n,s])=>row(n,s)).join(""):o.moves.map(m=>row(mv(m,st.l))).join("");
-    const opts=st.open===b?`<div class="opts">${O[b].map((p,j)=>fits(p)?`<button type="button" class="opt" data-pb="${b}" data-pi="${j}" aria-current="${j===i}"><strong>${esc(p.name)}</strong><small>${mm(segs(b,p,st.l).reduce((a,s)=>a+s.s,0))} · ${p.eq.map(e=>EQN[e][1]).join(", ")}</small></button>`:"").join("")}</div>`:"";
-    return `<article class="card" id="c-${b}"><div class="ch"><div class="bi">${ic(bi)}</div><div style="flex:1"><p class="meta">${x+1} · ${bn} · ${mm(sec)}</p><h2>${esc(o.name)}</h2><p class="proto">${proto(b,o,st.l)}</p></div></div>
-    <ul class="mv">${list}</ul>
-    <div class="tags">${o.eq.map(e=>`<span>${ic(EQN[e][2])}${EQN[e][1]}</span>`).join("")}</div>
-    <div class="ca"><button type="button" class="btn" data-sw="${b}" aria-expanded="${st.open===b}">${ic("refresh")}${st.open===b?"Close":"Swap"}</button><button type="button" class="btn" data-rn="${b}">${ic("shuffle")}Random</button></div>${opts}</article>`;
+    const sec=dur(o,l);tot+=sec;const e=mainE(o,l);
+    const mvl=o.steps?o.steps.map(([n,s])=>[mv(n,l),s]):o.moves(l).map(n=>[n,0]);
+    const row=([n,s],i)=>{const d=info(n);const lab=(o.f==="Dice"&&o.num?`${i+1}. `:"")+n;const head=`<b>${esc(lab)}</b><span>${s?mm(s):d?"How to":""}</span>`;return d?`<li><details><summary>${head}</summary><p>${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Watch a demo</a></p></details></li>`:`<li><div class="row">${head}</div></li>`};
+    const mc=o.mc&&MC[o.mc];
+    let opts="";
+    if(st.open===b){
+      const list=W.filter(w=>w.blk===b);
+      opts=`<div class="opts">${GR.map(([g,gn])=>{const it=list.filter(w=>w.g===g);if(!it.length)return "";const ok=it.filter(fits);const cur=it.some(w=>w.id===o.id);
+        return `<details class="grp"${cur?" open":""}><summary><span>${esc(gn)}</span><small>${ok.length?ok.length+" options":"Needs equipment you've turned off"}</small></summary>${ok.map(w=>`<button type="button" class="opt" data-pb="${b}" data-pi="${w.id}" aria-current="${w.id===o.id}"><strong>${esc(w.name)}</strong><small><span class="ft">${esc(w.f)}</span> ${Math.round(dur(w,l)/60)} min · ${esc(w.sum(l))}</small></button>`).join("")}</details>`}).join("")}</div>`;
+    }
+    return `<article class="card" id="c-${b}"><div class="ch"><div class="bi">${ic(bi)}</div><div style="flex:1"><p class="meta">${x+1} · ${bn} · ${Math.round(sec/60)} min · ${esc(GRN[o.g]||"")}</p><h2>${esc(o.name)}</h2><p class="proto"><span class="ft">${esc(o.f)}</span> ${esc(o.sum(l))}</p></div></div>
+    <p class="eff"><span>Effort ${e} out of 10</span> ${esc(EFF[e]||"")}</p>
+    <p class="how"><b>How it works.</b> ${esc(o.how(l))}</p>
+    ${mc?`<details class="help"><summary>First time on the ${esc(mc.noun)}?</summary><p>${esc(mc.setup)}</p></details>`:""}
+    ${o.wt?`<details class="help"><summary>How heavy should I go?</summary><p>${esc(WT.trim())} Start light the first time. You can always go heavier next session.</p></details>`:""}
+    <ul class="mv">${mvl.map(row).join("")}</ul>
+    ${scoreBox(b,o)}
+    <div class="tags">${o.eq.map(q=>`<span>${ic(EQN[q][2])}${EQN[q][1]}</span>`).join("")}</div>
+    <div class="ca"><button type="button" class="btn" data-sw="${b}" aria-expanded="${st.open===b}">${ic("refresh")}${st.open===b?"Close list":"Swap"}</button><button type="button" class="btn" data-rn="${b}">${ic("shuffle")}Random</button></div>${opts}</article>`;
   }).join("");
   $("tot").textContent=Math.round(tot/60)+" min";
-  $("totsub").textContent=LV.find(v=>v[0]===st.l)[1]+" level";
+  $("totsub").textContent=LV.find(v=>v[0]===l)[1]+" level";
   $("favs").innerHTML=favs.length?favs.map((f,i)=>`<div class="fav"><div><strong>${esc(f.name)}</strong><small>${esc(LV.find(v=>v[0]===f.l)?.[1]||"")} · saved ${esc(f.d)}</small></div><button type="button" data-ld="${i}">Load</button><button type="button" data-dl="${i}" aria-label="Delete ${esc(f.name)}">${ic("trash")}</button></div>`).join(""):`<p class="none" style="margin:0">Nothing saved yet. Build a session you like and press Save favourite.</p>`;
   $("tmrBtn").setAttribute("aria-pressed",st.timer);$("tmrBtn").classList.toggle("on",st.timer);
   $("timer").hidden=!st.timer;
   if(!T.run)buildPlan();
-  paint();
-  keep();
+  paint();keep();
 }
 
-/* timer */
-const T={plan:[],idx:0,left:0,run:false,h:null,ac:null};
+/* ---------- timer ---------- */
+const T={plan:[],idx:0,left:0,el:0,run:false,h:null,ac:null,wl:null,log:{},dice:{},deck:null,ci:-1};
+const RK=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],SU=["♥","♦","♣","♠"];
 function buildPlan(){
-  T.plan=[];BL.forEach(([b,bn])=>{const o=O[b][st.sel[b]];if(o)segs(b,o,st.l).forEach(s=>T.plan.push({...s,b,bn}))});
-  T.idx=Math.min(T.idx,Math.max(0,T.plan.length-1));T.left=T.plan[T.idx]?.s||0;
+  T.plan=[];BL.forEach(([b,bn])=>{const o=BY[st.sel[b]];if(o)o.seg(st.l).forEach(s=>T.plan.push({...s,b,bn,wn:o.name}))});
+  T.idx=Math.min(T.idx,Math.max(0,T.plan.length-1));enter(T.idx,true);
+}
+function enter(i,quiet){
+  T.idx=Math.max(0,Math.min(T.plan.length-1,i));const s=T.plan[T.idx];if(!s)return;
+  T.el=0;T.left=s.s||0;
+  if(s.k==="dice"&&T.dice[T.idx]==null&&!quiet)T.dice[T.idx]=1+Math.floor(Math.random()*6);
+  if(s.k==="cards"&&(!T.deck||T.deck.seg!==T.idx)){const d=[];SU.forEach((u,si)=>RK.forEach((r,ri)=>d.push({u,si,r,v:ri===0?11:ri>=10?10:ri+1})));for(let k=d.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[d[k],d[j]]=[d[j],d[k]]}T.deck={seg:T.idx,d};T.ci=-1}
+  paint();
 }
 function beep(f,d){try{if(!T.ac)return;const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=f;o.connect(g);g.connect(T.ac.destination);g.gain.setValueAtTime(.25,T.ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,T.ac.currentTime+d);o.start();o.stop(T.ac.currentTime+d)}catch(e){}}
+function curName(s){if(s.k==="dice"){const r=T.dice[T.idx];return r?s.dice[r-1][0]:"Rolling when you start"}if(s.k==="cards"){if(!T.deck||T.ci<0)return "Tap Draw card to begin";const c=T.deck.d[T.ci];const n=st.l==="b"?Math.ceil(c.v/2):c.v;return `${mv(s.suits[c.si],st.l)} × ${n}`}return s.n}
+function curE(s){if(s.k==="dice"){const r=T.dice[T.idx];return r?s.dice[r-1][1]:null}return s.e}
 function paint(){
   const s=T.plan[T.idx];if(!s)return;
   $("timer").classList.toggle("run",T.run);
-  const m=Math.floor(T.left/60),r=T.left%60;
-  $("tClock").textContent=`${m}:${String(r).padStart(2,"0")}`;
-  $("tBlock").textContent=s.bn+(s.r?" · "+s.r:"");
-  const rest=T.plan.slice(T.idx+1).reduce((a,x)=>a+x.s,0)+T.left;
+  $("tClock").textContent=s.up?clock(T.el):clock(T.left);
+  $("tBlock").textContent=`${s.bn} · ${s.wn}`+(s.r?` · ${s.r}`:"");
+  const rest=T.plan.slice(T.idx+1).reduce((a,x)=>a+(x.up?x.est:x.s),0)+(s.up?Math.max(0,s.est-T.el):T.left);
   $("tLeft").textContent=Math.ceil(rest/60)+" min left";
-  $("tKind").textContent=s.k==="work"?"Work":s.k==="rest"?"Rest":"Steady";
-  $("tKind").className="kind"+(s.k==="work"?" work":"");
-  $("tNow").textContent=s.n;
-  {const d=info(s.n);$("tDesc").innerHTML=d?`${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Demo</a>`:"";}
-  const nx=T.plan[T.idx+1];$("tNext").textContent=nx?`Next · ${nx.n} (${nx.s} s)`:"Last one. Finish strong.";
-  const all=T.plan.reduce((a,x)=>a+x.s,0);$("tProg").style.width=(100*(all-rest)/all).toFixed(1)+"%";
-  $("tPlayTx").textContent=T.run?"Pause":(T.idx||T.left!==s.s?"Resume":"Start");
+  const e=curE(s),kl={work:"Work",rest:"Rest",steady:"Steady",dice:"Dice",cards:"Cards"}[s.k];
+  $("tKind").textContent=kl+(e?` · ${e} out of 10`:"");
+  $("tKind").className="kind"+((s.k==="work"||s.k==="cards"||(s.k==="dice"&&e>3))?" work":"");
+  $("tEff").textContent=e?EFF[e]:"";
+  const n=curName(s);$("tNow").textContent=n;
+  if(s.k==="dice"&&T.dice[T.idx]){$("tDie").hidden=false;$("tDie").textContent=T.dice[T.idx]}else $("tDie").hidden=true;
+  if(s.k==="cards"&&T.deck&&T.ci>=0){const c=T.deck.d[T.ci];$("tCard").hidden=false;$("tCard").textContent=c.r+c.u;$("tCard").classList.toggle("red",c.si<2)}else $("tCard").hidden=true;
+  $("tDraw").hidden=s.k!=="cards";
+  if(s.k==="cards")$("tDraw").textContent=T.ci<0?"Draw card":`Draw next card (${T.ci+1} done)`;
+  const d=s.multi?null:info(n.replace(/ × \d+.*$/,""));
+  $("tDesc").innerHTML=s.multi?"Tap How to on each exercise in the card below if you're unsure.":s.k==="cards"?s.suits.map((m,i)=>`${SU[i]} ${esc(mv(m,st.l))}`).join(" · "):d?`${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Demo</a>`:"";
+  if(s.up)$("tDesc").innerHTML=`<b>Counting up. Tap Done when you finish.</b> `+$("tDesc").innerHTML;
+  const nx=T.plan[T.idx+1];$("tNext").textContent=nx?`Next · ${nx.k==="dice"?"dice round":nx.n}${nx.up?"":` (${mm(nx.s)})`}`:"Last one. Finish strong.";
+  const all=T.plan.reduce((a,x)=>a+(x.up?x.est:x.s),0);$("tProg").style.width=Math.max(0,Math.min(100,100*(all-rest)/all)).toFixed(1)+"%";
+  $("tPlayTx").textContent=T.run?"Pause":(T.idx||T.el||T.left!==s.s?"Resume":"Start");
   $("tPlayIc").style.setProperty("--i",`var(--i-${T.run?"pause":"play"})`);
+  $("tSkipTx").textContent=s.up?"Done":"";$("tSkip").classList.toggle("pri",!!s.up);
+  $("tSkip").setAttribute("aria-label",s.up?"Done, finished this effort":"Next interval");
   document.querySelectorAll(".card").forEach(c=>c.classList.toggle("live",st.timer&&c.id==="c-"+s.b));
 }
-function go(i){T.idx=Math.max(0,Math.min(T.plan.length-1,i));T.left=T.plan[T.idx].s;paint()}
+function autoScore(b){
+  const o=BY[st.sel[b]];if(!o||!o.sc||!o.sc.auto)return;
+  let v=null;
+  if(o.sc.auto==="cards"){v=T.ci+1}
+  else{const t=T.plan.map((s,i)=>[s,i]).filter(([s,i])=>s.b===b&&s.up&&T.log[i]!=null).map(([s,i])=>T.log[i]);if(t.length)v=o.sc.auto==="avg"?t.reduce((a,x)=>a+x,0)/t.length:t.reduce((a,x)=>a+x,0)}
+  if(v!=null&&v>0){st.pend[b]=fmtSc(o.sc,v);render();say("Your score is filled in on the card. Press Log to save it.")}
+}
+function next(){
+  const s=T.plan[T.idx];if(s.up)T.log[T.idx]=T.el;
+  const endBlock=!T.plan[T.idx+1]||T.plan[T.idx+1].b!==s.b;
+  if(T.idx>=T.plan.length-1){stop();beep(880,.8);if(endBlock)autoScore(s.b);$("tNow").textContent="Session done. Nice work.";return}
+  enter(T.idx+1);const n=T.plan[T.idx];beep(n.k==="rest"||n.k==="steady"?520:990,.45);
+  if(endBlock)autoScore(s.b);
+}
 function tick(){
+  const s=T.plan[T.idx];
+  if(s.up){T.el++;paint();return}
   T.left--;
   if(T.left>0&&T.left<=3)beep(660,.15);
-  if(T.left<=0){
-    if(T.idx>=T.plan.length-1){stop();beep(880,.8);$("tNow").textContent="Session done. Nice work.";return}
-    go(T.idx+1);beep(T.plan[T.idx].k==="work"?990:520,.45);return;
-  }
+  if(T.left<=0){next();return}
   paint();
 }
 async function wake(on){try{if(on&&navigator.wakeLock&&!T.wl)T.wl=await navigator.wakeLock.request("screen");if(!on&&T.wl){await T.wl.release();T.wl=null}}catch(e){T.wl=null}}
 function stop(){T.run=false;clearInterval(T.h);wake(false);paint()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&T.run){T.wl=null;wake(true)}});
+const reset=()=>{stop();T.idx=0;T.log={};T.dice={};T.deck=null;T.ci=-1};
 $("tPlay").addEventListener("click",()=>{
   if(T.run){stop();return}
   try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume?.()}catch(e){}
-  if(!T.plan.length)return;T.run=true;wake(true);beep(880,.2);T.h=setInterval(tick,1000);paint();
+  if(!T.plan.length)return;T.run=true;wake(true);
+  const s=T.plan[T.idx];if(s.k==="dice"&&T.dice[T.idx]==null)T.dice[T.idx]=1+Math.floor(Math.random()*6);
+  beep(880,.2);clearInterval(T.h);T.h=setInterval(tick,1000);paint();
 });
-$("tSkip").addEventListener("click",()=>go(T.idx+1));
-$("tBack").addEventListener("click",()=>go(T.left<T.plan[T.idx].s-2?T.idx:T.idx-1));
+$("tSkip").addEventListener("click",()=>next());
+$("tBack").addEventListener("click",()=>{const s=T.plan[T.idx];const started=s.up?T.el>2:T.left<s.s-2;enter(started?T.idx:T.idx-1)});
+$("tDraw").addEventListener("click",()=>{if(!T.deck)return;if(T.ci<T.deck.d.length-1){T.ci++;beep(740,.12)}else say("That's the whole deck. Amazing.");paint()});
 
+/* ---------- events ---------- */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const fsOn=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-$("fsBtn").hidden=!fsOn;
+$("fsBtn").hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 const fsPaint=()=>{const on=!!fsEl();$("fsTx").textContent=on?"Exit full screen":"Full screen";$("fsIc").style.setProperty("--i",`var(--i-${on?"compress":"expand"})`)};
 $("fsBtn").addEventListener("click",()=>{try{const p=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);p&&p.catch&&p.catch(()=>say("Full screen isn't available here."))}catch(e){say("Full screen isn't available here.")}});
 document.addEventListener("fullscreenchange",fsPaint);document.addEventListener("webkitfullscreenchange",fsPaint);
-/* events */
-$("lvl").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;st.l=b.dataset.l;stop();T.idx=0;render()});
-$("eq").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;const k=b.dataset.e;st.eq=st.eq.includes(k)?st.eq.filter(x=>x!==k):[...st.eq,k];fix();stop();T.idx=0;render()});
+$("lvl").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;st.l=b.dataset.l;reset();render()});
+$("eq").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;const k=b.dataset.e;st.eq=st.eq.includes(k)?st.eq.filter(x=>x!==k):[...st.eq,k];fix();reset();render()});
 $("eqAll").addEventListener("click",()=>{st.eq=EQ.map(e=>e[0]);fix();render()});
-$("shuf").addEventListener("click",()=>{BL.forEach(([b])=>st.sel[b]=pick(b,st.sel[b]));st.open=null;stop();T.idx=0;render();say("New session built.")});
+$("shuf").addEventListener("click",()=>{BL.forEach(([b])=>st.sel[b]=pick(b,st.sel[b]));st.open=null;st.pend={};reset();render();say("New session built.")});
 $("tmrBtn").addEventListener("click",()=>{st.timer=!st.timer;if(!st.timer)stop();render();if(st.timer)$("timer").scrollIntoView({behavior:"smooth",block:"nearest"})});
 $("save").addEventListener("click",()=>{
-  const h=O.hiit[st.sel.hiit],f=O.fin[st.sel.fin];if(!h||!f){say("Pick a full session first.");return}
+  const h=BY[st.sel.hiit],f=BY[st.sel.fin];if(!h||!f){say("Pick a full session first.");return}
   const name=`${h.name} + ${f.name}`;
-  if(favs.some(x=>x.name===name&&x.l===st.l&&JSON.stringify(x.sel)===JSON.stringify(st.sel))){say("That one's already saved.");return}
+  if(favs.some(x=>x.l===st.l&&JSON.stringify(x.sel)===JSON.stringify(st.sel))){say("That one's already saved.");return}
   favs.unshift({name,l:st.l,sel:{...st.sel},d:new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short"})});
   try{localStorage.setItem("hiitFavs",JSON.stringify(favs))}catch(e){}
   render();say("Saved to favourites on this device.");
 });
 $("blocks").addEventListener("click",e=>{
-  const sw=e.target.closest("[data-sw]"),rn=e.target.closest("[data-rn]"),op=e.target.closest("[data-pb]");
+  const sw=e.target.closest("[data-sw]"),rn=e.target.closest("[data-rn]"),op=e.target.closest("[data-pb]"),lg=e.target.closest("[data-log]");
   if(sw){st.open=st.open===sw.dataset.sw?null:sw.dataset.sw;render();return}
-  if(rn){const b=rn.dataset.rn;const n=pick(b,st.sel[b]);if(n===st.sel[b])say("That's the only option that fits your equipment.");st.sel[b]=n;stop();T.idx=0;render();return}
-  if(op){st.sel[op.dataset.pb]=+op.dataset.pi;st.open=null;stop();T.idx=0;render()}
+  if(rn){const b=rn.dataset.rn;const n=pick(b,st.sel[b]);if(n===st.sel[b])say("That's the only option that fits your equipment.");st.sel[b]=n;delete st.pend[b];reset();render();return}
+  if(op){st.sel[op.dataset.pb]=op.dataset.pi;delete st.pend[op.dataset.pb];st.open=null;reset();render();$("c-"+op.dataset.pb)?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(lg){const b=lg.dataset.log,o=BY[st.sel[b]],v=parseSc(o.sc,$("sc-"+b).value);
+    if(v==null){say(o.sc.t==="time"?"Type a time like 1:52 first.":"Type a number first.");$("sc-"+b).focus();return}
+    const h=SC[o.id]||[];const prev=h.length?h.reduce((a,x)=>o.sc.low?Math.min(a,x.v):Math.max(a,x.v),o.sc.low?1e9:-1e9):null;
+    h.push({d:new Date().toLocaleDateString("en-AU"),v});SC[o.id]=h;try{localStorage.setItem("hiitScores",JSON.stringify(SC))}catch(err){}
+    delete st.pend[b];render();
+    say(prev==null?"First score logged. That's the one to beat.":(o.sc.low?v<prev:v>prev)?"New best. Well done.":"Logged. Your best still stands, so there's something to chase.");}
 });
+$("blocks").addEventListener("input",e=>{const b=e.target.dataset?.sc;if(b){st.pend[b]=e.target.value;keep()}});
 $("favs").addEventListener("click",e=>{
   const ld=e.target.closest("[data-ld]"),dl=e.target.closest("[data-dl]");
-  if(ld){const f=favs[+ld.dataset.ld];st.l=f.l;st.sel={...f.sel};const need=[...new Set(BL.flatMap(([b])=>O[b][st.sel[b]]?.eq||[]))];st.eq=[...new Set([...st.eq,...need])];stop();T.idx=0;render();say(`Loaded ${f.name}.`);scrollTo({top:0,behavior:"smooth"})}
+  if(ld){const f=favs[+ld.dataset.ld];st.l=f.l;st.sel={...f.sel};const need=[...new Set(BL.flatMap(([b])=>BY[st.sel[b]]?.eq||[]))];st.eq=[...new Set([...st.eq,...need])];fix();reset();render();say(`Loaded ${f.name}.`);scrollTo({top:0,behavior:"smooth"})}
   if(dl){favs.splice(+dl.dataset.dl,1);try{localStorage.setItem("hiitFavs",JSON.stringify(favs))}catch(e){}render();say("Favourite deleted.")}
 });
-addEventListener("claude:export",e=>e.detail.setRows("#blocks",BL.map(([b,bn])=>{const o=O[b][st.sel[b]];return o?{"Block":bn,"Option":o.name,"Plan":proto(b,o,st.l),"Moves":(o.steps?o.steps.map(s=>s[0]):o.moves.map(m=>mv(m,st.l))).join(", "),"Equipment":o.eq.map(e=>EQN[e][1]).join(", ")}:{"Block":bn}})));
+$("copySc").addEventListener("click",async()=>{
+  const rows=[["Workout","Date","Score"]];for(const id in SC){const o=BY[id];SC[id].forEach(x=>rows.push([o?o.name:id,x.d,o&&o.sc?fmtSc(o.sc,x.v):x.v]))}
+  if(rows.length<2){say("No scores logged yet.");return}
+  const txt=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  try{await navigator.clipboard.writeText(txt);say("Scores copied. Paste them into a spreadsheet.")}catch(e){say("Copy was blocked here. Try the installed app.")}
+});
+addEventListener("claude:export",e=>e.detail.setRows("#blocks",BL.map(([b,bn])=>{const o=BY[st.sel[b]];return o?{"Block":bn,"Workout":o.name,"Format":o.f,"Plan":o.sum(st.l),"How it works":o.how(st.l),"Exercises":o.moves(st.l).join(", "),"Equipment":o.eq.map(q=>EQN[q][1]).join(", ")}:{"Block":bn}})));
+$("libCount").textContent=`${W.length} workouts in the library`;
 
-const start=d=>{if(d&&d.sel){st.l=d.l||st.l;st.eq=d.eq||st.eq;st.sel=d.sel;st.timer=!!d.timer}fix();render()};
+const start=d=>{if(d&&d.sel){st.l=d.l||st.l;st.eq=d.eq||st.eq;st.sel=d.sel;st.timer=!!d.timer;st.pend=d.pend||{}}fix();render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname.endsWith("github.io"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+
 </script>
 </body>
 </html>
