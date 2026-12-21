@@ -128,6 +128,7 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .mv summary b{text-decoration:underline dotted var(--acc);text-underline-offset:4px}
 .mv summary span{color:var(--acc)}
 .mv details[open] summary b{text-decoration:none;color:var(--ice)}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:2px 0 8px}.pics figure{margin:0}.pics img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;display:block;background:var(--deep)}.pics figcaption{font-size:12px;color:var(--soft);margin-top:3px}
 .mv p{margin:0 0 10px;color:var(--ice);font-size:15px;line-height:1.5}
 .mv a,#tDesc a{color:var(--acc);font-weight:600;white-space:nowrap}
 .mv b{font-weight:500;color:var(--ink)}
@@ -163,7 +164,7 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .grp[open]>summary{color:var(--acc)}
 .grp .opt{width:100%;margin:0 0 6px}
 </style>
-<p style="margin:16px 0 0;color:var(--soft);font-size:14px">Each card explains how the workout runs. Tap any exercise to see how to do it.</p>
+<p style="margin:16px 0 0;color:var(--soft);font-size:14px">Each card explains how the workout runs. Tap any exercise to see how to do it, with start and finish photos for most moves.</p>
 <div id="blocks"></div>
 
 <style>
@@ -288,7 +289,9 @@ const DEF=[
 [/Punches and squats/,"Throw a quick jab-cross on the bag, do one squat, and repeat.","punching bag workout squats"],
 [/Punches, steady|Bag, steady/,"Light, relaxed punches at a steady pace. Focus on technique and breathing.","punching bag beginner combos"]
 ];
-const info=n=>{n=String(n).replace(/^Light (\w)/,(x,c)=>c.toUpperCase());for(const d of DEF)if(d[0].test(n))return d[1]?{t:d[1],q:d[2]}:null;return null};
+const IMG={"Squat jumps": "Freehand_Jump_Squat", "Goblet squats": "Goblet_Squat", "Air squats|Bodyweight squats|^Squats": "Bodyweight_Squat", "Walking lunges": "Bodyweight_Walking_Lunge", "[Rr]everse lunges": "Dumbbell_Rear_Lunge", "Low lunge": "Kneeling_Hip_Flexor", "Step-ups": "Dumbbell_Step_Ups", "Glute bridges": "Butt_Lift_Bridge", "Romanian deadlifts": "Stiff-Legged_Dumbbell_Deadlift", "High pulls": "Kettlebell_Sumo_High_Pull", "floor press": "Dumbbell_Floor_Press", "Farmer carry": "Farmers_Walk", "Russian twists": "Russian_Twist", "Renegade rows": "Alternating_Renegade_Row", "rows": "One-Arm_Dumbbell_Row", "Shoulder press": "Dumbbell_Shoulder_Press", "Bicep curls": "Dumbbell_Bicep_Curl", "Triceps extensions": "Standing_Dumbbell_Triceps_Extension", "Incline push-ups": "Incline_Push-Up", "Push-ups": "Pushups", "Side plank": "Side_Bridge", "^Plank": "Plank", "Slow mountain climbers": "Mountain_Climbers", "Mountain climbers": "Mountain_Climbers", "Dead bugs": "Dead_Bug", "Superman holds": "Superman", "Inchworms": "Inchworm", "World's greatest stretch": "Worlds_Greatest_Stretch", "Hip openers": "Standing_Hip_Circles", "Arm circles": "Arm_Circles", "Cat-cow": "Cat_Stretch", "Child's pose": "Childs_Pose", "Hip flexor stretch": "Kneeling_Hip_Flexor", "Calf stretch": "Calf_Stretch_Hands_Against_Wall", "Triceps stretch": "Triceps_Stretch", "Shoulder stretch": "Shoulder_Stretch", "[Rr]ow": "Rowing_Stationary", "Bike|spin": "Bicycling_Stationary", "walk|jog|run": "Jogging_Treadmill", "[Bb]ounce|Jump rope|Rope": "Rope_Jumping"};
+const info=n=>{n=String(n).replace(/^Light (\w)/,(x,c)=>c.toUpperCase());for(const d of DEF)if(d[0].test(n)){if(!d[1])return null;let img=IMG[d[0].source]||null;if(d[0].source==="walk|jog|run"&&/walk/i.test(n))img="Walking_Treadmill";return {t:d[1],q:d[2],img}}return null};
+const pics=(d,n)=>d&&d.img?`<div class="pics"><figure><img loading="lazy" src="img/${d.img}-0.jpg" alt="${esc(n)}, start position" width="480" height="320"><figcaption>1 · Start</figcaption></figure><figure><img loading="lazy" src="img/${d.img}-1.jpg" alt="${esc(n)}, finish position" width="480" height="320"><figcaption>2 · Finish</figcaption></figure></div>`:"";
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 
 
@@ -600,7 +603,7 @@ function render(){
     if(!o)return `<article class="card"><div class="ch"><div class="bi">${ic(bi)}</div><div><p class="meta">${x+1} · ${bn}</p><p class="none">No ${bn.toLowerCase()} options fit the equipment you've picked. Turn on Bodyweight or another machine.</p></div></div></article>`;
     const sec=dur(o,l);tot+=sec;const e=mainE(o,l);
     const mvl=o.steps?o.steps.map(([n,s])=>[mv(n,l),s]):o.moves(l).map(n=>[n,0]);
-    const row=([n,s],i)=>{const d=info(n);const lab=(o.f==="Dice"&&o.num?`${i+1}. `:"")+n;const head=`<b>${esc(lab)}</b><span>${s?mm(s):d?"How to":""}</span>`;return d?`<li><details><summary>${head}</summary><p>${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Watch a demo</a></p></details></li>`:`<li><div class="row">${head}</div></li>`};
+    const row=([n,s],i)=>{const d=info(n);const lab=(o.f==="Dice"&&o.num?`${i+1}. `:"")+n;const head=`<b>${esc(lab)}</b><span>${s?mm(s):d?"How to":""}</span>`;return d?`<li><details><summary>${head}</summary>${pics(d,n)}<p>${esc(d.t)} <a href="${yt(d.q)}" target="_blank" rel="noopener">Watch a demo</a></p></details></li>`:`<li><div class="row">${head}</div></li>`};
     const mc=o.mc&&MC[o.mc];
     let opts="";
     if(st.open===b){
