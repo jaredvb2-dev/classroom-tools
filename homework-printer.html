@@ -482,7 +482,15 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
 .vg .base { position: absolute; left: 0; right: 0; top: 10mm; border-top: 1.4px solid #111; }
 /* x-height .541em: 9.25mm type gives the 5mm body between dashed line and baseline; top = 10mm - 1.321em */
 .vg .model { position: absolute; left: 1.5mm; top: -2.22mm; font-family: 'Edu NSW ACT Cursive', var(--body); font-size: 9.25mm; line-height: 1.784; white-space: nowrap; color: #8a8a8a; }
-.bsi { margin-bottom: 3.6mm; }
+.wbank { border: 1.5px solid #111; padding: 1.2mm 3mm .4mm; margin: 0 0 1.5mm; font-size: 9.4pt; line-height: 1.3; flex: none; }
+.wbank .wbh { font-family: var(--head); font-size: 10.5pt; margin-bottom: .8mm; }
+.wbank table.wbt { width: 100%; border-collapse: collapse; margin: 0; }
+.wbank table.wbt td { border: none; padding: 0 3mm 1.2mm 0; width: 50%; vertical-align: top; font-size: 9.4pt; }
+.wbank .h { font-weight: 700; position: relative; padding-left: 3.5mm; }
+.wbank .h:before { content: ""; position: absolute; left: .4mm; top: 1.5mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wbank .w { padding-left: 3.5mm; }
+.wbank em { font-style: italic; }
+.bsi { margin-bottom: 1.4mm; }
 .bsi .q1 { font-size: 11pt; }
 .bsi .q1 b { font-family: var(--head); font-weight: 400; font-size: 12.5pt; margin-right: 2mm; }
 .bsi table { width: 100%; border-collapse: collapse; font-size: 11pt; margin: 1mm 0 1.4mm; }
@@ -491,7 +499,7 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
 .bsi .yt { font-size: 10.5pt; }
 .bsi .yt b { font-family: var(--head); font-weight: 400; margin-right: 1.5mm; }
 .bsi .yt u { text-underline-offset: .5mm; }
-.bsi .wl { height: 8.6mm; border-bottom: 1.2px solid #111; }
+.bsi .wl { height: 6.3mm; border-bottom: 1.2px solid #111; }
 .page.extra .explain { margin-bottom: 2.5mm; }
 /* ===== Phone view A: week circles, level tabs, answer cards (his pick, 20 Dec) ===== */
 .phone { display: none; }
@@ -1153,44 +1161,104 @@ const WEEKS = [
       "skill": "adjectives",
       "why": "It is important to use **adjectives** when we write, because they describe a noun and help the reader picture exactly what we mean.",
       "example": "The dog barked. → The __scruffy__, __brown__ dog barked.",
+      "q": "Which sentence uses adjectives? Circle it, then underline the adjectives.",
+      "ytq": "Add adjectives to describe the noun",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The fat, lazy cat slept.",
-                "The cat slept."
+                "The scruffy, brown dog barked all night.",
+                "The dog barked at us all night."
               ],
               0,
-              "The car stopped.",
-              "The old, rusty car stopped."
+              "The cat sat on the wall.",
+              "The skinny, grey cat sat on the high wall.",
+              "scruffy, brown"
             ],
             [
               [
-                "A tall, fast girl ran.",
-                "A girl ran."
+                "A tall, fast girl ran home.",
+                "A girl ran down to the shop."
               ],
               0,
               "The boy laughed.",
-              "The small, cheeky boy laughed."
+              "The cheeky boy laughed.",
+              "tall, fast"
             ],
             [
               [
-                "The warm chocolate cake tasted good.",
-                "The cake tasted good."
+                "We ate the warm, sticky cake.",
+                "We ate the cake after dinner."
               ],
               0,
               "The room was messy.",
-              "The tiny, crowded room was messy."
+              "The small, dark room was messy.",
+              "warm, sticky"
             ],
             [
               [
-                "The man lifted the box.",
+                "The man lifted the box up.",
                 "The strong man lifted the heavy box."
               ],
               1,
               "The phone rang.",
-              "The loud, old phone rang."
+              "The old, cracked phone rang.",
+              "strong, heavy"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of big",
+              [
+                [
+                  "huge",
+                  "very big"
+                ],
+                [
+                  "heavy",
+                  "hard to lift"
+                ]
+              ]
+            ],
+            [
+              "Instead of small",
+              [
+                [
+                  "tiny",
+                  "very small"
+                ],
+                [
+                  "skinny",
+                  "very thin"
+                ]
+              ]
+            ],
+            [
+              "Instead of old",
+              [
+                [
+                  "cracked",
+                  "has lines where it broke"
+                ],
+                [
+                  "dusty",
+                  "covered in dust"
+                ]
+              ]
+            ],
+            [
+              "Instead of nice",
+              [
+                [
+                  "cheerful",
+                  "happy and bright"
+                ],
+                [
+                  "cheeky",
+                  "a bit naughty in a funny way"
+                ]
+              ]
             ]
           ]
         },
@@ -1198,39 +1266,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The old wooden boat sailed.",
-                "The boat sailed."
+                "The old wooden boat sailed out.",
+                "The boat sailed out of the bay."
               ],
               0,
               "The house was empty.",
-              "The dusty, silent house was empty."
+              "The abandoned old house was empty.",
+              "old wooden"
             ],
             [
               [
-                "The storm rolled over the desert.",
-                "The huge, dark storm rolled over the dry desert."
+                "A huge, dark storm rolled closer.",
+                "A storm rolled over the land."
               ],
-              1,
+              0,
               "The camel walked across the sand.",
-              "The tired camel walked across the hot sand."
+              "The thirsty camel walked across the hot sand.",
+              "huge, dark"
             ],
             [
               [
-                "A bitter, freezing wind blew across the frozen lake.",
-                "A cold wind blew."
+                "A bitter, freezing wind blew.",
+                "A wind blew across the lake."
               ],
               0,
               "The bird flew over the forest.",
-              "The black bird flew over the thick forest."
+              "The black bird flew over the misty forest.",
+              "bitter, freezing"
             ],
             [
               [
-                "The tired farmers planted rice in the muddy fields.",
-                "The farmers planted rice in the fields."
+                "The farmers planted rice in fields.",
+                "The tired farmers planted rice."
               ],
-              0,
+              1,
               "The river flooded the town.",
-              "The brown, angry river flooded the small town."
+              "The muddy river flooded the quiet town.",
+              "tired"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of big",
+              [
+                [
+                  "immense",
+                  "extremely big"
+                ],
+                [
+                  "towering",
+                  "very tall"
+                ]
+              ]
+            ],
+            [
+              "Instead of old",
+              [
+                [
+                  "ancient",
+                  "very, very old"
+                ],
+                [
+                  "abandoned",
+                  "left empty"
+                ]
+              ]
+            ],
+            [
+              "Instead of cold",
+              [
+                [
+                  "bitter",
+                  "painfully cold"
+                ],
+                [
+                  "icy",
+                  "cold as ice"
+                ]
+              ]
+            ],
+            [
+              "Instead of dirty",
+              [
+                [
+                  "muddy",
+                  "covered in mud"
+                ],
+                [
+                  "dusty",
+                  "covered in dust"
+                ]
+              ]
             ]
           ]
         },
@@ -1239,38 +1365,96 @@ const WEEKS = [
             [
               [
                 "The battered, leaking ship sank into the black sea.",
-                "The ship sank."
+                "The ship sank into the sea that night."
               ],
               0,
               "The village was quiet.",
-              "The deserted mountain village was eerily quiet."
+              "The deserted mountain village was quiet.",
+              "battered, leaking, black"
             ],
             [
               [
-                "The narrow, crumbling bridge swayed above the roaring river.",
-                "The bridge swayed above the river."
+                "The bridge swayed above the river.",
+                "The narrow, crumbling bridge swayed above us."
               ],
-              0,
+              1,
               "The explorer opened the box.",
-              "The exhausted explorer opened the ancient, locked box."
+              "The curious explorer opened the ancient box.",
+              "narrow, crumbling"
             ],
             [
               [
-                "The trees stood still.",
-                "The tall, silent trees stood still in the grey dawn."
+                "The trees stood there in the morning.",
+                "The tall, silent trees stood in the grey dawn."
               ],
               1,
               "The soldier waited.",
-              "The young, nervous soldier waited by the broken gate."
+              "The anxious young soldier waited.",
+              "tall, silent, grey"
             ],
             [
               [
-                "A light hovered above the lake.",
-                "A strange, glowing light hovered above the frozen lake."
+                "A strange, glowing light hovered there.",
+                "A light hovered above the lake."
               ],
-              1,
+              0,
               "The door creaked open.",
-              "The heavy oak door creaked open."
+              "The heavy iron door creaked open.",
+              "strange, glowing"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of quiet",
+              [
+                [
+                  "deserted",
+                  "empty of people"
+                ],
+                [
+                  "silent",
+                  "with no sound"
+                ]
+              ]
+            ],
+            [
+              "Instead of old",
+              [
+                [
+                  "ancient",
+                  "very old"
+                ],
+                [
+                  "crumbling",
+                  "falling apart"
+                ]
+              ]
+            ],
+            [
+              "Instead of strange",
+              [
+                [
+                  "ominous",
+                  "feels like something bad will happen"
+                ],
+                [
+                  "luminous",
+                  "glowing with light"
+                ]
+              ]
+            ],
+            [
+              "Instead of scared",
+              [
+                [
+                  "apprehensive",
+                  "worried about what will happen"
+                ],
+                [
+                  "anxious",
+                  "nervous and worried"
+                ]
+              ]
             ]
           ]
         }
@@ -1793,44 +1977,104 @@ const WEEKS = [
       "skill": "noun groups",
       "why": "It is important to build **noun groups** when we write, because a few well-chosen words around a noun give the reader a clear picture.",
       "example": "a house → __an old stone__ house __on the hill__",
+      "q": "Which sentence has a noun group? Circle it, then underline the noun group.",
+      "ytq": "Build a noun group around the noun",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "a big black dog with a red collar",
-                "a dog"
+                "We saw a big black dog with a collar.",
+                "We saw a dog at the park today."
               ],
               0,
-              "a car",
-              "a shiny red car with fast wheels"
+              "I found a bag.",
+              "I found a torn school bag under the seat.",
+              "a big black dog with a collar"
             ],
             [
               [
-                "a small blue boat on the lake",
-                "a boat"
+                "A boat was out there on the lake.",
+                "A small blue boat was on the lake."
+              ],
+              1,
+              "A tree fell.",
+              "A tall old gum tree fell.",
+              "A small blue boat"
+            ],
+            [
+              [
+                "I put on my hat and went out.",
+                "I put on my warm woolly hat."
+              ],
+              1,
+              "The car stopped.",
+              "The rusty red car with a flat tyre stopped.",
+              "my warm woolly hat"
+            ],
+            [
+              [
+                "The old wooden box was under the bed.",
+                "The box was there under the bed."
               ],
               0,
-              "a tree",
-              "a tall green tree in the park"
+              "A shoe was missing.",
+              "A muddy black school shoe was missing.",
+              "The old wooden box"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of big",
+              [
+                [
+                  "massive",
+                  "very big"
+                ],
+                [
+                  "towering",
+                  "very tall"
+                ]
+              ]
             ],
             [
+              "Instead of old",
               [
-                "a hat",
-                "a warm woolly hat for winter"
-              ],
-              1,
-              "a bag",
-              "a heavy school bag full of books"
+                [
+                  "ancient",
+                  "very old"
+                ],
+                [
+                  "rusty",
+                  "covered in rust"
+                ]
+              ]
             ],
             [
+              "Instead of dirty",
               [
-                "a box",
-                "an old wooden box under the bed"
-              ],
-              1,
-              "a shoe",
-              "a muddy shoe by the door"
+                [
+                  "muddy",
+                  "covered in mud"
+                ],
+                [
+                  "torn",
+                  "ripped"
+                ]
+              ]
+            ],
+            [
+              "Instead of nice",
+              [
+                [
+                  "shiny",
+                  "bright and clean"
+                ],
+                [
+                  "woolly",
+                  "made of soft wool"
+                ]
+              ]
             ]
           ]
         },
@@ -1838,39 +2082,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "a tent",
-                "a torn green tent by the river"
+                "We pitched the tent and went to sleep.",
+                "We pitched a torn green tent by the river."
               ],
               1,
-              "a road",
-              "a long dusty road through the desert"
+              "A road led away.",
+              "A narrow dirt road led away into the hills.",
+              "a torn green tent by the river"
             ],
             [
               [
-                "a wave",
-                "a huge grey wave with white foam"
+                "A huge grey wave with white foam hit us.",
+                "A wave hit the side of the boat."
+              ],
+              0,
+              "A cave appeared.",
+              "A dark, damp cave under the cliff appeared.",
+              "A huge grey wave with white foam"
+            ],
+            [
+              [
+                "The crowded city of glass towers was busy.",
+                "The city was busy every single day."
+              ],
+              0,
+              "A storm came.",
+              "A violent summer storm with hail came.",
+              "The crowded city of glass towers"
+            ],
+            [
+              [
+                "We followed the track for a long time.",
+                "We followed a narrow track up the steep hill."
               ],
               1,
-              "a cave",
-              "a dark damp cave in the cliff"
+              "A ship sank.",
+              "A rusty cargo ship full of steel sank.",
+              "a narrow track up the steep hill"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of big",
+              [
+                [
+                  "immense",
+                  "huge"
+                ],
+                [
+                  "towering",
+                  "very tall"
+                ]
+              ]
             ],
             [
+              "Instead of old",
               [
-                "a thick tropical forest full of noise",
-                "a forest"
-              ],
-              0,
-              "a city",
-              "a crowded noisy city full of lights"
+                [
+                  "crumbling",
+                  "falling apart"
+                ],
+                [
+                  "rusty",
+                  "covered in rust"
+                ]
+              ]
             ],
             [
+              "Instead of wet",
               [
-                "a narrow track up the steep hill",
-                "a track"
-              ],
-              0,
-              "a storm",
-              "a wild summer storm over the sea"
+                [
+                  "damp",
+                  "a little wet"
+                ],
+                [
+                  "drenched",
+                  "soaking wet"
+                ]
+              ]
+            ],
+            [
+              "Instead of rough",
+              [
+                [
+                  "jagged",
+                  "sharp and uneven"
+                ],
+                [
+                  "rocky",
+                  "full of rocks"
+                ]
+              ]
             ]
           ]
         },
@@ -1878,39 +2180,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "a vast blue glacier that groans in the heat",
-                "a glacier"
+                "We passed a vast blue glacier that groaned.",
+                "We walked past a glacier on the trip."
               ],
               0,
-              "a market",
-              "a bustling market packed with traders"
+              "A market opened.",
+              "A noisy street market full of spice stalls opened.",
+              "a vast blue glacier that groaned"
             ],
             [
               [
-                "a lonely research station at the edge of the ice",
-                "a station"
-              ],
-              0,
-              "a volcano",
-              "a smoking volcano above the sleeping town"
-            ],
-            [
-              [
-                "a faded paper map with a torn corner",
-                "a map"
-              ],
-              0,
-              "a ship",
-              "a rusting cargo ship stuck in the ice"
-            ],
-            [
-              [
-                "a temple",
-                "an ancient stone temple hidden in the jungle"
+                "The station was where the team lived.",
+                "A lonely research station stood on the ice."
               ],
               1,
-              "a river",
-              "a wide muddy river that floods each summer"
+              "A volcano rumbled.",
+              "An ancient, smoking volcano above the town rumbled.",
+              "A lonely research station"
+            ],
+            [
+              [
+                "He held a faded paper map with torn edges.",
+                "He held the map in his hand tightly."
+              ],
+              0,
+              "The river rose.",
+              "The wide brown river behind the village rose.",
+              "a faded paper map with torn edges"
+            ],
+            [
+              [
+                "They found an ancient stone temple in the jungle.",
+                "They found the temple after days of searching."
+              ],
+              0,
+              "A soldier waited.",
+              "A young, exhausted soldier in a muddy uniform waited.",
+              "an ancient stone temple in the jungle"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of huge",
+              [
+                [
+                  "colossal",
+                  "extremely large"
+                ],
+                [
+                  "vast",
+                  "wide and huge"
+                ]
+              ]
+            ],
+            [
+              "Instead of old",
+              [
+                [
+                  "weathered",
+                  "worn by wind and rain"
+                ],
+                [
+                  "ancient",
+                  "very old"
+                ]
+              ]
+            ],
+            [
+              "Instead of lonely",
+              [
+                [
+                  "desolate",
+                  "empty and bleak"
+                ],
+                [
+                  "isolated",
+                  "far away from others"
+                ]
+              ]
+            ],
+            [
+              "Instead of scary",
+              [
+                [
+                  "ominous",
+                  "feels like something bad will happen"
+                ],
+                [
+                  "formidable",
+                  "powerful and frightening"
+                ]
+              ]
             ]
           ]
         }
@@ -2433,35 +2793,30 @@ const WEEKS = [
       "skill": "strong verbs",
       "why": "It is important to use **strong verbs** when we write, because they show exactly how something happens.",
       "example": "The boy went home. → The boy __raced__ home.",
+      "q": "Which sentence uses a stronger verb? Circle it, then underline the verb.",
+      "ytq": "Change the verb to a stronger one",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The boy rushed to school.",
+                "The boy raced to school.",
                 "The boy went to school."
               ],
               0,
               "The girl ate her lunch.",
-              "The girl gobbled her lunch."
+              "The girl gobbled her lunch.",
+              "raced"
             ],
             [
               [
-                "The dog got the ball.",
-                "The dog grabbed the ball."
+                "The dog grabbed the ball.",
+                "The dog got the ball."
               ],
-              1,
+              0,
               "The man walked up the hill.",
-              "The man trudged up the hill."
-            ],
-            [
-              [
-                "The baby cried.",
-                "The baby screamed."
-              ],
-              1,
-              "The bird went over the tree.",
-              "The bird soared over the tree."
+              "The man trudged up the hill.",
+              "grabbed"
             ],
             [
               [
@@ -2469,8 +2824,73 @@ const WEEKS = [
                 "The ball smashed the window."
               ],
               1,
+              "The bird went over the tree.",
+              "The bird soared over the tree.",
+              "smashed"
+            ],
+            [
+              [
+                "The baby wailed all night.",
+                "The baby cried all night."
+              ],
+              0,
               "The car went down the road.",
-              "The car sped down the road."
+              "The car sped down the road.",
+              "wailed"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of went",
+              [
+                [
+                  "raced",
+                  "moved very fast"
+                ],
+                [
+                  "crept",
+                  "moved slowly and quietly"
+                ]
+              ]
+            ],
+            [
+              "Instead of ate",
+              [
+                [
+                  "gobbled",
+                  "ate very fast"
+                ],
+                [
+                  "nibbled",
+                  "ate in small bites"
+                ]
+              ]
+            ],
+            [
+              "Instead of walked",
+              [
+                [
+                  "trudged",
+                  "walked slowly and tiredly"
+                ],
+                [
+                  "marched",
+                  "walked with big steps"
+                ]
+              ]
+            ],
+            [
+              "Instead of hit",
+              [
+                [
+                  "smashed",
+                  "hit hard and broke"
+                ],
+                [
+                  "tapped",
+                  "hit gently"
+                ]
+              ]
             ]
           ]
         },
@@ -2483,34 +2903,92 @@ const WEEKS = [
               ],
               0,
               "The waves hit the rocks.",
-              "The waves crashed into the rocks."
+              "The waves pounded the rocks.",
+              "slid"
             ],
             [
               [
-                "The hikers took their packs up the slope.",
-                "The hikers dragged their packs up the slope."
+                "The hikers dragged their packs up the slope.",
+                "The hikers took their packs up the slope."
               ],
-              1,
+              0,
               "The wind moved the trees.",
-              "The wind shook the trees."
+              "The wind shook the trees.",
+              "dragged"
             ],
             [
               [
                 "The lion ate the meat.",
-                "The lion tore at the meat."
+                "The lion devoured the meat."
               ],
               1,
-              "The crowd said yes.",
-              "The crowd cheered."
+              "The ferocious dog came toward us.",
+              "The ferocious dog charged toward us.",
+              "devoured"
             ],
             [
               [
-                "Water gushed through the gap.",
-                "Water went through the gap."
+                "Water went through the gap.",
+                "Water gushed through the gap."
               ],
-              0,
+              1,
               "The boy looked at the screen.",
-              "The boy stared at the screen."
+              "The boy stared at the screen.",
+              "gushed"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of hit",
+              [
+                [
+                  "pounded",
+                  "hit again and again"
+                ],
+                [
+                  "smashed",
+                  "hit hard and broke"
+                ]
+              ]
+            ],
+            [
+              "Instead of moved",
+              [
+                [
+                  "shook",
+                  "moved fast from side to side"
+                ],
+                [
+                  "swayed",
+                  "moved gently back and forth"
+                ]
+              ]
+            ],
+            [
+              "Instead of came",
+              [
+                [
+                  "charged",
+                  "rushed in to attack"
+                ],
+                [
+                  "crept",
+                  "came slowly and quietly"
+                ]
+              ]
+            ],
+            [
+              "Instead of looked",
+              [
+                [
+                  "stared",
+                  "looked for a long time"
+                ],
+                [
+                  "glanced",
+                  "looked quickly"
+                ]
+              ]
             ]
           ]
         },
@@ -2523,16 +3001,18 @@ const WEEKS = [
               ],
               0,
               "The fire went through the bush.",
-              "The fire raced through the bush."
+              "The fire tore through the bush.",
+              "crept"
             ],
             [
               [
-                "The avalanche thundered down the mountain.",
-                "The avalanche came down the mountain."
+                "The avalanche came down the mountain.",
+                "The avalanche thundered down the mountain."
               ],
-              0,
+              1,
               "The prisoner got out of the cell.",
-              "The prisoner escaped from the cell."
+              "The prisoner escaped from the cell.",
+              "thundered"
             ],
             [
               [
@@ -2541,16 +3021,72 @@ const WEEKS = [
               ],
               1,
               "The thief took the jewels.",
-              "The thief snatched the jewels."
+              "The thief snatched the jewels.",
+              "surged"
             ],
             [
               [
-                "The old bridge groaned under the truck.",
-                "The old bridge made a noise under the truck."
+                "The bridge moved under the truck.",
+                "The bridge creaked under the truck."
               ],
-              0,
+              1,
               "The plane went into the sea.",
-              "The plane plunged into the sea."
+              "The plane plummeted into the sea.",
+              "creaked"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of went",
+              [
+                [
+                  "tore",
+                  "moved fast and wildly"
+                ],
+                [
+                  "plummeted",
+                  "fell straight down fast"
+                ]
+              ]
+            ],
+            [
+              "Instead of got out",
+              [
+                [
+                  "escaped",
+                  "got free"
+                ],
+                [
+                  "fled",
+                  "ran away from danger"
+                ]
+              ]
+            ],
+            [
+              "Instead of took",
+              [
+                [
+                  "snatched",
+                  "grabbed quickly"
+                ],
+                [
+                  "seized",
+                  "took by force"
+                ]
+              ]
+            ],
+            [
+              "Instead of moved",
+              [
+                [
+                  "surged",
+                  "rushed forward"
+                ],
+                [
+                  "lurched",
+                  "moved suddenly and unsteadily"
+                ]
+              ]
             ]
           ]
         }
@@ -3079,44 +3615,104 @@ const WEEKS = [
       "skill": "adverbials",
       "why": "It is important to use **adverbials** when we write, because they tell the reader when, where, how or why something happens.",
       "example": "The storm hit. → The storm hit __at dusk__.",
+      "q": "Which sentence uses an adverbial? Circle it, then underline the adverbial.",
+      "ytq": "Add an adverbial",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "We played.",
-                "We played after lunch."
+                "We played a game of soccer.",
+                "We played soccer after lunch."
               ],
               1,
               "The dog slept.",
-              "The dog slept on the rug."
+              "The dog slept under the table.",
+              "after lunch"
             ],
             [
               [
-                "The bus left at nine o'clock.",
-                "The bus left."
+                "The big yellow bus left.",
+                "The bus left at nine."
               ],
-              0,
+              1,
               "The bell rang.",
-              "The bell rang at the end of the day."
+              "The bell rang at lunchtime.",
+              "at nine"
             ],
             [
               [
-                "She swam in the deep pool.",
-                "She swam."
+                "She swam in the pool.",
+                "My best friend swam."
               ],
               0,
               "The boy ran.",
-              "The boy ran with great speed."
+              "The boy ran quickly to the gate.",
+              "in the pool"
             ],
             [
               [
-                "We stayed home because of the rain.",
-                "We stayed home."
+                "The big final game stopped.",
+                "The game stopped because of rain."
               ],
-              0,
-              "The game stopped.",
-              "The game stopped because of the storm."
+              1,
+              "We stayed inside.",
+              "We stayed inside because it was cold.",
+              "because of rain"
+            ]
+          ],
+          "bank": [
+            [
+              "To tell when",
+              [
+                [
+                  "after lunch",
+                  null
+                ],
+                [
+                  "at dawn",
+                  "when the sun comes up"
+                ]
+              ]
+            ],
+            [
+              "To tell where",
+              [
+                [
+                  "under the table",
+                  null
+                ],
+                [
+                  "beside the gate",
+                  "next to the gate"
+                ]
+              ]
+            ],
+            [
+              "To tell how",
+              [
+                [
+                  "quickly",
+                  "fast"
+                ],
+                [
+                  "carefully",
+                  "with care"
+                ]
+              ]
+            ],
+            [
+              "To tell why",
+              [
+                [
+                  "because it was cold",
+                  null
+                ],
+                [
+                  "so we could win",
+                  null
+                ]
+              ]
             ]
           ]
         },
@@ -3124,39 +3720,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "Darwin has a wet season from November to April.",
-                "Darwin has a wet season."
+                "Darwin is wet from November to April.",
+                "Darwin has a very wet season."
               ],
               0,
               "Alice Springs is dry.",
-              "Alice Springs is dry for most of the year."
+              "Alice Springs is dry for most of the year.",
+              "from November to April"
             ],
             [
               [
-                "Rain falls heavily in the tropics.",
-                "Rain falls."
-              ],
-              0,
-              "The farmers waited.",
-              "The farmers waited for the first storm."
-            ],
-            [
-              [
-                "The bars are tall in the wet months.",
-                "The bars are tall."
-              ],
-              0,
-              "The line drops.",
-              "The line drops in the middle of the year."
-            ],
-            [
-              [
-                "Plants grow slowly.",
-                "Plants grow slowly in the desert because of the heat."
+                "Heavy, warm, tropical rain falls.",
+                "Rain falls heavily in the tropics."
               ],
               1,
+              "The farmers waited.",
+              "The farmers waited anxiously for rain.",
+              "heavily, in the tropics"
+            ],
+            [
+              [
+                "Plants grow slowly in the desert.",
+                "Tough little desert plants grow."
+              ],
+              0,
               "The river dried up.",
-              "The river dried up during the long drought."
+              "The river dried up during the drought.",
+              "slowly, in the desert"
+            ],
+            [
+              [
+                "The camels drank at the waterhole.",
+                "The hungry, dusty camels drank."
+              ],
+              0,
+              "The storm hit.",
+              "The storm hit at midnight.",
+              "at the waterhole"
+            ]
+          ],
+          "bank": [
+            [
+              "To tell when",
+              [
+                [
+                  "at dusk",
+                  "when the sun sets"
+                ],
+                [
+                  "during the drought",
+                  "while there was no rain"
+                ]
+              ]
+            ],
+            [
+              "To tell where",
+              [
+                [
+                  "at the waterhole",
+                  null
+                ],
+                [
+                  "across the plain",
+                  "over a wide, flat area"
+                ]
+              ]
+            ],
+            [
+              "To tell how",
+              [
+                [
+                  "anxiously",
+                  "with worry"
+                ],
+                [
+                  "steadily",
+                  "at an even pace"
+                ]
+              ]
+            ],
+            [
+              "To tell why",
+              [
+                [
+                  "because of the heat",
+                  null
+                ],
+                [
+                  "to find water",
+                  null
+                ]
+              ]
             ]
           ]
         },
@@ -3164,39 +3818,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "Monsoon winds sweep across India.",
-                "Every summer, monsoon winds sweep across India."
+                "Every summer, monsoon winds arrive.",
+                "Strong, wet monsoon winds arrive."
               ],
-              1,
+              0,
               "Rice fields flood.",
-              "Rice fields flood when the monsoon arrives."
+              "Each July, rice fields flood across the valley.",
+              "Every summer"
             ],
             [
               [
-                "Crops fail when the rains come too late.",
-                "Crops fail."
+                "Crops fail when rains come late.",
+                "Many farmers' crops fail."
               ],
               0,
               "Herds move.",
-              "Herds move across the plains in search of water."
+              "Herds move north in search of water.",
+              "when rains come late"
             ],
             [
               [
-                "With great care, the scientists drilled into the ice.",
-                "The scientists drilled into the ice."
+                "The experienced scientists drilled.",
+                "With great care, the scientists drilled."
               ],
-              0,
+              1,
               "The ship sailed.",
-              "The ship sailed slowly through the frozen sea."
+              "At dawn, the ship sailed silently out of the harbour.",
+              "With great care"
             ],
             [
               [
-                "Families leave their villages because of the drought.",
-                "Families leave."
+                "Families leave because of the drought.",
+                "Desperate, hungry families leave."
               ],
               0,
               "The city grew.",
-              "The city grew rapidly after the factories opened."
+              "The city grew rapidly after the factory opened.",
+              "because of the drought"
+            ]
+          ],
+          "bank": [
+            [
+              "To tell when",
+              [
+                [
+                  "at dusk",
+                  "when the sun sets"
+                ],
+                [
+                  "in the following weeks",
+                  null
+                ]
+              ]
+            ],
+            [
+              "To tell where",
+              [
+                [
+                  "across the valley",
+                  "land between hills"
+                ],
+                [
+                  "beyond the border",
+                  "past the line between countries"
+                ]
+              ]
+            ],
+            [
+              "To tell how",
+              [
+                [
+                  "relentlessly",
+                  "without stopping"
+                ],
+                [
+                  "cautiously",
+                  "carefully, to avoid danger"
+                ]
+              ]
+            ],
+            [
+              "To tell why",
+              [
+                [
+                  "in search of water",
+                  null
+                ],
+                [
+                  "due to the drought",
+                  "because of the drought"
+                ]
+              ]
             ]
           ]
         }
@@ -3719,44 +4431,104 @@ const WEEKS = [
       "skill": "prepositional phrases",
       "why": "It is important to use **prepositional phrases** when we write, because they show where or when things happen.",
       "example": "The cat hid. → The cat hid __under the bed__.",
+      "q": "Which sentence uses a prepositional phrase? Circle it, then underline the phrase.",
+      "ytq": "Add a prepositional phrase",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The cat hid.",
+                "The scared little cat hid.",
                 "The cat hid under the bed."
               ],
               1,
               "The ball rolled.",
-              "The ball rolled across the road."
+              "The ball rolled down the hill.",
+              "under the bed"
             ],
             [
               [
-                "The bird sat.",
-                "The bird sat on the fence."
+                "The bird sat on the fence.",
+                "A small brown bird sat."
               ],
-              1,
+              0,
               "The boy jumped.",
-              "The boy jumped into the pool."
+              "The boy jumped over the puddle.",
+              "on the fence"
             ],
             [
               [
-                "We met.",
+                "My friends and I met.",
                 "We met at the park."
               ],
               1,
               "The key fell.",
-              "The key fell behind the couch."
+              "The key fell behind the couch.",
+              "at the park"
             ],
             [
               [
-                "The frog leapt over the log.",
-                "The frog leapt."
+                "The green frog leapt high.",
+                "The frog leapt over the log."
               ],
-              0,
+              1,
               "The kite flew.",
-              "The kite flew above the trees."
+              "The kite flew above the trees.",
+              "over the log"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of under",
+              [
+                [
+                  "beneath",
+                  "under"
+                ],
+                [
+                  "below",
+                  "lower than"
+                ]
+              ]
+            ],
+            [
+              "Instead of on",
+              [
+                [
+                  "on top of",
+                  null
+                ],
+                [
+                  "upon",
+                  "on"
+                ]
+              ]
+            ],
+            [
+              "Instead of near",
+              [
+                [
+                  "beside",
+                  "next to"
+                ],
+                [
+                  "behind",
+                  "at the back of"
+                ]
+              ]
+            ],
+            [
+              "Instead of in",
+              [
+                [
+                  "inside",
+                  "in"
+                ],
+                [
+                  "within",
+                  "inside of"
+                ]
+              ]
             ]
           ]
         },
@@ -3765,38 +4537,96 @@ const WEEKS = [
             [
               [
                 "Monkeys rested above the forest floor.",
-                "Monkeys rested."
+                "Lazy, sleepy monkeys rested."
               ],
               0,
               "A jaguar waited.",
-              "A jaguar waited in the long grass."
+              "A jaguar waited behind a fallen log.",
+              "above the forest floor"
             ],
             [
               [
-                "Water rushed over the river bank.",
-                "Water rushed."
+                "Fast, muddy water rushed.",
+                "Water rushed over the river bank."
               ],
-              0,
+              1,
               "The climbers slept.",
-              "The climbers slept inside a small tent."
+              "The climbers slept inside a snow cave.",
+              "over the river bank"
             ],
             [
               [
                 "The snake slid between the rocks.",
-                "The snake slid."
+                "The long, green snake slid."
               ],
               0,
               "The fish swam.",
-              "The fish swam beneath the coral."
+              "The fish swam beneath the coral.",
+              "between the rocks"
             ],
             [
               [
-                "The storm raged.",
-                "Throughout the night, the storm raged."
+                "Throughout the night, the storm raged.",
+                "The wild, angry storm raged."
               ],
-              1,
+              0,
               "The village woke.",
-              "The village woke before sunrise."
+              "The village woke before sunrise.",
+              "Throughout the night"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of under",
+              [
+                [
+                  "beneath",
+                  "under"
+                ],
+                [
+                  "below",
+                  "lower than"
+                ]
+              ]
+            ],
+            [
+              "Instead of next to",
+              [
+                [
+                  "beside",
+                  "next to"
+                ],
+                [
+                  "alongside",
+                  "along the side of"
+                ]
+              ]
+            ],
+            [
+              "Instead of between",
+              [
+                [
+                  "among",
+                  "in the middle of many"
+                ],
+                [
+                  "amid",
+                  "surrounded by"
+                ]
+              ]
+            ],
+            [
+              "Instead of during",
+              [
+                [
+                  "throughout",
+                  "all the way through"
+                ],
+                [
+                  "before",
+                  "earlier than"
+                ]
+              ]
             ]
           ]
         },
@@ -3804,39 +4634,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "Seals hunted.",
-                "Beneath the ice, seals hunted."
+                "Beneath the ice, seals hunted.",
+                "Hungry, sleek seals hunted."
               ],
-              1,
+              0,
               "Penguins huddled.",
-              "Penguins huddled against the bitter wind."
+              "Against the howling wind, penguins huddled together.",
+              "Beneath the ice"
             ],
             [
               [
-                "The explorers rested.",
-                "The explorers rested beside the frozen river."
+                "The weary explorers rested.",
+                "The explorers rested beside the river."
               ],
               1,
               "Smoke rose.",
-              "Smoke rose above the burning forest."
+              "Smoke rose above the burning village.",
+              "beside the river"
             ],
             [
               [
-                "Across the dunes, a lone camel walked.",
-                "A lone camel walked."
+                "A lone, thirsty camel walked.",
+                "Across the dunes, a camel walked."
               ],
-              0,
+              1,
               "The lights flickered.",
-              "The lights flickered across the dark harbour."
+              "Throughout the storm, the lights flickered.",
+              "Across the dunes"
             ],
             [
               [
-                "The divers waited beneath the swaying kelp.",
-                "The divers waited."
+                "The divers waited beneath the kelp.",
+                "The silent divers waited."
               ],
               0,
               "The army camped.",
-              "The army camped beyond the river."
+              "The army camped beyond the river.",
+              "beneath the kelp"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of under",
+              [
+                [
+                  "beneath",
+                  "under"
+                ],
+                [
+                  "underneath",
+                  "directly under"
+                ]
+              ]
+            ],
+            [
+              "Instead of across",
+              [
+                [
+                  "throughout",
+                  "in every part of"
+                ],
+                [
+                  "over",
+                  "from one side to the other"
+                ]
+              ]
+            ],
+            [
+              "Instead of near",
+              [
+                [
+                  "beside",
+                  "next to"
+                ],
+                [
+                  "adjacent to",
+                  "right next to"
+                ]
+              ]
+            ],
+            [
+              "Instead of past",
+              [
+                [
+                  "beyond",
+                  "further than"
+                ],
+                [
+                  "along",
+                  "following the length of"
+                ]
+              ]
             ]
           ]
         }
@@ -4359,44 +5247,104 @@ const WEEKS = [
       "skill": "adverbs",
       "why": "It is important to use **adverbs** when we write, because they tell the reader how an action happens.",
       "example": "She spoke. → She spoke __softly__.",
+      "q": "Which sentence uses an adverb? Circle it, then underline the adverb.",
+      "ytq": "Add an adverb to tell how",
       "levels": {
         "shark": {
           "items": [
             [
               [
                 "The boy ate quickly.",
-                "The boy ate."
+                "The hungry boy ate."
               ],
               0,
               "The girl sang.",
-              "The girl sang loudly."
+              "The girl sang loudly.",
+              "quickly"
             ],
             [
               [
-                "The cat walked.",
-                "The cat walked slowly."
+                "The cat walked slowly.",
+                "The old grey cat walked."
               ],
-              1,
+              0,
               "The baby slept.",
-              "The baby slept peacefully."
+              "The baby slept peacefully.",
+              "slowly"
             ],
             [
               [
-                "He shut the door.",
+                "He shut the front door.",
                 "He shut the door gently."
               ],
               1,
               "She waved.",
-              "She waved happily."
+              "She waved happily.",
+              "gently"
             ],
             [
               [
-                "The dog barked.",
-                "The dog barked angrily."
+                "The dog barked angrily.",
+                "The big dog barked."
               ],
-              1,
+              0,
               "The wind blew.",
-              "The wind blew fiercely."
+              "The wind blew wildly.",
+              "angrily"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of quickly",
+              [
+                [
+                  "rapidly",
+                  "very fast"
+                ],
+                [
+                  "hastily",
+                  "in a rush"
+                ]
+              ]
+            ],
+            [
+              "Instead of slowly",
+              [
+                [
+                  "gradually",
+                  "bit by bit"
+                ],
+                [
+                  "lazily",
+                  "without effort"
+                ]
+              ]
+            ],
+            [
+              "Instead of quietly",
+              [
+                [
+                  "softly",
+                  "not loud"
+                ],
+                [
+                  "silently",
+                  "with no sound"
+                ]
+              ]
+            ],
+            [
+              "Instead of happily",
+              [
+                [
+                  "cheerfully",
+                  "in a happy way"
+                ],
+                [
+                  "proudly",
+                  "pleased with yourself"
+                ]
+              ]
             ]
           ]
         },
@@ -4404,39 +5352,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The lion crept forward.",
+                "The hungry lion crept forward.",
                 "The lion crept silently forward."
               ],
               1,
               "The girl answered.",
-              "The girl answered nervously."
+              "The girl answered confidently.",
+              "silently"
             ],
             [
               [
-                "The penguins waddled clumsily across the ice.",
-                "The penguins waddled across the ice."
+                "The tired penguins waddled.",
+                "The penguins waddled clumsily."
               ],
-              0,
+              1,
               "The waves crashed.",
-              "The waves crashed violently."
+              "The waves crashed violently.",
+              "clumsily"
             ],
             [
               [
                 "He opened the letter carefully.",
-                "He opened the letter."
+                "He opened the old letter."
               ],
               0,
               "The crowd clapped.",
-              "The crowd clapped wildly."
+              "The crowd clapped wildly.",
+              "carefully"
             ],
             [
               [
-                "The storm ended.",
-                "The storm ended suddenly."
+                "The storm ended suddenly.",
+                "The terrible storm ended."
               ],
-              1,
+              0,
               "The car stopped.",
-              "The car stopped abruptly."
+              "The car stopped abruptly.",
+              "suddenly"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of quickly",
+              [
+                [
+                  "suddenly",
+                  "all at once"
+                ],
+                [
+                  "abruptly",
+                  "suddenly, without warning"
+                ]
+              ]
+            ],
+            [
+              "Instead of carefully",
+              [
+                [
+                  "cautiously",
+                  "watching for danger"
+                ],
+                [
+                  "gently",
+                  "softly, with care"
+                ]
+              ]
+            ],
+            [
+              "Instead of loudly",
+              [
+                [
+                  "violently",
+                  "with great force"
+                ],
+                [
+                  "wildly",
+                  "out of control"
+                ]
+              ]
+            ],
+            [
+              "Instead of well",
+              [
+                [
+                  "confidently",
+                  "sure of yourself"
+                ],
+                [
+                  "skilfully",
+                  "with skill"
+                ]
+              ]
             ]
           ]
         },
@@ -4444,39 +5450,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The soldier stood perfectly still.",
-                "The soldier stood."
+                "The soldier waited patiently.",
+                "The young soldier waited."
               ],
               0,
               "The ice cracked.",
-              "The ice cracked ominously."
+              "The ice cracked suddenly.",
+              "patiently"
             ],
             [
               [
-                "The scientists worked through the night.",
-                "The scientists worked tirelessly through the night."
+                "The scientists worked tirelessly.",
+                "The exhausted scientists worked."
               ],
-              1,
+              0,
               "The ship drifted.",
-              "The ship drifted helplessly."
+              "The ship drifted aimlessly.",
+              "tirelessly"
             ],
             [
               [
-                "She whispered.",
-                "She whispered urgently."
+                "The girl whispered a secret.",
+                "The girl whispered urgently."
               ],
               1,
               "The volcano rumbled.",
-              "The volcano rumbled threateningly."
+              "The volcano rumbled ominously.",
+              "urgently"
             ],
             [
               [
-                "The crowd waited for news.",
-                "The crowd waited anxiously for news."
+                "The crowd waited anxiously.",
+                "The worried crowd waited."
               ],
-              1,
+              0,
               "The guard watched.",
-              "The guard watched suspiciously."
+              "The guard watched vigilantly.",
+              "anxiously"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of slowly",
+              [
+                [
+                  "aimlessly",
+                  "with no plan"
+                ],
+                [
+                  "reluctantly",
+                  "not wanting to"
+                ]
+              ]
+            ],
+            [
+              "Instead of quickly",
+              [
+                [
+                  "abruptly",
+                  "suddenly"
+                ],
+                [
+                  "urgently",
+                  "needing to happen now"
+                ]
+              ]
+            ],
+            [
+              "Instead of carefully",
+              [
+                [
+                  "vigilantly",
+                  "watching for danger"
+                ],
+                [
+                  "meticulously",
+                  "with great care"
+                ]
+              ]
+            ],
+            [
+              "Instead of strangely",
+              [
+                [
+                  "ominously",
+                  "as if something bad will happen"
+                ],
+                [
+                  "eerily",
+                  "in a strange, creepy way"
+                ]
+              ]
             ]
           ]
         }
@@ -4999,44 +6063,104 @@ const WEEKS = [
       "skill": "conjunctions",
       "why": "It is important to use **conjunctions** when we write, because they join two ideas and show how they connect.",
       "example": "It rained. We stayed in. → It rained, __so__ we stayed in.",
+      "q": "Which sentence uses a conjunction? Circle it, then underline the conjunction.",
+      "ytq": "Add a conjunction and a second idea",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "I was hungry. I ate.",
+                "I was hungry. I ate an apple.",
                 "I was hungry, so I ate an apple."
               ],
               1,
               "It was cold.",
-              "It was cold, so I wore a jumper."
+              "It was cold, so I wore a jumper.",
+              "so"
             ],
             [
               [
-                "I like dogs.",
-                "I like dogs, but I am scared of cats."
+                "I like dogs, but I am scared of cats.",
+                "I like dogs. I am scared of cats."
               ],
-              1,
+              0,
               "We ran fast.",
-              "We ran fast, but we still missed the bus."
+              "We ran fast, but we missed the bus.",
+              "but"
             ],
             [
               [
                 "The shop was shut because it was Sunday.",
-                "The shop was shut."
+                "The shop was shut. It was Sunday."
               ],
               0,
               "I was tired.",
-              "I was tired because I stayed up late."
+              "I was tired because I stayed up late.",
+              "because"
             ],
             [
               [
-                "We can walk.",
-                "We can walk, or we can catch the bus."
+                "We can walk, or we can catch the bus.",
+                "We can walk. We can catch the bus."
               ],
-              1,
+              0,
               "You can read.",
-              "You can read, or you can draw."
+              "You can read, or you can draw.",
+              "or"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of and",
+              [
+                [
+                  "so",
+                  "as a result"
+                ],
+                [
+                  "then",
+                  "after that"
+                ]
+              ]
+            ],
+            [
+              "Instead of but",
+              [
+                [
+                  "yet",
+                  "but still"
+                ],
+                [
+                  "although",
+                  "even though"
+                ]
+              ]
+            ],
+            [
+              "Instead of because",
+              [
+                [
+                  "since",
+                  "because"
+                ],
+                [
+                  "as",
+                  "because"
+                ]
+              ]
+            ],
+            [
+              "Instead of or",
+              [
+                [
+                  "unless",
+                  "only if not"
+                ],
+                [
+                  "until",
+                  "up to the time that"
+                ]
+              ]
             ]
           ]
         },
@@ -5044,39 +6168,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "Rice needs lots of water, so farmers flood the fields.",
-                "Rice needs water."
+                "Rice needs water, so farmers flood the fields.",
+                "Rice needs water. Farmers flood the fields."
               ],
               0,
               "The monsoon was late.",
-              "The monsoon was late, so the crops dried out."
+              "The monsoon was late, so the crops died.",
+              "so"
             ],
             [
               [
-                "Cities are growing.",
-                "Cities are growing because people want jobs."
+                "Cities are growing because people want jobs.",
+                "Cities are growing. People want jobs."
               ],
-              1,
+              0,
               "The river flooded.",
-              "The river flooded because the rain did not stop."
+              "The river flooded after it rained for a week.",
+              "because"
             ],
             [
               [
-                "Farmers work hard, but the drought ruins their crops.",
-                "Farmers work hard."
+                "Farmers work hard, but the drought ruins crops.",
+                "Farmers work hard. The drought ruins crops."
               ],
               0,
               "The land is dry.",
-              "The land is dry, yet farmers still grow wheat."
+              "The land is dry, yet some plants survive.",
+              "but"
             ],
             [
               [
-                "Food prices rose because crops failed.",
-                "Food prices rose."
+                "Food prices rose. The crops failed.",
+                "Food prices rose because the crops failed."
               ],
-              0,
+              1,
               "The roads closed.",
-              "The roads closed because the water was too deep."
+              "The roads closed when the snow fell.",
+              "because"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of and",
+              [
+                [
+                  "so",
+                  "as a result"
+                ],
+                [
+                  "when",
+                  "at the time that"
+                ]
+              ]
+            ],
+            [
+              "Instead of but",
+              [
+                [
+                  "yet",
+                  "but still"
+                ],
+                [
+                  "although",
+                  "even though"
+                ]
+              ]
+            ],
+            [
+              "Instead of because",
+              [
+                [
+                  "since",
+                  "because"
+                ],
+                [
+                  "as",
+                  "because"
+                ]
+              ]
+            ],
+            [
+              "Instead of then",
+              [
+                [
+                  "after",
+                  "later than"
+                ],
+                [
+                  "until",
+                  "up to the time that"
+                ]
+              ]
             ]
           ]
         },
@@ -5084,39 +6266,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The monsoon brings rain.",
-                "The monsoon brings rain, but it can also destroy villages."
+                "The monsoon brings rain. It can destroy villages.",
+                "The monsoon brings rain, but it can destroy villages."
               ],
               1,
               "Cities offer jobs.",
-              "Cities offer jobs, but many people live in crowded slums."
+              "Cities offer jobs, although housing is expensive.",
+              "but"
             ],
             [
               [
-                "The crops failed, so thousands of families moved to the city.",
-                "The crops failed."
+                "The crops failed. Families moved to the city.",
+                "The crops failed, so families moved to the city."
               ],
-              0,
+              1,
               "Rivers burst their banks.",
-              "Rivers burst their banks, so whole towns were cut off."
+              "Rivers burst their banks after the dam collapsed.",
+              "so"
             ],
             [
               [
-                "Rice grows well here.",
-                "Rice grows well here because the summers are hot and wet."
+                "Rice grows well here. Summers are hot and wet.",
+                "Rice grows well here because summers are hot and wet."
               ],
               1,
               "The farmers waited.",
-              "The farmers waited, although they knew the rain might not come."
+              "The farmers waited until the clouds rolled in.",
+              "because"
             ],
             [
               [
-                "The land was dry.",
-                "Although the land was dry, the farmers refused to leave."
+                "Although the land was dry, the farmers refused to leave.",
+                "The land was dry. The farmers refused to leave."
               ],
-              1,
+              0,
               "The city kept growing.",
-              "The city kept growing, while the villages emptied."
+              "The city kept growing, even though there was little water.",
+              "Although"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of but",
+              [
+                [
+                  "although",
+                  "even though"
+                ],
+                [
+                  "whereas",
+                  "while on the other hand"
+                ]
+              ]
+            ],
+            [
+              "Instead of because",
+              [
+                [
+                  "since",
+                  "because"
+                ],
+                [
+                  "as",
+                  "because"
+                ]
+              ]
+            ],
+            [
+              "Instead of when",
+              [
+                [
+                  "whenever",
+                  "every time that"
+                ],
+                [
+                  "once",
+                  "as soon as"
+                ]
+              ]
+            ],
+            [
+              "Instead of then",
+              [
+                [
+                  "until",
+                  "up to the time that"
+                ],
+                [
+                  "unless",
+                  "except if"
+                ]
+              ]
             ]
           ]
         }
@@ -5639,35 +6879,30 @@ const WEEKS = [
       "skill": "verb openers",
       "why": "It is important to start some sentences with a **verb opener**, because it adds action and stops every sentence sounding the same.",
       "example": "The diver gasped and rose. → __Gasping for air__, the diver rose.",
+      "q": "Which sentence starts with a verb opener? Circle it, then underline the opener.",
+      "ytq": "Rewrite it with a verb opener",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The boy jumped and caught the ball.",
+                "The boy jumped high and caught the ball.",
                 "Jumping high, the boy caught the ball."
               ],
               1,
               "The girl laughed and ran away.",
-              "Laughing, the girl ran away."
+              "Laughing, the girl ran away.",
+              "Jumping high"
             ],
             [
               [
-                "Smiling, the teacher handed out the prizes.",
-                "The teacher smiled and handed out the prizes."
+                "The teacher smiled and gave out prizes.",
+                "Smiling, the teacher gave out prizes."
               ],
-              0,
+              1,
               "The dog wagged its tail and ran to me.",
-              "Wagging its tail, the dog ran to me."
-            ],
-            [
-              [
-                "Tired, the man sat down.",
-                "The man was tired and sat down."
-              ],
-              0,
-              "The cat was scared and hid.",
-              "Scared, the cat hid."
+              "Wagging its tail, the dog ran to me.",
+              "Smiling"
             ],
             [
               [
@@ -5675,8 +6910,73 @@ const WEEKS = [
                 "The runner panted and crossed the line."
               ],
               0,
-              "The baby yawned and closed her eyes.",
-              "Yawning, the baby closed her eyes."
+              "The cat shook and hid under the bed.",
+              "Shaking, the cat hid under the bed.",
+              "Panting"
+            ],
+            [
+              [
+                "The baby yawned and closed her eyes.",
+                "Yawning, the baby closed her eyes."
+              ],
+              1,
+              "The boy grabbed his bag and left.",
+              "Grabbing his bag, the boy left.",
+              "Yawning"
+            ]
+          ],
+          "bank": [
+            [
+              "To show moving",
+              [
+                [
+                  "Running",
+                  "moving fast on your feet"
+                ],
+                [
+                  "Tripping",
+                  "catching your foot and falling"
+                ]
+              ]
+            ],
+            [
+              "To show feeling",
+              [
+                [
+                  "Shaking",
+                  "moving with fear or cold"
+                ],
+                [
+                  "Smiling",
+                  "looking happy"
+                ]
+              ]
+            ],
+            [
+              "To show looking",
+              [
+                [
+                  "Peeking",
+                  "looking quickly and secretly"
+                ],
+                [
+                  "Staring",
+                  "looking for a long time"
+                ]
+              ]
+            ],
+            [
+              "To show holding",
+              [
+                [
+                  "Grabbing",
+                  "taking quickly"
+                ],
+                [
+                  "Hugging",
+                  "holding close"
+                ]
+              ]
             ]
           ]
         },
@@ -5689,25 +6989,18 @@ const WEEKS = [
               ],
               0,
               "The diver gasped and came up.",
-              "Gasping, the diver came up."
+              "Gasping, the diver came up.",
+              "Slipping"
             ],
             [
               [
-                "Shivering, the penguins huddled together.",
-                "The penguins shivered and huddled together."
-              ],
-              0,
-              "The scientist checked the ice and wrote notes.",
-              "Checking the ice, the scientist wrote notes."
-            ],
-            [
-              [
-                "The team was exhausted and stopped.",
-                "Exhausted, the team stopped."
+                "The penguins shivered and huddled together.",
+                "Shivering, the penguins huddled together."
               ],
               1,
-              "The pilot was worried and turned back.",
-              "Worried, the pilot turned back."
+              "The scientist checked the ice and wrote notes.",
+              "Checking the ice, the scientist wrote notes.",
+              "Shivering"
             ],
             [
               [
@@ -5716,7 +7009,72 @@ const WEEKS = [
               ],
               1,
               "The fox sniffed the air and crept forward.",
-              "Sniffing the air, the fox crept forward."
+              "Sniffing the air, the fox crept forward.",
+              "Scanning the sky"
+            ],
+            [
+              [
+                "Frowning, the pilot turned back.",
+                "The pilot frowned and turned back."
+              ],
+              0,
+              "The boy clutched his ticket and got on the train.",
+              "Clutching his ticket, the boy got on the train.",
+              "Frowning"
+            ]
+          ],
+          "bank": [
+            [
+              "To show moving",
+              [
+                [
+                  "Sprinting",
+                  "running very fast"
+                ],
+                [
+                  "Stumbling",
+                  "tripping and nearly falling"
+                ]
+              ]
+            ],
+            [
+              "To show feeling",
+              [
+                [
+                  "Shivering",
+                  "shaking with cold or fear"
+                ],
+                [
+                  "Gasping",
+                  "breathing in sharply"
+                ]
+              ]
+            ],
+            [
+              "To show looking",
+              [
+                [
+                  "Glancing",
+                  "looking quickly"
+                ],
+                [
+                  "Peering",
+                  "looking closely"
+                ]
+              ]
+            ],
+            [
+              "To show holding",
+              [
+                [
+                  "Clutching",
+                  "holding tightly"
+                ],
+                [
+                  "Gripping",
+                  "holding hard"
+                ]
+              ]
             ]
           ]
         },
@@ -5724,39 +7082,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The team was stranded on the ice and waited for rescue.",
-                "Stranded on the ice, the team waited for rescue."
+                "Clutching the map, the explorer pushed on.",
+                "The explorer clutched the map and pushed on."
+              ],
+              0,
+              "The climber reached for the ledge and missed.",
+              "Reaching for the ledge, the climber missed.",
+              "Clutching the map"
+            ],
+            [
+              [
+                "The team waited on the ice for rescue.",
+                "Stranded on the ice, the team waited."
               ],
               1,
               "The ship was battered by waves and limped home.",
-              "Battered by waves, the ship limped home."
+              "Battered by waves, the ship limped home.",
+              "Stranded on the ice"
             ],
             [
               [
-                "The explorer clutched the map and pushed on.",
-                "Clutching the map, the explorer pushed on."
-              ],
-              1,
-              "The soldier was blinded by smoke and fell back.",
-              "Blinded by smoke, the soldier fell back."
-            ],
-            [
-              [
-                "The wolves were hungry and moved closer.",
-                "Driven by hunger, the wolves moved closer."
-              ],
-              1,
-              "The climber reached for the ledge and missed.",
-              "Reaching for the ledge, the climber missed."
-            ],
-            [
-              [
-                "Flooded, the city fell silent.",
-                "The city was flooded and fell silent."
+                "Choking on smoke, the soldier stumbled back.",
+                "The soldier coughed and stumbled back."
               ],
               0,
               "The crew worked through the night and fixed the engine.",
-              "Working through the night, the crew fixed the engine."
+              "Working through the night, the crew fixed the engine.",
+              "Choking on smoke"
+            ],
+            [
+              [
+                "Driven by hunger, the wolves crept closer.",
+                "The wolves crept closer to the camp."
+              ],
+              0,
+              "The girl hesitated and stepped onto the bridge.",
+              "Hesitating, the girl stepped onto the bridge.",
+              "Driven by hunger"
+            ]
+          ],
+          "bank": [
+            [
+              "To show moving",
+              [
+                [
+                  "Lunging",
+                  "moving forward suddenly"
+                ],
+                [
+                  "Staggering",
+                  "walking unsteadily"
+                ]
+              ]
+            ],
+            [
+              "To show feeling",
+              [
+                [
+                  "Trembling",
+                  "shaking with fear"
+                ],
+                [
+                  "Choking",
+                  "struggling to breathe"
+                ]
+              ]
+            ],
+            [
+              "To show looking",
+              [
+                [
+                  "Scanning",
+                  "looking over an area"
+                ],
+                [
+                  "Squinting",
+                  "looking with eyes half shut"
+                ]
+              ]
+            ],
+            [
+              "To show holding",
+              [
+                [
+                  "Clutching",
+                  "holding tightly"
+                ],
+                [
+                  "Clinging",
+                  "holding on hard"
+                ]
+              ]
             ]
           ]
         }
@@ -6279,44 +7695,104 @@ const WEEKS = [
       "skill": "precise nouns",
       "why": "It is important to use **precise nouns** when we write, because they say exactly what something is.",
       "example": "The bird sat in the tree. → The __eagle__ sat in the __gum tree__.",
+      "q": "Which sentence uses a precise noun? Circle it, then underline the precise noun.",
+      "ytq": "Change the general noun to a precise one",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The kookaburra sat in the gum tree.",
+                "The kookaburra sat in the tree.",
                 "The bird sat in the tree."
               ],
               0,
               "The dog ran in the park.",
-              "The puppy ran across the oval."
+              "The kelpie ran in the park.",
+              "kookaburra"
             ],
             [
               [
-                "I ate a mango at lunch.",
-                "I ate some food at lunch."
+                "I ate some food at lunch.",
+                "I ate a mango at lunch."
               ],
-              0,
+              1,
               "The man drove a car.",
-              "The man drove a ute."
+              "The man drove a ute.",
+              "mango"
             ],
             [
               [
-                "The rose was pretty.",
-                "The flower was pretty."
+                "The rose was bright red.",
+                "The flower was bright red."
               ],
               0,
               "The animal hopped away.",
-              "The kangaroo hopped away."
+              "The kangaroo hopped away.",
+              "rose"
             ],
             [
               [
-                "We swam at the place.",
-                "We swam at the beach in the waves."
+                "We swam at the beach.",
+                "We swam at the place."
               ],
-              1,
+              0,
               "She put on her shoes.",
-              "She put on her sneakers."
+              "She put on her sneakers.",
+              "beach"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of bird",
+              [
+                [
+                  "magpie",
+                  "black and white bird"
+                ],
+                [
+                  "cockatoo",
+                  "white bird with a crest"
+                ]
+              ]
+            ],
+            [
+              "Instead of dog",
+              [
+                [
+                  "kelpie",
+                  "Aussie farm dog"
+                ],
+                [
+                  "puppy",
+                  "baby dog"
+                ]
+              ]
+            ],
+            [
+              "Instead of car",
+              [
+                [
+                  "ute",
+                  "car with an open back"
+                ],
+                [
+                  "van",
+                  "big car for carrying things"
+                ]
+              ]
+            ],
+            [
+              "Instead of animal",
+              [
+                [
+                  "kangaroo",
+                  "hops on strong back legs"
+                ],
+                [
+                  "wombat",
+                  "furry digging animal"
+                ]
+              ]
             ]
           ]
         },
@@ -6329,34 +7805,92 @@ const WEEKS = [
               ],
               0,
               "The bird hunted for food.",
-              "The eagle hunted for rabbits."
+              "The eagle hunted for rabbits.",
+              "humpback whale"
             ],
             [
               [
-                "The farmer planted stuff in the field.",
-                "The farmer planted wheat in the paddock."
+                "The farmer planted wheat in the paddock.",
+                "The farmer planted stuff in the field."
               ],
-              1,
+              0,
               "The boat went to the island.",
-              "The ferry went to the island."
+              "The ferry went to the island.",
+              "wheat, paddock"
             ],
             [
               [
-                "The skyscraper was tall.",
-                "The building was tall."
+                "The man fixed the tap with a wrench.",
+                "The man fixed the thing with a tool."
               ],
               0,
               "The tool cut the wood.",
-              "The saw cut the timber."
+              "The saw cut the wood.",
+              "tap, wrench"
             ],
             [
               [
-                "Camels carry water in their humps.",
-                "Animals carry water in their bodies."
+                "Animals carry water in their bodies.",
+                "Camels carry water in their humps."
               ],
-              0,
+              1,
               "The plant grew in the desert.",
-              "The cactus grew in the desert."
+              "The cactus grew in the desert.",
+              "Camels, humps"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of bird",
+              [
+                [
+                  "eagle",
+                  "large hunting bird"
+                ],
+                [
+                  "falcon",
+                  "very fast hunting bird"
+                ]
+              ]
+            ],
+            [
+              "Instead of boat",
+              [
+                [
+                  "ferry",
+                  "boat that carries people"
+                ],
+                [
+                  "canoe",
+                  "small, thin paddle boat"
+                ]
+              ]
+            ],
+            [
+              "Instead of tool",
+              [
+                [
+                  "saw",
+                  "blade with teeth for cutting"
+                ],
+                [
+                  "hammer",
+                  "tool for hitting nails"
+                ]
+              ]
+            ],
+            [
+              "Instead of plant",
+              [
+                [
+                  "cactus",
+                  "spiky desert plant"
+                ],
+                [
+                  "fern",
+                  "leafy plant with no flowers"
+                ]
+              ]
             ]
           ]
         },
@@ -6364,39 +7898,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The snowmobile crossed the ice.",
-                "The vehicle crossed the ice."
+                "The snowmobile crossed the frozen ice.",
+                "The vehicle crossed the frozen ice."
               ],
               0,
               "The scientist used a tool.",
-              "The scientist used a drill."
+              "The scientist used a microscope.",
+              "snowmobile"
             ],
             [
               [
-                "The ship leaked stuff into the water.",
-                "The tanker leaked oil into the harbour."
+                "The tanker leaked oil into the harbour.",
+                "The ship leaked stuff into the water."
               ],
-              1,
+              0,
               "The animal circled the boat.",
-              "The shark circled the boat."
+              "The shark circled the dinghy.",
+              "tanker, oil, harbour"
             ],
             [
               [
-                "The building was damaged.",
-                "The lighthouse was damaged."
-              ],
-              1,
-              "The soldiers carried things.",
-              "The soldiers carried rifles and rations."
-            ],
-            [
-              [
-                "Bad weather ruined the plants.",
-                "A hailstorm flattened the crops."
+                "Bad weather ruined the farm.",
+                "A hailstorm ruined the orchard."
               ],
               1,
               "The machine dug the ground.",
-              "The excavator dug the trench."
+              "The excavator dug the trench.",
+              "hailstorm, orchard"
+            ],
+            [
+              [
+                "The lighthouse was damaged in the storm.",
+                "The building was damaged in the storm."
+              ],
+              0,
+              "The soldiers carried things.",
+              "The soldiers carried stretchers.",
+              "lighthouse"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of vehicle",
+              [
+                [
+                  "snowmobile",
+                  "sled with an engine"
+                ],
+                [
+                  "excavator",
+                  "digging machine"
+                ]
+              ]
+            ],
+            [
+              "Instead of ship",
+              [
+                [
+                  "tanker",
+                  "ship that carries oil"
+                ],
+                [
+                  "trawler",
+                  "fishing boat with nets"
+                ]
+              ]
+            ],
+            [
+              "Instead of building",
+              [
+                [
+                  "lighthouse",
+                  "tower with a light for ships"
+                ],
+                [
+                  "fortress",
+                  "strong building for defence"
+                ]
+              ]
+            ],
+            [
+              "Instead of tool",
+              [
+                [
+                  "microscope",
+                  "makes tiny things look big"
+                ],
+                [
+                  "compass",
+                  "shows which way is north"
+                ]
+              ]
             ]
           ]
         }
@@ -6919,44 +8511,104 @@ const WEEKS = [
       "skill": "detail",
       "why": "It is important to choose every word carefully when we write, because each detail helps the reader see, hear and feel the moment.",
       "example": "The wind blew. → The icy wind __howled__ __through the empty streets__.",
+      "q": "Which sentence gives precise detail? Circle it, then underline the strongest words.",
+      "ytq": "Rewrite it with precise detail",
       "levels": {
         "shark": {
           "items": [
             [
               [
-                "The dog ran.",
-                "The happy dog raced across the park."
+                "The dog was really very happy today.",
+                "The puppy raced across the wet grass."
               ],
               1,
               "The boy ate.",
-              "The hungry boy gobbled his lunch."
+              "The hungry boy gobbled his pie.",
+              "puppy, raced, wet grass"
             ],
             [
               [
-                "A girl walked home.",
-                "A tired girl walked slowly home after school."
+                "Heavy rain pounded the roof all night.",
+                "The weather was very bad that day."
               ],
-              1,
+              0,
               "The cat sat.",
-              "The fluffy cat sat on the warm mat."
+              "The fluffy cat curled up by the heater.",
+              "Heavy, pounded"
             ],
             [
               [
-                "Heavy rain fell all night.",
-                "The rain fell."
+                "The little magpie sang in the tree.",
+                "The bird made a really nice sound."
               ],
               0,
               "The bell rang.",
-              "The loud bell rang at lunch."
+              "The loud school bell rang at three.",
+              "little magpie, sang"
             ],
             [
               [
-                "The bird sang.",
-                "The little bird sang sweetly in the tall tree."
+                "Dirty socks covered the bedroom floor.",
+                "The room was very, very messy."
               ],
-              1,
+              0,
               "The car stopped.",
-              "The old car stopped suddenly on the road."
+              "The old red car screeched to a stop.",
+              "Dirty socks, covered"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of nice",
+              [
+                [
+                  "peaceful",
+                  "calm and quiet"
+                ],
+                [
+                  "cosy",
+                  "warm and comfy"
+                ]
+              ]
+            ],
+            [
+              "Instead of bad",
+              [
+                [
+                  "awful",
+                  "very bad"
+                ],
+                [
+                  "stormy",
+                  "wild weather"
+                ]
+              ]
+            ],
+            [
+              "Instead of loud",
+              [
+                [
+                  "noisy",
+                  "full of sound"
+                ],
+                [
+                  "roaring",
+                  "a loud, deep sound"
+                ]
+              ]
+            ],
+            [
+              "Instead of went",
+              [
+                [
+                  "raced",
+                  "moved fast"
+                ],
+                [
+                  "crept",
+                  "moved slowly and quietly"
+                ]
+              ]
             ]
           ]
         },
@@ -6964,39 +8616,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The icy wind howled through the empty streets.",
-                "The wind blew."
+                "The icy wind howled through the streets.",
+                "The wind was very strong that night."
               ],
               0,
               "The waves hit.",
-              "Huge waves smashed against the cliffs."
+              "Huge waves smashed against the rocks.",
+              "icy, howled"
             ],
             [
               [
-                "Silently, the lion crept through the long grass.",
-                "The lion moved."
+                "The lion moved in a scary way.",
+                "Silently, the lion crept through the grass."
               ],
-              0,
+              1,
               "The girl ran.",
-              "Panting, the girl sprinted to the finish line."
+              "The terrified girl sprinted down the alley.",
+              "Silently, crept"
             ],
             [
               [
-                "A violent storm swept over the town at night.",
-                "The storm came."
+                "A violent storm swept over the town.",
+                "The storm was really, really big."
               ],
               0,
               "The door opened.",
-              "The heavy door creaked open slowly."
+              "Slowly, the old door creaked open.",
+              "violent, swept"
             ],
             [
               [
-                "The penguins stood.",
-                "Shivering, the penguins huddled together against the freezing wind."
+                "Shivering, the penguins huddled against the wind.",
+                "The penguins were cold and stood there."
               ],
-              1,
+              0,
               "The boat sailed.",
-              "The small boat sailed bravely across the rough sea."
+              "The tiny boat drifted across the calm bay.",
+              "Shivering, huddled"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of strong",
+              [
+                [
+                  "violent",
+                  "with great force"
+                ],
+                [
+                  "fierce",
+                  "wild and powerful"
+                ]
+              ]
+            ],
+            [
+              "Instead of scary",
+              [
+                [
+                  "eerie",
+                  "strange and creepy"
+                ],
+                [
+                  "menacing",
+                  "looks like it could hurt you"
+                ]
+              ]
+            ],
+            [
+              "Instead of cold",
+              [
+                [
+                  "icy",
+                  "cold as ice"
+                ],
+                [
+                  "bitter",
+                  "painfully cold"
+                ]
+              ]
+            ],
+            [
+              "Instead of moved",
+              [
+                [
+                  "crept",
+                  "moved slowly and quietly"
+                ],
+                [
+                  "drifted",
+                  "moved gently with the wind or water"
+                ]
+              ]
             ]
           ]
         },
@@ -7004,39 +8714,97 @@ const WEEKS = [
           "items": [
             [
               [
-                "The ship sank.",
-                "Battered by waves, the old ship sank into the black water."
+                "The ship sank in a really bad way.",
+                "Battered by waves, the ship slid under."
               ],
               1,
               "The fire spread.",
-              "Fanned by the wind, the fire raced through the dry bush."
+              "Fanned by the wind, the fire raced up the ridge.",
+              "Battered by waves, slid under"
             ],
             [
               [
-                "Without warning, the ice beneath the explorers cracked.",
-                "The ice cracked."
+                "The ice broke and it was very scary.",
+                "Without warning, the ice beneath them cracked."
               ],
-              0,
+              1,
               "The crowd waited.",
-              "Silent and anxious, the crowd waited for the result."
+              "In tense silence, the crowd waited for news.",
+              "Without warning, cracked"
             ],
             [
               [
-                "The city was quiet.",
-                "After the flood, the ruined city was eerily quiet."
+                "After the flood the city was quiet.",
+                "After the flood, the ruined city was eerily silent."
               ],
               1,
               "The wolf howled.",
-              "Alone on the ridge, the grey wolf howled at the moon."
+              "On the ridge, the lone wolf howled at the moon.",
+              "ruined, eerily silent"
             ],
             [
               [
-                "The climber looked for shelter.",
-                "Clutching the map, the exhausted climber searched for shelter."
+                "Exhausted, the climber searched for a cave.",
+                "The climber was tired and looked for shelter."
               ],
-              1,
+              0,
               "The volcano erupted.",
-              "Without warning, the volcano erupted, hurling ash into the sky."
+              "Without warning, the volcano erupted, hurling ash into the sky.",
+              "Exhausted, searched, cave"
+            ]
+          ],
+          "bank": [
+            [
+              "Instead of quiet",
+              [
+                [
+                  "eerily silent",
+                  "strange and with no sound"
+                ],
+                [
+                  "hushed",
+                  "very quiet"
+                ]
+              ]
+            ],
+            [
+              "Instead of broke",
+              [
+                [
+                  "shattered",
+                  "broke into pieces"
+                ],
+                [
+                  "splintered",
+                  "broke into sharp bits"
+                ]
+              ]
+            ],
+            [
+              "Instead of tired",
+              [
+                [
+                  "exhausted",
+                  "extremely tired"
+                ],
+                [
+                  "weary",
+                  "tired from a long effort"
+                ]
+              ]
+            ],
+            [
+              "Instead of bad",
+              [
+                [
+                  "catastrophic",
+                  "causing huge damage"
+                ],
+                [
+                  "relentless",
+                  "never stopping"
+                ]
+              ]
             ]
           ]
         }
@@ -7215,13 +8983,14 @@ function vocabPage(week, lvl, hdr) {
 }
 function betterPage(week, lvl, hdr) {
   const d = part(week, lvl, "better") || {};
-  const items = d.items || [];
-  const noun = d.skill === "noun groups";
-  const it = items.map((x, i) => `<div class="bsi"><div class="q1"><b>${i + 1}</b>Circle the better ${noun ? "noun group" : "sentence"}.</div>
+  const items = d.items || [], bank = d.bank || [];
+  const grp = g => `<div class="h">${esc(g[0])}</div>` + g[1].map(w => `<div class="w">${esc(w[0])}${w[1] ? ` <em>(${esc(w[1])})</em>` : ""}</div>`).join("");
+  const wb = bank.length ? `<div class="wbank"><div class="wbh">Word bank</div><table class="wbt"><tr><td>${grp(bank[0])}</td><td>${bank[1] ? grp(bank[1]) : ""}</td></tr>${bank[2] ? `<tr><td>${grp(bank[2])}</td><td>${bank[3] ? grp(bank[3]) : ""}</td></tr>` : ""}</table></div>` : "";
+  const it = items.map((x, i) => `<div class="bsi"><div class="q1"><b>${i + 1}</b>${esc(d.q || "Circle the better sentence.")}</div>
       <table>${x[0].map((t, j) => `<tr><td class="l">${"AB"[j]}</td><td>${fmt(t)}</td></tr>`).join("")}</table>
-      <div class="yt"><b>Your turn</b>Make this better with ${esc(USE[d.skill] || "more detail")}: <u>${fmt(x[2])}</u></div><div class="wl"></div><div class="wl"></div></div>`).join("");
-  return `<div class="page extra">${hdr}<div class="grid"><section class="sec" data-sec="Better Sentences" data-lvl="${esc(lvl)}">${head(9, "Better Sentences", `<span class="focus">Pick the better ${noun ? "one" : "sentence"}, then write your own.</span>`)}
-    <div class="explain"><div>${fmt(d.why || "")}</div>${d.example ? `<div class="ex"><b>Example</b> ${fmt(d.example)}</div>` : ""}</div><div class="body" style="display:block">${it}</div></section></div></div>`;
+      <div class="yt"><b>Your turn</b>${esc(d.ytq || "Make this better")}: <u>${fmt(x[2])}</u></div><div class="wl"></div><div class="wl"></div></div>`).join("");
+  return `<div class="page extra">${hdr}<div class="grid"><section class="sec" data-sec="Better Sentences" data-lvl="${esc(lvl)}">${head(9, "Better Sentences", `<span class="focus">Find the skill, then write your own.</span>`)}
+    <div class="explain"><div>${fmt(d.why || "")}</div>${d.example ? `<div class="ex"><b>Example</b> ${fmt(d.example)}</div>` : ""}</div>${wb}<div class="body" style="display:block">${it}</div></section></div></div>`;
 }
 let hwLen = ["2", "4duo", "4full"].includes(localStorage.getItem("hwLen")) ? localStorage.getItem("hwLen") : "2";
 let fourMode = hwLen !== "2", duoMode = hwLen === "4duo";
@@ -7360,8 +9129,8 @@ function boardItems(week, lvl, key) {
   if (key === "comprehension") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), Array.isArray(x[2]) ? `(${"ABCD"[x[3]]}) ${x[1]}` : x[1]]), head: d.title || "" };
   if (key === "flashback") return { layout: "stack", items: (d.items || []).map(x => [`<span class="wkt">Week ${esc(x[2])}</span>${fmt(x[0])}`, Array.isArray(x[3]) ? `(${"ABCD"[x[4]]}) ${x[1]}` : x[1]]), head: "" };
   if (key === "kru") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), x[1]]), head: d.unit || "", note: d.blurb ? `<p class="bnote">${fmt(d.blurb)}</p>` : "" };
-  if (key === "better") return { layout: "stack", items: (d.items || []).map(x => [`Circle the better one, then improve <u>${fmt(x[2])}</u>`, `(${"AB"[x[1]]}) ${x[0][x[1]]}  Example: ${x[3]}`]), head: d.skill ? `Skill: ${d.skill}` : "",
-      note: `<p class="bnote">The letter is the answer. The example is one way to improve the sentence. Answers will vary.</p>` };
+  if (key === "better") return { layout: "stack", items: (d.items || []).map(x => [`Find the ${esc(d.skill || "skill")}, then improve <u>${fmt(x[2])}</u>`, `(${"AB"[x[1]]}) Underline: ${x[4] || ""}  Example: ${x[3]}`]), head: d.skill ? `Skill: ${d.skill}` : "",
+      note: `<p class="bnote">The letter is the sentence to circle, and the underline shows what to find. The example is one way to improve the plain sentence. Answers will vary.</p>` };
   if (key === "handwriting") return { layout: "none", items: [], head: d.focus || "",
       note: `<div class="bnote">Check your handwriting<ul>${(d.check || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` };
   if (key === "writing" && d.kind === "upgrade") return { layout: "stack", items: (d.items || []).map(x => [fmt(x[0]), x[x.length - 1]]), head: d.focus || "",
