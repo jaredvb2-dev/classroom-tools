@@ -447,6 +447,8 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
   .app { display: block; }
   .desk { padding: 0; gap: 0; display: block; overflow: visible; }
   .page { box-shadow: none; break-after: page; page-break-after: always; }
+  .duo { box-shadow: none; break-after: page; page-break-after: always; }
+  .duo > .page { break-after: auto; page-break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .rail { position: static; height: auto; } }
@@ -458,6 +460,39 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
 .phone .psheet { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 12px 4px; -webkit-overflow-scrolling: touch; }
 .phone .psheet .page { flex: none; margin: 0; scroll-snap-align: center; zoom: var(--z, .45); }
 .phone .phint { text-align: center; font-size: 12.5px; color: var(--muted); margin: 4px 16px 0; }
+
+/* ===== Four-page week: vocabulary handwriting + Better Sentences, printed two per side (his picks, 21 Dec) ===== */
+.lenseg { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+.lenseg button { flex: 1; text-align: left; border: 1.5px solid var(--rail-line); background: #fff; border-radius: 10px; padding: 8px 10px; font: 700 14px var(--ui); color: var(--rail-ink); cursor: pointer; }
+.lenseg button small { display: block; font-weight: 500; font-size: 11.5px; color: var(--rail-muted); margin-top: 2px; line-height: 1.3; }
+.lenseg button.on { border-color: var(--brand-bg); box-shadow: inset 0 0 0 1px var(--brand-bg); background: #eef3fc; }
+.duo { width: 297mm; height: 210mm; background: #fff; display: flex; flex: none; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,.2); }
+.duo > .page { zoom: .7071; box-shadow: none; flex: none; }
+.page.extra .grid { grid-template-rows: minmax(0,1fr); }
+.vchk { font-size: 10pt; margin: 0 0 3mm; }
+.vchk span { display: inline-block; vertical-align: top; margin-right: 5mm; white-space: nowrap; }
+.vchk i { width: 3.4mm; height: 3.4mm; border: 1.2px solid #111; display: inline-block; vertical-align: -.5mm; margin-right: 1.5mm; }
+.vblk { margin-bottom: 5mm; }
+.vblk .lab { font-size: 10.5pt; margin-bottom: 1.2mm; }
+.vblk .lab b { font-family: var(--head); font-weight: 400; margin-right: 1.8mm; }
+.vblk .lab em { font-style: normal; font-weight: 700; }
+.vg { position: relative; height: 11.25mm; margin-bottom: 2mm; }
+.vg::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: .8px solid #999; }
+.vg .mid { position: absolute; left: 0; right: 0; top: 5mm; border-top: .9px dashed #666; }
+.vg .base { position: absolute; left: 0; right: 0; top: 10mm; border-top: 1.4px solid #111; }
+/* x-height .541em: 9.25mm type gives the 5mm body between dashed line and baseline; top = 10mm - 1.321em */
+.vg .model { position: absolute; left: 1.5mm; top: -2.22mm; font-family: 'Edu NSW ACT Cursive', var(--body); font-size: 9.25mm; line-height: 1.784; white-space: nowrap; color: #8a8a8a; }
+.bsi { margin-bottom: 3.6mm; }
+.bsi .q1 { font-size: 11pt; }
+.bsi .q1 b { font-family: var(--head); font-weight: 400; font-size: 12.5pt; margin-right: 2mm; }
+.bsi table { width: 100%; border-collapse: collapse; font-size: 11pt; margin: 1mm 0 1.4mm; }
+.bsi td { border: 1.3px solid #111; padding: 1mm 3mm; line-height: 1.3; }
+.bsi td.l { width: 9mm; padding: 1mm 0; text-align: center; font-family: var(--head); font-size: 12.5pt; }
+.bsi .yt { font-size: 10.5pt; }
+.bsi .yt b { font-family: var(--head); font-weight: 400; margin-right: 1.5mm; }
+.bsi .yt u { text-underline-offset: .5mm; }
+.bsi .wl { height: 8.6mm; border-bottom: 1.2px solid #111; }
+.page.extra .explain { margin-bottom: 2.5mm; }
 /* ===== Phone view A: week circles, level tabs, answer cards (his pick, 20 Dec) ===== */
 .phone { display: none; }
 @media screen and (max-width: 700px) {
@@ -495,6 +530,7 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
 </style>
 </head>
 <body>
+<style id="pageSize">@page { size: A4; margin: 0; }</style>
 <div class="phone" id="phone"></div>
 <div class="app">
   <aside class="rail">
@@ -510,6 +546,12 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
         <label class="lbl" for="week">Choose the week</label>
         <select id="week"></select>
         <div class="slots" id="slots"></div>
+        <div class="lbl" style="margin-top:14px">Sheet length</div>
+        <div class="lenseg" id="lenseg" role="group" aria-label="Sheet length">
+          <button type="button" data-len="2">2 pages<small>One sheet, front and back</small></button>
+          <button type="button" data-len="4duo">4 pages, one sheet<small>Two pages per side</small></button>
+          <button type="button" data-len="4full">4 pages, two sheets<small>Full size, front and back</small></button>
+        </div>
       </div>
     </section>
 
@@ -518,7 +560,7 @@ button { -webkit-appearance: none; appearance: none; line-height: 1.25; }
       <div class="stepbody">
         <div class="lbl">Copies of each level</div>
         <div id="levels"></div>
-        <div class="hint">Set a level to 0 to leave it out. One copy is one sheet, printed front and back.</div>
+        <div class="hint" id="copyHint">Set a level to 0 to leave it out. One copy is one sheet, printed front and back.</div>
       </div>
     </section>
 
@@ -1046,6 +1088,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "delighted",
+              "very happy",
+              "Max was delighted with his prize."
+            ],
+            [
+              "furious",
+              "very angry",
+              "The coach was furious at the cheat."
+            ],
+            [
+              "exhausted",
+              "very tired",
+              "Ella was exhausted after the race."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "astonished",
+              "very surprised",
+              "Leo was astonished by the magic."
+            ],
+            [
+              "anxious",
+              "worried",
+              "Rosa felt anxious before the test."
+            ],
+            [
+              "vivid",
+              "bright and clear",
+              "She had a vivid dream."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "elated",
+              "full of joy",
+              "Jade was elated with her result."
+            ],
+            [
+              "ominous",
+              "a warning of danger",
+              "Ominous clouds rolled in."
+            ],
+            [
+              "meticulous",
+              "very careful",
+              "Luca kept meticulous notes."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "adjectives",
+      "why": "It is important to use **adjectives** when we write, because they describe a noun and help the reader picture exactly what we mean.",
+      "example": "The dog barked. → The __scruffy__, __brown__ dog barked.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The fat, lazy cat slept.",
+                "The cat slept."
+              ],
+              0,
+              "The car stopped.",
+              "The old, rusty car stopped."
+            ],
+            [
+              [
+                "A tall, fast girl ran.",
+                "A girl ran."
+              ],
+              0,
+              "The boy laughed.",
+              "The small, cheeky boy laughed."
+            ],
+            [
+              [
+                "The warm chocolate cake tasted good.",
+                "The cake tasted good."
+              ],
+              0,
+              "The room was messy.",
+              "The tiny, crowded room was messy."
+            ],
+            [
+              [
+                "The man lifted the box.",
+                "The strong man lifted the heavy box."
+              ],
+              1,
+              "The phone rang.",
+              "The loud, old phone rang."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "The old wooden boat sailed.",
+                "The boat sailed."
+              ],
+              0,
+              "The house was empty.",
+              "The dusty, silent house was empty."
+            ],
+            [
+              [
+                "The storm rolled over the desert.",
+                "The huge, dark storm rolled over the dry desert."
+              ],
+              1,
+              "The camel walked across the sand.",
+              "The tired camel walked across the hot sand."
+            ],
+            [
+              [
+                "A bitter, freezing wind blew across the frozen lake.",
+                "A cold wind blew."
+              ],
+              0,
+              "The bird flew over the forest.",
+              "The black bird flew over the thick forest."
+            ],
+            [
+              [
+                "The tired farmers planted rice in the muddy fields.",
+                "The farmers planted rice in the fields."
+              ],
+              0,
+              "The river flooded the town.",
+              "The brown, angry river flooded the small town."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The battered, leaking ship sank into the black sea.",
+                "The ship sank."
+              ],
+              0,
+              "The village was quiet.",
+              "The deserted mountain village was eerily quiet."
+            ],
+            [
+              [
+                "The narrow, crumbling bridge swayed above the roaring river.",
+                "The bridge swayed above the river."
+              ],
+              0,
+              "The explorer opened the box.",
+              "The exhausted explorer opened the ancient, locked box."
+            ],
+            [
+              [
+                "The trees stood still.",
+                "The tall, silent trees stood still in the grey dawn."
+              ],
+              1,
+              "The soldier waited.",
+              "The young, nervous soldier waited by the broken gate."
+            ],
+            [
+              [
+                "A light hovered above the lake.",
+                "A strange, glowing light hovered above the frozen lake."
+              ],
+              1,
+              "The door creaked open.",
+              "The heavy oak door creaked open."
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   },
   {
@@ -1498,6 +1728,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "enormous",
+              "very big",
+              "An enormous wave hit the boat."
+            ],
+            [
+              "tiny",
+              "very small",
+              "A tiny spider hid in the corner."
+            ],
+            [
+              "ancient",
+              "very old",
+              "We found an ancient coin."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "immense",
+              "huge",
+              "The desert was immense."
+            ],
+            [
+              "abandoned",
+              "left alone",
+              "We found an abandoned house."
+            ],
+            [
+              "peculiar",
+              "strange",
+              "A peculiar smell filled the room."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "tenacious",
+              "never giving up",
+              "The tenacious player never quit."
+            ],
+            [
+              "formidable",
+              "powerful and scary",
+              "They faced a formidable enemy."
+            ],
+            [
+              "arid",
+              "very dry",
+              "The arid land had no trees."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "noun groups",
+      "why": "It is important to build **noun groups** when we write, because a few well-chosen words around a noun give the reader a clear picture.",
+      "example": "a house → __an old stone__ house __on the hill__",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "a big black dog with a red collar",
+                "a dog"
+              ],
+              0,
+              "a car",
+              "a shiny red car with fast wheels"
+            ],
+            [
+              [
+                "a small blue boat on the lake",
+                "a boat"
+              ],
+              0,
+              "a tree",
+              "a tall green tree in the park"
+            ],
+            [
+              [
+                "a hat",
+                "a warm woolly hat for winter"
+              ],
+              1,
+              "a bag",
+              "a heavy school bag full of books"
+            ],
+            [
+              [
+                "a box",
+                "an old wooden box under the bed"
+              ],
+              1,
+              "a shoe",
+              "a muddy shoe by the door"
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "a tent",
+                "a torn green tent by the river"
+              ],
+              1,
+              "a road",
+              "a long dusty road through the desert"
+            ],
+            [
+              [
+                "a wave",
+                "a huge grey wave with white foam"
+              ],
+              1,
+              "a cave",
+              "a dark damp cave in the cliff"
+            ],
+            [
+              [
+                "a thick tropical forest full of noise",
+                "a forest"
+              ],
+              0,
+              "a city",
+              "a crowded noisy city full of lights"
+            ],
+            [
+              [
+                "a narrow track up the steep hill",
+                "a track"
+              ],
+              0,
+              "a storm",
+              "a wild summer storm over the sea"
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "a vast blue glacier that groans in the heat",
+                "a glacier"
+              ],
+              0,
+              "a market",
+              "a bustling market packed with traders"
+            ],
+            [
+              [
+                "a lonely research station at the edge of the ice",
+                "a station"
+              ],
+              0,
+              "a volcano",
+              "a smoking volcano above the sleeping town"
+            ],
+            [
+              [
+                "a faded paper map with a torn corner",
+                "a map"
+              ],
+              0,
+              "a ship",
+              "a rusting cargo ship stuck in the ice"
+            ],
+            [
+              [
+                "a temple",
+                "an ancient stone temple hidden in the jungle"
+              ],
+              1,
+              "a river",
+              "a wide muddy river that floods each summer"
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   },
   {
@@ -1945,6 +2363,194 @@ const WEEKS = [
             [
               "Cotton is spun into thread.",
               "Although cotton starts as a fluffy plant, it is spun into thread and woven into cloth."
+            ]
+          ]
+        }
+      }
+    },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "terrified",
+              "very scared",
+              "Ben was terrified of the dark."
+            ],
+            [
+              "freezing",
+              "very cold",
+              "The water was freezing cold."
+            ],
+            [
+              "starving",
+              "very hungry",
+              "After training, Kai was starving."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "ferocious",
+              "fierce and wild",
+              "A ferocious storm hit the coast."
+            ],
+            [
+              "drenched",
+              "soaking wet",
+              "We were drenched by the rain."
+            ],
+            [
+              "frantic",
+              "wild with worry",
+              "The frantic mum searched the park."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "perilous",
+              "full of danger",
+              "The climb was perilous."
+            ],
+            [
+              "apprehensive",
+              "worried ahead",
+              "Ben felt apprehensive at sea."
+            ],
+            [
+              "exuberant",
+              "full of energy",
+              "The exuberant crowd cheered."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "strong verbs",
+      "why": "It is important to use **strong verbs** when we write, because they show exactly how something happens.",
+      "example": "The boy went home. → The boy __raced__ home.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The boy rushed to school.",
+                "The boy went to school."
+              ],
+              0,
+              "The girl ate her lunch.",
+              "The girl gobbled her lunch."
+            ],
+            [
+              [
+                "The dog got the ball.",
+                "The dog grabbed the ball."
+              ],
+              1,
+              "The man walked up the hill.",
+              "The man trudged up the hill."
+            ],
+            [
+              [
+                "The baby cried.",
+                "The baby screamed."
+              ],
+              1,
+              "The bird went over the tree.",
+              "The bird soared over the tree."
+            ],
+            [
+              [
+                "The ball hit the window.",
+                "The ball smashed the window."
+              ],
+              1,
+              "The car went down the road.",
+              "The car sped down the road."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "The penguin slid down the ice.",
+                "The penguin went down the ice."
+              ],
+              0,
+              "The waves hit the rocks.",
+              "The waves crashed into the rocks."
+            ],
+            [
+              [
+                "The hikers took their packs up the slope.",
+                "The hikers dragged their packs up the slope."
+              ],
+              1,
+              "The wind moved the trees.",
+              "The wind shook the trees."
+            ],
+            [
+              [
+                "The lion ate the meat.",
+                "The lion tore at the meat."
+              ],
+              1,
+              "The crowd said yes.",
+              "The crowd cheered."
+            ],
+            [
+              [
+                "Water gushed through the gap.",
+                "Water went through the gap."
+              ],
+              0,
+              "The boy looked at the screen.",
+              "The boy stared at the screen."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The soldiers crept across the field.",
+                "The soldiers went across the field."
+              ],
+              0,
+              "The fire went through the bush.",
+              "The fire raced through the bush."
+            ],
+            [
+              [
+                "The avalanche thundered down the mountain.",
+                "The avalanche came down the mountain."
+              ],
+              0,
+              "The prisoner got out of the cell.",
+              "The prisoner escaped from the cell."
+            ],
+            [
+              [
+                "The crowd moved toward the gate.",
+                "The crowd surged toward the gate."
+              ],
+              1,
+              "The thief took the jewels.",
+              "The thief snatched the jewels."
+            ],
+            [
+              [
+                "The old bridge groaned under the truck.",
+                "The old bridge made a noise under the truck."
+              ],
+              0,
+              "The plane went into the sea.",
+              "The plane plunged into the sea."
             ]
           ]
         }
@@ -2408,6 +3014,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "brave",
+              "not afraid",
+              "The brave firefighter ran inside."
+            ],
+            [
+              "calm",
+              "quiet and still",
+              "The sea was calm at dawn."
+            ],
+            [
+              "curious",
+              "keen to find out",
+              "The curious cat sniffed the bag."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "triumphant",
+              "proud of winning",
+              "The triumphant team lifted the cup."
+            ],
+            [
+              "devastated",
+              "very upset",
+              "Finn was devastated to lose."
+            ],
+            [
+              "bewildered",
+              "confused",
+              "The new kid looked bewildered."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "melancholy",
+              "a deep sadness",
+              "A melancholy song played."
+            ],
+            [
+              "ravenous",
+              "extremely hungry",
+              "The ravenous wolves circled."
+            ],
+            [
+              "vigilant",
+              "watchful",
+              "The guard stayed vigilant."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "adverbials",
+      "why": "It is important to use **adverbials** when we write, because they tell the reader when, where, how or why something happens.",
+      "example": "The storm hit. → The storm hit __at dusk__.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "We played.",
+                "We played after lunch."
+              ],
+              1,
+              "The dog slept.",
+              "The dog slept on the rug."
+            ],
+            [
+              [
+                "The bus left at nine o'clock.",
+                "The bus left."
+              ],
+              0,
+              "The bell rang.",
+              "The bell rang at the end of the day."
+            ],
+            [
+              [
+                "She swam in the deep pool.",
+                "She swam."
+              ],
+              0,
+              "The boy ran.",
+              "The boy ran with great speed."
+            ],
+            [
+              [
+                "We stayed home because of the rain.",
+                "We stayed home."
+              ],
+              0,
+              "The game stopped.",
+              "The game stopped because of the storm."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "Darwin has a wet season from November to April.",
+                "Darwin has a wet season."
+              ],
+              0,
+              "Alice Springs is dry.",
+              "Alice Springs is dry for most of the year."
+            ],
+            [
+              [
+                "Rain falls heavily in the tropics.",
+                "Rain falls."
+              ],
+              0,
+              "The farmers waited.",
+              "The farmers waited for the first storm."
+            ],
+            [
+              [
+                "The bars are tall in the wet months.",
+                "The bars are tall."
+              ],
+              0,
+              "The line drops.",
+              "The line drops in the middle of the year."
+            ],
+            [
+              [
+                "Plants grow slowly.",
+                "Plants grow slowly in the desert because of the heat."
+              ],
+              1,
+              "The river dried up.",
+              "The river dried up during the long drought."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "Monsoon winds sweep across India.",
+                "Every summer, monsoon winds sweep across India."
+              ],
+              1,
+              "Rice fields flood.",
+              "Rice fields flood when the monsoon arrives."
+            ],
+            [
+              [
+                "Crops fail when the rains come too late.",
+                "Crops fail."
+              ],
+              0,
+              "Herds move.",
+              "Herds move across the plains in search of water."
+            ],
+            [
+              [
+                "With great care, the scientists drilled into the ice.",
+                "The scientists drilled into the ice."
+              ],
+              0,
+              "The ship sailed.",
+              "The ship sailed slowly through the frozen sea."
+            ],
+            [
+              [
+                "Families leave their villages because of the drought.",
+                "Families leave."
+              ],
+              0,
+              "The city grew.",
+              "The city grew rapidly after the factories opened."
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   },
   {
@@ -2855,6 +3649,194 @@ const WEEKS = [
             [
               "The understorey is dim and warm.",
               "The understorey is dim and warm; therefore, jaguars and frogs can hide there."
+            ]
+          ]
+        }
+      }
+    },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "gloomy",
+              "dark and sad",
+              "The sky was grey and gloomy."
+            ],
+            [
+              "damp",
+              "a little wet",
+              "My socks were damp from the rain."
+            ],
+            [
+              "swift",
+              "fast",
+              "The swift horse won the race."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "vast",
+              "very wide",
+              "A vast ocean lay ahead."
+            ],
+            [
+              "summit",
+              "top of a mountain",
+              "We reached the summit at noon."
+            ],
+            [
+              "ascend",
+              "climb up",
+              "The climbers began to ascend."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "colossal",
+              "enormous",
+              "A colossal ship left port."
+            ],
+            [
+              "diminish",
+              "get smaller",
+              "The noise began to diminish."
+            ],
+            [
+              "tranquil",
+              "very calm",
+              "The garden was tranquil."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "prepositional phrases",
+      "why": "It is important to use **prepositional phrases** when we write, because they show where or when things happen.",
+      "example": "The cat hid. → The cat hid __under the bed__.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The cat hid.",
+                "The cat hid under the bed."
+              ],
+              1,
+              "The ball rolled.",
+              "The ball rolled across the road."
+            ],
+            [
+              [
+                "The bird sat.",
+                "The bird sat on the fence."
+              ],
+              1,
+              "The boy jumped.",
+              "The boy jumped into the pool."
+            ],
+            [
+              [
+                "We met.",
+                "We met at the park."
+              ],
+              1,
+              "The key fell.",
+              "The key fell behind the couch."
+            ],
+            [
+              [
+                "The frog leapt over the log.",
+                "The frog leapt."
+              ],
+              0,
+              "The kite flew.",
+              "The kite flew above the trees."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "Monkeys rested above the forest floor.",
+                "Monkeys rested."
+              ],
+              0,
+              "A jaguar waited.",
+              "A jaguar waited in the long grass."
+            ],
+            [
+              [
+                "Water rushed over the river bank.",
+                "Water rushed."
+              ],
+              0,
+              "The climbers slept.",
+              "The climbers slept inside a small tent."
+            ],
+            [
+              [
+                "The snake slid between the rocks.",
+                "The snake slid."
+              ],
+              0,
+              "The fish swam.",
+              "The fish swam beneath the coral."
+            ],
+            [
+              [
+                "The storm raged.",
+                "Throughout the night, the storm raged."
+              ],
+              1,
+              "The village woke.",
+              "The village woke before sunrise."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "Seals hunted.",
+                "Beneath the ice, seals hunted."
+              ],
+              1,
+              "Penguins huddled.",
+              "Penguins huddled against the bitter wind."
+            ],
+            [
+              [
+                "The explorers rested.",
+                "The explorers rested beside the frozen river."
+              ],
+              1,
+              "Smoke rose.",
+              "Smoke rose above the burning forest."
+            ],
+            [
+              [
+                "Across the dunes, a lone camel walked.",
+                "A lone camel walked."
+              ],
+              0,
+              "The lights flickered.",
+              "The lights flickered across the dark harbour."
+            ],
+            [
+              [
+                "The divers waited beneath the swaying kelp.",
+                "The divers waited."
+              ],
+              0,
+              "The army camped.",
+              "The army camped beyond the river."
             ]
           ]
         }
@@ -3312,6 +4294,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "generous",
+              "happy to share",
+              "Nina was generous with her lunch."
+            ],
+            [
+              "honest",
+              "tells the truth",
+              "Sam gave an honest answer."
+            ],
+            [
+              "loyal",
+              "sticks by you",
+              "The loyal dog waited all day."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "feeble",
+              "weak",
+              "The sick bird was feeble."
+            ],
+            [
+              "nimble",
+              "quick and light",
+              "The nimble goat leapt the rocks."
+            ],
+            [
+              "plunge",
+              "drop suddenly",
+              "Watch the diver plunge in."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "ingenious",
+              "very clever",
+              "Kai had an ingenious plan."
+            ],
+            [
+              "adversary",
+              "an enemy",
+              "He shook hands with his adversary."
+            ],
+            [
+              "contemplate",
+              "think deeply",
+              "Rosa sat to contemplate her move."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "adverbs",
+      "why": "It is important to use **adverbs** when we write, because they tell the reader how an action happens.",
+      "example": "She spoke. → She spoke __softly__.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The boy ate quickly.",
+                "The boy ate."
+              ],
+              0,
+              "The girl sang.",
+              "The girl sang loudly."
+            ],
+            [
+              [
+                "The cat walked.",
+                "The cat walked slowly."
+              ],
+              1,
+              "The baby slept.",
+              "The baby slept peacefully."
+            ],
+            [
+              [
+                "He shut the door.",
+                "He shut the door gently."
+              ],
+              1,
+              "She waved.",
+              "She waved happily."
+            ],
+            [
+              [
+                "The dog barked.",
+                "The dog barked angrily."
+              ],
+              1,
+              "The wind blew.",
+              "The wind blew fiercely."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "The lion crept forward.",
+                "The lion crept silently forward."
+              ],
+              1,
+              "The girl answered.",
+              "The girl answered nervously."
+            ],
+            [
+              [
+                "The penguins waddled clumsily across the ice.",
+                "The penguins waddled across the ice."
+              ],
+              0,
+              "The waves crashed.",
+              "The waves crashed violently."
+            ],
+            [
+              [
+                "He opened the letter carefully.",
+                "He opened the letter."
+              ],
+              0,
+              "The crowd clapped.",
+              "The crowd clapped wildly."
+            ],
+            [
+              [
+                "The storm ended.",
+                "The storm ended suddenly."
+              ],
+              1,
+              "The car stopped.",
+              "The car stopped abruptly."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The soldier stood perfectly still.",
+                "The soldier stood."
+              ],
+              0,
+              "The ice cracked.",
+              "The ice cracked ominously."
+            ],
+            [
+              [
+                "The scientists worked through the night.",
+                "The scientists worked tirelessly through the night."
+              ],
+              1,
+              "The ship drifted.",
+              "The ship drifted helplessly."
+            ],
+            [
+              [
+                "She whispered.",
+                "She whispered urgently."
+              ],
+              1,
+              "The volcano rumbled.",
+              "The volcano rumbled threateningly."
+            ],
+            [
+              [
+                "The crowd waited for news.",
+                "The crowd waited anxiously for news."
+              ],
+              1,
+              "The guard watched.",
+              "The guard watched suspiciously."
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   },
   {
@@ -3759,6 +4929,194 @@ const WEEKS = [
             [
               "The wind changes in June.",
               "The wind changes in June; therefore, warm, wet air brings heavy rain."
+            ]
+          ]
+        }
+      }
+    },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "fragile",
+              "breaks easily",
+              "The glass vase was fragile."
+            ],
+            [
+              "rapid",
+              "very fast",
+              "The river was rapid and wild."
+            ],
+            [
+              "filthy",
+              "very dirty",
+              "His boots were filthy with mud."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "serene",
+              "calm and peaceful",
+              "The lake was serene at sunset."
+            ],
+            [
+              "jagged",
+              "sharp and uneven",
+              "The jagged rocks cut my foot."
+            ],
+            [
+              "murky",
+              "dark and cloudy",
+              "The pond water was murky."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "relentless",
+              "never stopping",
+              "The relentless rain kept falling."
+            ],
+            [
+              "luminous",
+              "glowing",
+              "The luminous moon lit the path."
+            ],
+            [
+              "precarious",
+              "likely to fall",
+              "The rock sat in a precarious spot."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "conjunctions",
+      "why": "It is important to use **conjunctions** when we write, because they join two ideas and show how they connect.",
+      "example": "It rained. We stayed in. → It rained, __so__ we stayed in.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "I was hungry. I ate.",
+                "I was hungry, so I ate an apple."
+              ],
+              1,
+              "It was cold.",
+              "It was cold, so I wore a jumper."
+            ],
+            [
+              [
+                "I like dogs.",
+                "I like dogs, but I am scared of cats."
+              ],
+              1,
+              "We ran fast.",
+              "We ran fast, but we still missed the bus."
+            ],
+            [
+              [
+                "The shop was shut because it was Sunday.",
+                "The shop was shut."
+              ],
+              0,
+              "I was tired.",
+              "I was tired because I stayed up late."
+            ],
+            [
+              [
+                "We can walk.",
+                "We can walk, or we can catch the bus."
+              ],
+              1,
+              "You can read.",
+              "You can read, or you can draw."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "Rice needs lots of water, so farmers flood the fields.",
+                "Rice needs water."
+              ],
+              0,
+              "The monsoon was late.",
+              "The monsoon was late, so the crops dried out."
+            ],
+            [
+              [
+                "Cities are growing.",
+                "Cities are growing because people want jobs."
+              ],
+              1,
+              "The river flooded.",
+              "The river flooded because the rain did not stop."
+            ],
+            [
+              [
+                "Farmers work hard, but the drought ruins their crops.",
+                "Farmers work hard."
+              ],
+              0,
+              "The land is dry.",
+              "The land is dry, yet farmers still grow wheat."
+            ],
+            [
+              [
+                "Food prices rose because crops failed.",
+                "Food prices rose."
+              ],
+              0,
+              "The roads closed.",
+              "The roads closed because the water was too deep."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The monsoon brings rain.",
+                "The monsoon brings rain, but it can also destroy villages."
+              ],
+              1,
+              "Cities offer jobs.",
+              "Cities offer jobs, but many people live in crowded slums."
+            ],
+            [
+              [
+                "The crops failed, so thousands of families moved to the city.",
+                "The crops failed."
+              ],
+              0,
+              "Rivers burst their banks.",
+              "Rivers burst their banks, so whole towns were cut off."
+            ],
+            [
+              [
+                "Rice grows well here.",
+                "Rice grows well here because the summers are hot and wet."
+              ],
+              1,
+              "The farmers waited.",
+              "The farmers waited, although they knew the rain might not come."
+            ],
+            [
+              [
+                "The land was dry.",
+                "Although the land was dry, the farmers refused to leave."
+              ],
+              1,
+              "The city kept growing.",
+              "The city kept growing, while the villages emptied."
             ]
           ]
         }
@@ -4216,6 +5574,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "cautious",
+              "careful",
+              "Be cautious on the icy path."
+            ],
+            [
+              "eager",
+              "keen to start",
+              "Zoe was eager to start the game."
+            ],
+            [
+              "weary",
+              "tired",
+              "The weary hikers sat down."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "hesitate",
+              "pause before acting",
+              "Do not hesitate to ask for help."
+            ],
+            [
+              "obstacle",
+              "something in the way",
+              "A fallen tree was an obstacle."
+            ],
+            [
+              "diligent",
+              "hard-working",
+              "Ivy is a diligent student."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "treacherous",
+              "full of danger",
+              "The treacherous ice cracked."
+            ],
+            [
+              "candid",
+              "honest and open",
+              "Sam gave a candid reply."
+            ],
+            [
+              "eerie",
+              "strange and spooky",
+              "An eerie silence filled the cave."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "verb openers",
+      "why": "It is important to start some sentences with a **verb opener**, because it adds action and stops every sentence sounding the same.",
+      "example": "The diver gasped and rose. → __Gasping for air__, the diver rose.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The boy jumped and caught the ball.",
+                "Jumping high, the boy caught the ball."
+              ],
+              1,
+              "The girl laughed and ran away.",
+              "Laughing, the girl ran away."
+            ],
+            [
+              [
+                "Smiling, the teacher handed out the prizes.",
+                "The teacher smiled and handed out the prizes."
+              ],
+              0,
+              "The dog wagged its tail and ran to me.",
+              "Wagging its tail, the dog ran to me."
+            ],
+            [
+              [
+                "Tired, the man sat down.",
+                "The man was tired and sat down."
+              ],
+              0,
+              "The cat was scared and hid.",
+              "Scared, the cat hid."
+            ],
+            [
+              [
+                "Panting, the runner crossed the line.",
+                "The runner panted and crossed the line."
+              ],
+              0,
+              "The baby yawned and closed her eyes.",
+              "Yawning, the baby closed her eyes."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "Slipping, the hiker grabbed a branch.",
+                "The hiker slipped and grabbed a branch."
+              ],
+              0,
+              "The diver gasped and came up.",
+              "Gasping, the diver came up."
+            ],
+            [
+              [
+                "Shivering, the penguins huddled together.",
+                "The penguins shivered and huddled together."
+              ],
+              0,
+              "The scientist checked the ice and wrote notes.",
+              "Checking the ice, the scientist wrote notes."
+            ],
+            [
+              [
+                "The team was exhausted and stopped.",
+                "Exhausted, the team stopped."
+              ],
+              1,
+              "The pilot was worried and turned back.",
+              "Worried, the pilot turned back."
+            ],
+            [
+              [
+                "The guard scanned the sky and waited.",
+                "Scanning the sky, the guard waited."
+              ],
+              1,
+              "The fox sniffed the air and crept forward.",
+              "Sniffing the air, the fox crept forward."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The team was stranded on the ice and waited for rescue.",
+                "Stranded on the ice, the team waited for rescue."
+              ],
+              1,
+              "The ship was battered by waves and limped home.",
+              "Battered by waves, the ship limped home."
+            ],
+            [
+              [
+                "The explorer clutched the map and pushed on.",
+                "Clutching the map, the explorer pushed on."
+              ],
+              1,
+              "The soldier was blinded by smoke and fell back.",
+              "Blinded by smoke, the soldier fell back."
+            ],
+            [
+              [
+                "The wolves were hungry and moved closer.",
+                "Driven by hunger, the wolves moved closer."
+              ],
+              1,
+              "The climber reached for the ledge and missed.",
+              "Reaching for the ledge, the climber missed."
+            ],
+            [
+              [
+                "Flooded, the city fell silent.",
+                "The city was flooded and fell silent."
+              ],
+              0,
+              "The crew worked through the night and fixed the engine.",
+              "Working through the night, the crew fixed the engine."
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   },
   {
@@ -4663,6 +6209,194 @@ const WEEKS = [
             [
               "Trains carry many people.",
               "Trains carry many people, whereas a car often carries just one."
+            ]
+          ]
+        }
+      }
+    },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "vanish",
+              "disappear",
+              "The rabbit seemed to vanish."
+            ],
+            [
+              "gather",
+              "collect",
+              "We gather wood for the fire."
+            ],
+            [
+              "observe",
+              "watch closely",
+              "Scientists observe the stars."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "abundant",
+              "plenty",
+              "Fruit was abundant in summer."
+            ],
+            [
+              "scarce",
+              "hard to find",
+              "Water is scarce in the desert."
+            ],
+            [
+              "essential",
+              "very important",
+              "Sleep is essential for health."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "sombre",
+              "dark and serious",
+              "The crowd was sombre and quiet."
+            ],
+            [
+              "inevitable",
+              "sure to happen",
+              "The storm was inevitable."
+            ],
+            [
+              "scarcity",
+              "a shortage",
+              "The scarcity of food was serious."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "precise nouns",
+      "why": "It is important to use **precise nouns** when we write, because they say exactly what something is.",
+      "example": "The bird sat in the tree. → The __eagle__ sat in the __gum tree__.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The kookaburra sat in the gum tree.",
+                "The bird sat in the tree."
+              ],
+              0,
+              "The dog ran in the park.",
+              "The puppy ran across the oval."
+            ],
+            [
+              [
+                "I ate a mango at lunch.",
+                "I ate some food at lunch."
+              ],
+              0,
+              "The man drove a car.",
+              "The man drove a ute."
+            ],
+            [
+              [
+                "The rose was pretty.",
+                "The flower was pretty."
+              ],
+              0,
+              "The animal hopped away.",
+              "The kangaroo hopped away."
+            ],
+            [
+              [
+                "We swam at the place.",
+                "We swam at the beach in the waves."
+              ],
+              1,
+              "She put on her shoes.",
+              "She put on her sneakers."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "A humpback whale swam past the boat.",
+                "A big animal swam past the boat."
+              ],
+              0,
+              "The bird hunted for food.",
+              "The eagle hunted for rabbits."
+            ],
+            [
+              [
+                "The farmer planted stuff in the field.",
+                "The farmer planted wheat in the paddock."
+              ],
+              1,
+              "The boat went to the island.",
+              "The ferry went to the island."
+            ],
+            [
+              [
+                "The skyscraper was tall.",
+                "The building was tall."
+              ],
+              0,
+              "The tool cut the wood.",
+              "The saw cut the timber."
+            ],
+            [
+              [
+                "Camels carry water in their humps.",
+                "Animals carry water in their bodies."
+              ],
+              0,
+              "The plant grew in the desert.",
+              "The cactus grew in the desert."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The snowmobile crossed the ice.",
+                "The vehicle crossed the ice."
+              ],
+              0,
+              "The scientist used a tool.",
+              "The scientist used a drill."
+            ],
+            [
+              [
+                "The ship leaked stuff into the water.",
+                "The tanker leaked oil into the harbour."
+              ],
+              1,
+              "The animal circled the boat.",
+              "The shark circled the boat."
+            ],
+            [
+              [
+                "The building was damaged.",
+                "The lighthouse was damaged."
+              ],
+              1,
+              "The soldiers carried things.",
+              "The soldiers carried rifles and rations."
+            ],
+            [
+              [
+                "Bad weather ruined the plants.",
+                "A hailstorm flattened the crops."
+              ],
+              1,
+              "The machine dug the ground.",
+              "The excavator dug the trench."
             ]
           ]
         }
@@ -5120,6 +6854,194 @@ const WEEKS = [
         }
       }
     },
+    "vocab": {
+      "levels": {
+        "shark": {
+          "words": [
+            [
+              "scorching",
+              "very hot",
+              "It was a scorching summer day."
+            ],
+            [
+              "drowsy",
+              "sleepy",
+              "The heat made me drowsy."
+            ],
+            [
+              "timid",
+              "shy",
+              "The timid puppy hid behind me."
+            ]
+          ]
+        },
+        "wolf": {
+          "words": [
+            [
+              "resilient",
+              "able to bounce back",
+              "The resilient team fought back."
+            ],
+            [
+              "reluctant",
+              "not keen",
+              "Theo was reluctant to jump."
+            ],
+            [
+              "desolate",
+              "empty and lonely",
+              "The town was desolate at night."
+            ]
+          ]
+        },
+        "lion": {
+          "words": [
+            [
+              "obscure",
+              "hard to see",
+              "Fog began to obscure the road."
+            ],
+            [
+              "profound",
+              "very deep",
+              "Her words had a profound effect."
+            ],
+            [
+              "resolute",
+              "firm and determined",
+              "Ella was resolute and kept going."
+            ]
+          ]
+        }
+      }
+    },
+    "better": {
+      "skill": "detail",
+      "why": "It is important to choose every word carefully when we write, because each detail helps the reader see, hear and feel the moment.",
+      "example": "The wind blew. → The icy wind __howled__ __through the empty streets__.",
+      "levels": {
+        "shark": {
+          "items": [
+            [
+              [
+                "The dog ran.",
+                "The happy dog raced across the park."
+              ],
+              1,
+              "The boy ate.",
+              "The hungry boy gobbled his lunch."
+            ],
+            [
+              [
+                "A girl walked home.",
+                "A tired girl walked slowly home after school."
+              ],
+              1,
+              "The cat sat.",
+              "The fluffy cat sat on the warm mat."
+            ],
+            [
+              [
+                "Heavy rain fell all night.",
+                "The rain fell."
+              ],
+              0,
+              "The bell rang.",
+              "The loud bell rang at lunch."
+            ],
+            [
+              [
+                "The bird sang.",
+                "The little bird sang sweetly in the tall tree."
+              ],
+              1,
+              "The car stopped.",
+              "The old car stopped suddenly on the road."
+            ]
+          ]
+        },
+        "wolf": {
+          "items": [
+            [
+              [
+                "The icy wind howled through the empty streets.",
+                "The wind blew."
+              ],
+              0,
+              "The waves hit.",
+              "Huge waves smashed against the cliffs."
+            ],
+            [
+              [
+                "Silently, the lion crept through the long grass.",
+                "The lion moved."
+              ],
+              0,
+              "The girl ran.",
+              "Panting, the girl sprinted to the finish line."
+            ],
+            [
+              [
+                "A violent storm swept over the town at night.",
+                "The storm came."
+              ],
+              0,
+              "The door opened.",
+              "The heavy door creaked open slowly."
+            ],
+            [
+              [
+                "The penguins stood.",
+                "Shivering, the penguins huddled together against the freezing wind."
+              ],
+              1,
+              "The boat sailed.",
+              "The small boat sailed bravely across the rough sea."
+            ]
+          ]
+        },
+        "lion": {
+          "items": [
+            [
+              [
+                "The ship sank.",
+                "Battered by waves, the old ship sank into the black water."
+              ],
+              1,
+              "The fire spread.",
+              "Fanned by the wind, the fire raced through the dry bush."
+            ],
+            [
+              [
+                "Without warning, the ice beneath the explorers cracked.",
+                "The ice cracked."
+              ],
+              0,
+              "The crowd waited.",
+              "Silent and anxious, the crowd waited for the result."
+            ],
+            [
+              [
+                "The city was quiet.",
+                "After the flood, the ruined city was eerily quiet."
+              ],
+              1,
+              "The wolf howled.",
+              "Alone on the ridge, the grey wolf howled at the moon."
+            ],
+            [
+              [
+                "The climber looked for shelter.",
+                "Clutching the map, the exhausted climber searched for shelter."
+              ],
+              1,
+              "The volcano erupted.",
+              "Without warning, the volcano erupted, hurling ash into the sky."
+            ]
+          ]
+        }
+      }
+    },
     "levels": {}
   }
 ];
@@ -5160,6 +7082,7 @@ function sectionTitle(week, lvl, key) {
   const d = part(week, lvl, key) || {};
   if (key === "grammar" && d.title) return d.title;
   if (key === "writing" && d.type) return d.type;
+  if (key === "better") return "Better Sentences";
   return TITLES[key] || key;
 }
 const weekLabel = w => `Term ${w.term} Week ${w.week}`;
@@ -5278,15 +7201,42 @@ const SHEET = {
   }
 };
 
-function sheet(week, lvl) {
+const USE = { "adjectives": "adjectives", "noun groups": "a noun group", "strong verbs": "a strong verb", "adverbials": "an adverbial", "prepositional phrases": "a prepositional phrase", "adverbs": "an adverb", "conjunctions": "a conjunction", "verb openers": "a verb opener", "precise nouns": "precise nouns", "detail": "more detail" };
+function vocabPage(week, lvl, hdr) {
+  const d = part(week, lvl, "vocab") || {};
+  const words = d.words || [];
+  const g = t => `<div class="vg"><span class="mid"></span><span class="base"></span>${t ? `<span class="model">${esc(t)}</span>` : ""}</div>`;
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const chk = ["On the baseline", "Tall letters reach up", "Smooth joins", "Even spaces"].map(c => `<span><i></i>${c}</span>`).join("");
+  const blocks = words.map((w, i) => `<div class="vblk"><div class="lab"><b>${i + 1}</b>Trace the meaning and the sentence, then copy them both.</div>${g(`${cap(w[0])} means ${w[1]}.`)}${g(w[2] || "")}${g()}${g()}</div>`).join("") +
+    `<div class="vblk"><div class="lab"><b>${words.length + 1}</b>Write your own sentence using one of the words, in your best joined writing.</div>${g()}${g()}${g()}</div>`;
+  return `<div class="page extra">${hdr}<div class="grid"><section class="sec" data-sec="Handwriting" data-lvl="${esc(lvl)}">${head(8, "Handwriting", `<span class="focus">New words</span>`)}
+    <p class="ins">Learn three new words as you practise your joins. Tick each box when you have checked your writing.</p><div class="vchk">${chk}</div><div class="body" style="display:block">${blocks}</div></section></div></div>`;
+}
+function betterPage(week, lvl, hdr) {
+  const d = part(week, lvl, "better") || {};
+  const items = d.items || [];
+  const noun = d.skill === "noun groups";
+  const it = items.map((x, i) => `<div class="bsi"><div class="q1"><b>${i + 1}</b>Circle the better ${noun ? "noun group" : "sentence"}.</div>
+      <table>${x[0].map((t, j) => `<tr><td class="l">${"AB"[j]}</td><td>${fmt(t)}</td></tr>`).join("")}</table>
+      <div class="yt"><b>Your turn</b>Make this better with ${esc(USE[d.skill] || "more detail")}: <u>${fmt(x[2])}</u></div><div class="wl"></div><div class="wl"></div></div>`).join("");
+  return `<div class="page extra">${hdr}<div class="grid"><section class="sec" data-sec="Better Sentences" data-lvl="${esc(lvl)}">${head(9, "Better Sentences", `<span class="focus">Pick the better ${noun ? "one" : "sentence"}, then write your own.</span>`)}
+    <div class="explain"><div>${fmt(d.why || "")}</div>${d.example ? `<div class="ex"><b>Example</b> ${fmt(d.example)}</div>` : ""}</div><div class="body" style="display:block">${it}</div></section></div></div>`;
+}
+let hwLen = ["2", "4duo", "4full"].includes(localStorage.getItem("hwLen")) ? localStorage.getItem("hwLen") : "2";
+let fourMode = hwLen !== "2", duoMode = hwLen === "4duo";
+function sheet(week, lvl, four = false, duo = false) {
   const L = LEVELS.find(l => l.id === lvl);
   const keys = order(week);
   const hdr = (h) => `<div class="ph"><div class="tt"><h1>${h}</h1><div class="wk">${weekLabel(week)}</div></div>
      <div class="lvl"><img src="${ICONS[lvl]}" alt="${L.name}"><span>${L.name}</span></div></div>`;
   const sec = (k, i) => `<section class="sec" data-kind="${k === "kru" || k === "writing" ? "short" : ""}" data-sec="${esc(sectionTitle(week, lvl, k))}" data-lvl="${L.name}">${
       SHEET[k] ? SHEET[k](part(week, lvl, k) || {}, i + 1) : head(i + 1, k)}</section>`;
-  return `<div class="page front">${hdr("Stage 3 Homework")}<div class="grid">${keys.slice(0, 4).map(sec).join("")}</div></div>
-          <div class="page back">${hdr("Stage 3 Homework")}<div class="grid">${keys.slice(4).map((k, i) => sec(k, i + 4)).join("")}</div></div>`;
+  const p1 = `<div class="page front">${hdr("Stage 3 Homework")}<div class="grid">${keys.slice(0, 4).map(sec).join("")}</div></div>`;
+  const p2 = `<div class="page back">${hdr("Stage 3 Homework")}<div class="grid">${keys.slice(4).map((k, i) => sec(k, i + 4)).join("")}</div></div>`;
+  if (!four) return p1 + p2;
+  const p3 = vocabPage(week, lvl, hdr("Stage 3 Homework")), p4 = betterPage(week, lvl, hdr("Stage 3 Homework"));
+  return duo ? `<div class="duo">${p1}${p2}</div><div class="duo">${p3}${p4}</div>` : p1 + p2 + p3 + p4;
 }
 
 /* ---------------- controls ---------------- */
@@ -5328,8 +7278,8 @@ function renderPhone() {
   h += `<div class="seg">${LEVELS.map(l => `<button type="button" data-l="${l.id}" class="${l.id === pLvl ? "on" : ""}"><img src="${ICONS[l.id]}" alt="">${esc(l.name)}</button>`).join("")}</div>`;
   h += `<div class="mode">${[["sheet", "Sheet"], ["answers", "Answers"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${m === pMode ? "on" : ""}">${t}</button>`).join("")}</div>`;
   if (pMode === "sheet") {
-    h += `<div class="psheet" id="psheet">${sheet(w, pLvl)}</div><p class="phint">Front page shown. Swipe across for the back, and pinch to zoom.</p>`;
-  } else boardKeys(w).forEach(k => {
+    h += `<div class="psheet" id="psheet">${sheet(w, pLvl, true)}</div><p class="phint">Front page shown. Swipe across for the other pages, and pinch to zoom.</p>`;
+  } else boardKeys(w).concat(w.better && !boardKeys(w).includes("better") ? ["better"] : []).forEach(k => {
     const d = boardItems(w, pLvl, k);
     const same = LEVELS.every(l => JSON.stringify(boardItems(w, l.id, k).items) === JSON.stringify(d.items));
     let body = "";
@@ -5357,14 +7307,19 @@ function renderPhone() {
 function render() {
   const w = WEEKS[weekIdx];
   renderPhone();
+  document.querySelectorAll("#lenseg [data-len]").forEach(b => b.classList.toggle("on", b.dataset.len === hwLen));
+  if ($("copyHint")) $("copyHint").textContent = duoMode
+    ? "Set a level to 0 to leave it out. One copy is one A4 sheet with four pages, two per side. Print double-sided, flipping on the short edge."
+    : fourMode ? "Set a level to 0 to leave it out. One copy is two sheets, each printed front and back."
+    : "Set a level to 0 to leave it out. One copy is one sheet, printed front and back.";
   const wt = (w.writing && w.writing.type) || "Writing";
   $("slots").innerHTML = `Grammar focus <b>${esc((w.grammar && w.grammar.title) || "")}</b><br>Writing task <b>${esc(wt)}</b>`;
   const on = LEVELS.filter(l => copies[l.id] > 0);
-  const total = on.reduce((s, l) => s + copies[l.id], 0);
+  const total = on.reduce((s, l) => s + copies[l.id], 0) * (fourMode && !duoMode ? 2 : 1);
   $("print").textContent = total ? `Print ${total} sheet${total === 1 ? "" : "s"}` : "Print";
   $("print").disabled = !total;
   if (!on.length) { $("desk").innerHTML = `<div class="empty">Choose at least one level to see the sheets.</div>`; $("warn").className = "warn"; return; }
-  $("desk").innerHTML = on.map(l => `<div class="copy-tag"><img src="${ICONS[l.id]}" alt="">${l.name} · ${copies[l.id]} cop${copies[l.id] === 1 ? "y" : "ies"}</div>${sheet(w, l.id)}`).join("");
+  $("desk").innerHTML = on.map(l => `<div class="copy-tag"><img src="${ICONS[l.id]}" alt="">${l.name} · ${copies[l.id]} cop${copies[l.id] === 1 ? "y" : "ies"}</div>${sheet(w, l.id, fourMode, duoMode)}`).join("");
   requestAnimationFrame(checkFit);
 }
 function checkFit() {
@@ -5378,7 +7333,8 @@ function checkFit() {
 }
 function doPrint() {
   const w = WEEKS[weekIdx];
-  const html = LEVELS.filter(l => copies[l.id] > 0).map(l => sheet(w, l.id).repeat(copies[l.id])).join("");
+  const html = LEVELS.filter(l => copies[l.id] > 0).map(l => sheet(w, l.id, fourMode, duoMode).repeat(copies[l.id])).join("");
+  $("pageSize").textContent = duoMode ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: A4; margin: 0; }";
   const preview = $("desk").innerHTML;
   $("desk").innerHTML = html;
   setTimeout(() => { window.print(); $("desk").innerHTML = preview; }, 60);
@@ -5391,7 +7347,7 @@ const isSheet = () => bLvl === "all" && bView === "sheet";
 const hidKey = () => isSheet() ? `${weekIdx}|sheet` : `${weekIdx}|${bLvl}|${bSec}`;
 function setView(v) { bView = v; localStorage.setItem("hwView", v); renderBoard(); }
 const hidden = {};
-const boardKeys = w => order(w).filter(k => k !== "spelling" && k !== "handwriting");
+const boardKeys = w => order(w).filter(k => k !== "spelling" && k !== "handwriting").concat(fourMode && w.better ? ["better"] : []);
 
 function boardItems(week, lvl, key) {
   const d = part(week, lvl, key) || {};
@@ -5404,6 +7360,8 @@ function boardItems(week, lvl, key) {
   if (key === "comprehension") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), Array.isArray(x[2]) ? `(${"ABCD"[x[3]]}) ${x[1]}` : x[1]]), head: d.title || "" };
   if (key === "flashback") return { layout: "stack", items: (d.items || []).map(x => [`<span class="wkt">Week ${esc(x[2])}</span>${fmt(x[0])}`, Array.isArray(x[3]) ? `(${"ABCD"[x[4]]}) ${x[1]}` : x[1]]), head: "" };
   if (key === "kru") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), x[1]]), head: d.unit || "", note: d.blurb ? `<p class="bnote">${fmt(d.blurb)}</p>` : "" };
+  if (key === "better") return { layout: "stack", items: (d.items || []).map(x => [`Circle the better one, then improve <u>${fmt(x[2])}</u>`, `(${"AB"[x[1]]}) ${x[0][x[1]]}  Example: ${x[3]}`]), head: d.skill ? `Skill: ${d.skill}` : "",
+      note: `<p class="bnote">The letter is the answer. The example is one way to improve the sentence. Answers will vary.</p>` };
   if (key === "handwriting") return { layout: "none", items: [], head: d.focus || "",
       note: `<div class="bnote">Check your handwriting<ul>${(d.check || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` };
   if (key === "writing" && d.kind === "upgrade") return { layout: "stack", items: (d.items || []).map(x => [fmt(x[0]), x[x.length - 1]]), head: d.focus || "",
@@ -5575,6 +7533,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape") closeBoard();
 });
 
+document.querySelectorAll("#lenseg [data-len]").forEach(b => b.addEventListener("click", () => { hwLen = b.dataset.len; fourMode = hwLen !== "2"; duoMode = hwLen === "4duo"; localStorage.setItem("hwLen", hwLen); render(); }));
 $("week").addEventListener("change", () => { weekIdx = +$("week").value; localStorage.setItem("hwWeek", weekIdx); render(); });
 $("print").addEventListener("click", doPrint);
 $("openBoard").addEventListener("click", openBoard);
