@@ -146,6 +146,7 @@ header h1{font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0}
 .ft{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--deep);color:var(--ice);margin-right:4px;vertical-align:1px}
 .eff{margin:12px 0 0;font-size:15px;color:var(--soft)}
 .eff span{display:inline-block;background:var(--acc);color:var(--bg);font-weight:600;font-size:13px;padding:2px 7px;border-radius:4px;margin-right:6px}
+.eff .rs{background:var(--deep);color:var(--ice)}
 .how{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--ice)}
 .how b{color:var(--ink);font-weight:600}
 .help{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:0 12px}
@@ -347,11 +348,11 @@ const CF=[
   seg:(m,l)=>{const[w,r,n]=HL[l],o=[];for(let i=0;i<n;i++){o.push(S(H(m,l),w,"work",EH[l],{r:`${i+1}/${n}`}));o.push(S(m.easy,r,"rest",3))}return o},
   sum:(m,l)=>{const[w,r,n]=HL[l];return `${w} s hard, ${r} s easy × ${n}`}},
  {nm:m=>`${m.N} pyramid`,f:"Pyramid",
-  how:(m,l)=>`The hard efforts get longer, then shorter again, like walking up and down a pyramid. 20 seconds, 40, 60, 40, then 20, each followed by easy ${m.ving}. Then you start the pyramid again. ${lv(l,3,4,4)} pyramids in total.`,
+  how:(m,l)=>`The hard efforts get longer, then shorter again, like walking up and down a pyramid. 20 seconds, 40, 60, 40, then 20. After each one, rest with easy ${m.ving} for ${lv(l,"the same time as the effort you just did (20, 40, 60, 40, then 20 seconds)","about three-quarters of that time (15, 30, 45, 30, then 15 seconds)","half that time (10, 20, 30, 20, then 10 seconds)")}. Then you start the pyramid again. ${lv(l,3,4,4)} pyramids in total.`,
   seg:(m,l)=>{const o=[],R=lv(l,1,.75,.5),n=lv(l,3,4,4);for(let p=0;p<n;p++)[20,40,60,40,20].forEach(w=>{o.push(S(H(m,l),w,"work",EH[l],{r:`Pyramid ${p+1}/${n}`}));o.push(S(m.easy,Math.round(w*R),"rest",3))});return o},
   sum:(m,l)=>`20-40-60-40-20 s hard × ${lv(l,3,4,4)}`},
  {nm:m=>`${m.N} ladder`,f:"Ladder",
-  how:(m,l)=>`Each hard effort is 15 seconds longer than the last (${lv(l,"30, 45, 60 then 75","30, 45, 60, 75 then 90","30, 45, 60, 75 then 90")} seconds), with an easy recovery after each one. After the top step of the ladder you get 2 easy minutes, then climb it again.`,
+  how:(m,l)=>`Each hard effort is 15 seconds longer than the last (${lv(l,"30, 45, 60 then 75","30, 45, 60, 75 then 90","30, 45, 60, 75 then 90")} seconds). After each one, rest with easy ${m.ving} for ${lv(l,"the same time as the effort (30, 45, 60, then 75 seconds)","half the time of the effort (15, 23, 30, 38, then 45 seconds)","a bit less than half the effort (12, 18, 24, 30, then 36 seconds)")}. After the top step of the ladder you get 2 easy minutes, then climb it again.`,
   seg:(m,l)=>{const o=[],st=l==="b"?[30,45,60,75]:[30,45,60,75,90],R=lv(l,1,.5,.4);for(let k=0;k<2;k++){st.forEach(w=>{o.push(S(H(m,l),w,"work",EH[l],{r:`Ladder ${k+1}/2`}));o.push(S(m.easy,Math.round(w*R),"rest",3))});o.push(S(m.easy+", long recovery",120,"rest",3))}return o},
   sum:(m,l)=>`Climb ${l==="b"?"30 to 75":"30 to 90"} s, twice`},
  {nm:m=>`${m.N} ${m.rate.nm}`,f:"Pace ladder",
@@ -363,7 +364,7 @@ const CF=[
   seg:(m,l)=>{const o=[],n=lv(l,6,8,8),r=lv(l,20,10,10);for(let b=0;b<4;b++){for(let i=0;i<n;i++){o.push(S(H(m,l),20,"work",EH[l],{r:`Block ${b+1}/4 · ${i+1}/${n}`}));o.push(S(m.easy,r,"rest",3))}if(b<3)o.push(S("Rest between blocks, "+m.easy.toLowerCase(),lv(l,90,60,60),"rest",3))}return o},
   sum:(m,l)=>`4 blocks of 20 s on, ${lv(l,20,10,10)} s off × ${lv(l,6,8,8)}`},
  {nm:m=>`${m.N} ${m.rep[1].replace(" calories","-calorie")} repeats`,f:"Distance",
-  how:(m,l)=>`Instead of a set time, each hard effort is a set ${m.N==="Bike"?"number of calories":"distance"} (${m.rep[1]}). Watch the number on the ${m.noun}'s screen. When you reach ${m.rep[1]}, tap Done and the timer gives you your rest. ${lv(l,6,8,10)} efforts in total. Your score is your average time per effort, so next time you can try to beat it.${m.N==="Treadmill"?TN:""}`,
+  how:(m,l)=>`Instead of a set time, each hard effort is a set ${m.N==="Bike"?"number of calories":"distance"} (${m.rep[1]}). Watch the number on the ${m.noun}'s screen. When you reach ${m.rep[1]}, tap Done and the timer gives you ${lv(l,"2 minutes","90 seconds","1 minute")} of easy ${m.ving} to rest. ${lv(l,6,8,10)} efforts in total. Your score is your average time per effort, so next time you can try to beat it.${m.N==="Treadmill"?TN:""}`,
   seg:(m,l)=>{const o=[],n=lv(l,6,8,10);for(let i=0;i<n;i++){o.push(S(`${H(m,l)}, ${m.rep[1]}`,0,"work",EH[l],{up:1,est:m.rep[0]*m.spu*lv(l,1.3,1.1,1),r:`${i+1}/${n}`}));o.push(S(m.easy,lv(l,120,90,60),"rest",3))}return o},
   sum:(m,l)=>`${lv(l,6,8,10)} × ${m.rep[1]}, ${lv(l,"2 min","90 s","1 min")} rest`,
   sc:()=>({t:"time",lab:"Average time per effort",low:1,auto:"avg"})},
@@ -378,7 +379,7 @@ const CF=[
   sum:()=>"10 min for max distance",
   sc:m=>({t:"num",lab:`${m.uw[0].toUpperCase()+m.uw.slice(1)} in 10 minutes`,tip:"Reset the screen just before the 10-minute part starts."})},
  {nm:m=>`${m.N} over-unders`,f:"Intervals",
-  how:(m,l)=>`No stopping. Swap between 1 minute at a working pace (6 out of 10) and 1 minute pushing harder (${lv(l,7,8,8)} out of 10), ${lv(l,8,10,10)} times. The working minutes are still part of the effort, so keep moving.`,
+  how:(m,l)=>`No stopping. Swap between 1 minute at a working pace (6 out of 10) and 1 minute pushing harder (${lv(l,7,8,8)} out of 10), ${lv(l,8,10,10)} times. There are no stops. The working minutes are your recovery, so keep moving through them.`,
   seg:(m,l)=>{const o=[],n=lv(l,8,10,10);for(let i=0;i<n;i++){o.push(S(m.mod,60,"work",6,{r:`${i+1}/${n}`}));o.push(S(H(m,l)+", push the pace",60,"work",lv(l,7,8,8),{r:`${i+1}/${n}`}))}return o},
   sum:(m,l)=>`1 min steady, 1 min hard × ${lv(l,8,10,10)}`},
  {nm:m=>`${m.N} 30-20-10`,f:"Intervals",
@@ -570,6 +571,29 @@ const BY=Object.fromEntries(W.map(o=>[o.id,o]));
 const dur=(o,l)=>o.seg(l).reduce((a,s)=>a+(s.up?s.est:s.s),0);
 const mainE=(o,l)=>{const s=o.seg(l);let e=0;s.forEach(x=>{if(x.e&&x.e>e&&x.k!=="steady")e=x.e;if(x.dice)e=Math.max(e,...x.dice.map(d=>d[1]))});return e||Math.max(...s.map(x=>x.e||0))};
 
+const restTxt=(o,l)=>{
+  if(o.f==="Steps")return "";
+  const s=o.seg(l),r=s.filter(x=>x.k==="rest").map(x=>x.s);
+  if(!r.length){
+    if(/over-unders/.test(o.name))return "None. The steady minutes are your recovery.";
+    if(["EMOM","Add one"].includes(o.f))return "Whatever is left of each minute after you finish the work.";
+    return "Whenever you need it. The clock keeps running, so short breaks are best.";
+  }
+  const c={};r.forEach(x=>c[x]=(c[x]||0)+1);
+  if(o.f==="Test")return "None during the 10-minute test. Ease right off afterwards.";
+  if(o.f==="AMRAP")return `${mm(Math.max(...r))} between blocks. Inside a block, rest only when you need to.`;
+  if(/hill ladder/.test(o.name))return "None. It eases on the way back down, and the last 2 minutes are flat.";
+  if(o.f==="Pairs")return `${mm(Math.max(...r))} after each pair.`;
+  const works=s.filter(x=>x.k!=="rest").length,easy=o.g==="mixed"?"":o.mc?` easy ${MC[o.mc].ving}`:"";
+  const lab=s.map(x=>x.r).join(),sets=/Set /.test(lab)?"sets":/Round/.test(lab)?"rounds":"blocks";
+  if(r.length<works*.5){const v=Math.max(...r);return `${mm(v)} between ${sets}.${o.f==="AMRAP"?" Inside a block, rest only when you need to.":/30-20-10/.test(o.name)?" The easy 30 seconds in each minute is your recovery too.":""}`}
+  const big=Math.max(...r),sec=Math.max(0,...r.filter(v=>v!==big)),few=c[big]<=2&&Object.keys(c).length>=2&&big>=1.5*sec,rr=few?r.filter(x=>x!==big):r,mn=Math.min(...rr),mx=Math.max(...rr);
+  const cc={};rr.forEach(x=>cc[x]=(cc[x]||0)+1);const main=+Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0],distinct=Object.keys(cc).length;
+  let t=distinct===1?`${mm(main)}${easy} after every effort.`:distinct>2?`${mm(mn)} to ${mm(mx)}${easy}. Longer efforts get longer rests.`:`${mm(main)}${easy} after each effort, and ${mm(mx)} between ${sets}.`;
+  if(few)t+=c[big]===1&&r[r.length-1]===big?` Plus ${mm(big)} easy at the end.`:` Plus ${mm(big)} easy after each full ${/ladder/i.test(o.name)?"ladder":"round"}.`;
+  if(o.g==="mixed")t+=" Use it to move to the other station.";
+  return t;
+};
 /* ---------- state ---------- */
 let st={l:"b",eq:EQ.map(e=>e[0]),sel:{},open:null,timer:false,pend:{}};
 try{const s=JSON.parse(localStorage.getItem("hiitBuilder")||"null");if(s){st.l=s.l||st.l;st.eq=s.eq||st.eq;st.sel=s.sel||{}}}catch(e){}
@@ -613,6 +637,7 @@ function render(){
     }
     return `<article class="card" id="c-${b}"><div class="ch"><div class="bi">${ic(bi)}</div><div style="flex:1"><p class="meta">${x+1} · ${bn} · ${Math.round(sec/60)} min · ${esc(GRN[o.g]||"")}</p><h2>${esc(o.name)}</h2><p class="proto"><span class="ft">${esc(o.f)}</span> ${esc(o.sum(l))}</p></div></div>
     <p class="eff"><span>Effort ${e} out of 10</span> ${esc(EFF[e]||"")}</p>
+    ${restTxt(o,l)?`<p class="eff"><span class="rs">Rest</span> ${esc(restTxt(o,l))}</p>`:""}
     <p class="how"><b>How it works.</b> ${esc(o.how(l))}</p>
     ${mc?`<details class="help"><summary>First time on the ${esc(mc.noun)}?</summary><p>${esc(mc.setup)}</p></details>`:""}
     ${o.wt?`<details class="help"><summary>How heavy should I go?</summary><p>${esc(WT.trim())} Start light the first time. You can always go heavier next session.</p></details>`:""}
