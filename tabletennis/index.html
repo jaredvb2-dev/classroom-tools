@@ -170,6 +170,49 @@ tr.q td:first-child{box-shadow:inset 6px 0 0 var(--p2);padding-left:15px;font-we
 .start:active{filter:brightness(1.1)}
 @media (orientation:landscape) and (max-height:500px){.starts{grid-template-columns:repeat(2,minmax(0,1fr));min-height:120px}.start b{font-size:clamp(26px,4.4vw,38px)}.front .bar h1{font-size:23px}.front .bar{padding-bottom:10px}.front .bar .top{margin-bottom:0;height:34px}.front main{padding-top:12px}}
 .front .tip{background:#fff;color:#1A1A1A}
+
+/* ---------- phone sizing. --b is the height of a normal button and grows with the phone ---------- */
+:root{--b:clamp(58px,8.4vh,74px);--bt:clamp(18px,4.9vw,21px)}
+.btn{min-height:var(--b);font-size:var(--bt);padding:10px 14px;line-height:1.15;border-radius:6px}
+.btn.wide+.btn.wide,.gap{margin-top:12px}
+.bar .top{margin:0 0 14px}.score .top{margin-bottom:4px;gap:8px}
+.bar .top button,.score .top button{min-height:50px;min-width:92px;padding:0 16px;font-size:18px;font-weight:700;border:1.5px solid currentColor;border-radius:6px}
+.score .top button:first-child,.score .top button:last-child{margin:0}.score .top span{text-align:center;line-height:1.2}
+h2{font-size:22px}section{margin-bottom:34px}section>h2{margin-bottom:12px}
+input[type=text],.add textarea{height:var(--b);font-size:19px;padding-left:14px;border-radius:6px}.add textarea{padding-top:calc((var(--b) - 30px)/2)}
+.add .btn{min-width:88px}
+.seg{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5px;background:#1A1A1A;border-radius:6px}
+.seg button,.seg button:first-child{border:0;min-height:var(--b);font-size:var(--bt);font-weight:650;padding:8px 6px}
+.seg.n5{grid-template-columns:repeat(6,1fr)}.seg.n5 button{grid-column:span 2}.seg.n5 button:nth-child(n+4){grid-column:span 3}
+.pick{gap:12px}.pick button{padding:18px 16px;font-size:16.5px;line-height:1.35;border-radius:6px}.pick b{font-size:21px;font-weight:750;margin-bottom:3px}
+.names li{min-height:64px;padding:4px 6px 4px 14px}.names span{font-size:19px}.names i{font-size:17px}
+.names button{min-width:56px;min-height:54px;font-size:17px;padding:0 10px;color:#1A1A1A}
+.before{gap:10px}.before button{min-height:54px;padding:8px 18px;font-size:18px;border-radius:6px}
+.step .btn{width:60px;font-size:28px}.step b{font-size:24px;min-width:40px}
+.suggest{padding:16px;font-size:17px}.suggest b{font-size:21px;margin-bottom:12px}.suggest .btn{width:100%}
+.sub{font-size:16px}
+.list{gap:12px}.row{min-height:78px;padding:14px 16px;font-size:19px;line-height:1.25;border-radius:6px}.row small{font-size:16px;margin-top:4px}.row .sc{font-size:24px}
+.m{font-size:17px}.m div{height:35px;padding:0 10px}.br .rh{font-size:16px}
+td{padding:14px 7px;font-size:18px}th{font-size:14px;padding:9px 7px}
+main.dock{padding-bottom:calc(var(--b) + 128px + env(safe-area-inset-bottom))}
+.dockbar .k{font-size:16px;margin-bottom:9px}.dockbar .v{font-size:22px;margin:0 0 12px}
+.err2{margin:0}.err2:not(:empty){background:#fff;color:#A3123A;font-weight:650;font-size:16px;padding:9px 11px;border-radius:4px;margin-bottom:10px}
+.champ .btn{margin-top:14px}.champ li{padding:11px 14px;font-size:19px}.champ li small{font-size:16px}
+.sheet h2{font-size:26px}.sheet>.btn.wide{margin-top:12px}.sheet .sub{font-size:17px}
+.themes{gap:12px}.themes button{font-size:16.5px}.themes span{height:clamp(46px,7.4vh,64px)}.themes em{padding:11px 10px;line-height:1.15}
+.qs{grid-template-columns:minmax(0,1fr) 92px 92px;font-size:18px}.qs input[type=text]{font-size:26px;padding:0}.qs .hd{font-size:16px}
+.score .foot{grid-template-columns:1fr 1fr;gap:12px}
+.serve div,.past{font-size:17px}
+.between{gap:12px;padding-top:6px}.between h1{font-size:clamp(34px,10vw,46px)}.between p{font-size:19px}
+.between .big{flex:1 1 84px;min-height:84px;max-height:26vh;font-size:clamp(24px,7vw,32px)}
+.duo{flex:1 1 84px;min-height:84px;max-height:22vh;gap:12px}.duo .big{max-height:none;height:100%}
+.toss .after .big{min-height:clamp(84px,16vh,140px)}.toss .after{gap:12px}
+.toast{font-size:17px}
+@media (max-height:600px){.between .sp{height:4px}.between h1{font-size:30px}}
+@media (max-width:350px){.bar .top button,.score .top button{min-width:76px;padding:0 10px}.score .top{font-size:14px}.qs{grid-template-columns:minmax(0,1fr) 78px 78px}}
+@media (orientation:landscape) and (max-height:500px){:root{--b:50px}.score .foot .btn{min-height:50px}.score .top button{min-height:44px}.serve{min-height:32px}.front .bar .top{height:auto;margin-bottom:2px}.front .bar .top button{min-height:44px}.seg.n4{grid-template-columns:repeat(4,1fr)}.between .big,.duo{max-height:none;flex-basis:64px;min-height:64px}.duo .big{min-height:0}.dockbar .v,.dockbar .k{margin-bottom:6px}}
+@media (orientation:portrait) and (max-height:700px){.between .seg.n4{grid-template-columns:repeat(4,1fr)}.between .seg.n4 button{font-size:16px;padding:4px 8px}.between .sp{height:0}.between h1{font-size:29px}.between p{font-size:17px;margin-bottom:4px}}
+@media (orientation:portrait) and (max-height:600px){.between{gap:9px}.between .seg button{min-height:50px}.between h1{font-size:25px}.between p{font-size:15.5px;margin-bottom:0}.duo,.between .big{min-height:62px;flex-basis:62px}}
 </style></head><body><div id="app"></div>
 <script>
 /* Tournament rules. No screen code in here, so it can be tested on its own. */
@@ -482,7 +525,7 @@ const quickLive = () => !!(S.quick && S.quick.matches[0].starts.length);
 const gamesWon = m => [m.sc.filter(g => g[0] > g[1]).length, m.sc.filter(g => g[1] > g[0]).length];
 function scoreText(m) { return m.how === 'void' ? 'Not played' : m.how === 'walkover' ? 'Walkover' : m.sc.map(g => (m.w === 'b' ? g[1] + '\u2013' + g[0] : g[0] + '\u2013' + g[1])).join(', '); }
 const pressed = b => `aria-pressed="${!!b}"`;
-const seg = (act, cur, opts) => `<div class="seg">${opts.map(o => `<button data-a="${act}" data-v="${o[0]}" ${pressed(String(cur) === String(o[0]))}>${o[1]}</button>`).join('')}</div>`;
+const seg = (act, cur, opts) => `<div class="seg n${opts.length}">${opts.map(o => `<button data-a="${act}" data-v="${o[0]}" ${pressed(String(cur) === String(o[0]))}>${o[1]}</button>`).join('')}</div>`;
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -511,7 +554,7 @@ function vSetup() {
   const sg = I.n >= 2 && d.hours ? suggest(I.n, d.hours * 60, d.third) : null;
   const paired = new Set(d.pairs.flat()), free = d.players.filter(p => !paired.has(p));
   const same = sg && sg.format === d.format && sg.bo === d.bo;
-  return `<header class="bar"><div class="top"><button data-a="home">Back</button><button data-a="themes">Theme</button></div><h1>New tournament</h1></header><main>
+  return `<header class="bar"><div class="top"><button data-a="home">Back</button><button data-a="themes">Theme</button></div><h1>New tournament</h1></header><main class="dock">
   <section><h2><label for="tname">Name</label></h2><input type="text" id="tname" maxlength="40" placeholder="Boxing Day Open" value="${esc(d.name)}" autocomplete="off"></section>
   <section><h2>Singles or doubles</h2>${seg('kind', d.kind, [['singles', 'Singles'], ['doubles', 'Doubles']])}</section>
   <section><h2><label for="pname">Players${d.players.length ? ' (' + d.players.length + ')' : ''}</label></h2>
@@ -531,13 +574,12 @@ function vSetup() {
   <section><h2>Draw</h2>${seg('seeded', d.seeded, [['false', 'Random'], ['true', 'Seeded by list order']])}
     ${d.seeded ? `<p class="sub gap">${d.kind === 'doubles' ? 'Pairs are seeded in the order they are listed.' : 'Put your strongest player first. Use Up to reorder.'}</p>` : ''}
     ${d.format !== 'rr' ? `<div class="gap">${seg('third', d.third, [['true', 'Third place match'], ['false', 'No third place'] ])}</div>` : ''}</section>
-  <section>${I.n >= 2 ? `<p class="box" style="margin-bottom:12px"><b>${plural(I.count, 'match')}, about ${dur(I.count * MINS[d.bo])}</b> on one table</p>` : ''}
-    <button class="btn main wide" data-a="make">Make the draw</button><p class="err" aria-live="polite">${esc(V.makeErr || '')}</p></section></main>`;
+  </main><div class="dockbar"><div><p class="err2" aria-live="polite">${esc(V.makeErr || '')}</p>${I.n >= 2 ? `<div class="k"><span>${plural(I.count, 'match')}, about ${dur(I.count * MINS[d.bo])}</span></div>` : ''}<button class="btn main wide" data-a="make">Make the draw</button></div></div>`;
 }
 function bracket(t) {
   const ko = t.matches.filter(m => m.stage === 'ko'), R = koRounds(t); if (!R) return '';
-  const W = t.kind === 'doubles' ? 176 : 146, GX = 24, H = 68, top = 28, rows = 2 ** (R - 1);
-  const th = t.matches.find(m => m.stage === 'third'), X = r => r * (W + GX), Y = (r, s) => top + (s + .5) * 2 ** r * H - 28;
+  const W = t.kind === 'doubles' ? 206 : 172, GX = 26, H = 88, HC = 36, top = 34, rows = 2 ** (R - 1);
+  const th = t.matches.find(m => m.stage === 'third'), X = r => r * (W + GX), Y = (r, s) => top + (s + .5) * 2 ** r * H - HC;
   const cell = (m, x, y) => {
     const gw = gamesWon(m), show = m.st === 'done' || m.st === 'live', side = (s, i) => {
       const id = m[s], known = s === 'a' ? m.ka : m.kb, e = id && ent(t, id);
@@ -549,13 +591,13 @@ function bracket(t) {
   ko.forEach(m => {
     if (m.r === 0 && m.st === 'bye') return;
     if (m.r > 0) {
-      const f = [0, 1].map(i => ko.find(x => x.r === m.r - 1 && x.s === 2 * m.s + i)), y = [0, 1].map(i => Y(m.r - 1, 2 * m.s + i) + 28), mid = Y(m.r, m.s) + 28;
+      const f = [0, 1].map(i => ko.find(x => x.r === m.r - 1 && x.s === 2 * m.s + i)), y = [0, 1].map(i => Y(m.r - 1, 2 * m.s + i) + HC), mid = Y(m.r, m.s) + HC;
       f.forEach((x, i) => { if (!(x.r === 0 && x.st === 'bye')) h += `<i style="left:${X(m.r) - GX}px;top:${Math.min(y[i], mid)}px;width:${GX / 2}px;height:${Math.abs(mid - y[i])}px;${i ? 'border-top:0' : 'border-bottom:0'}"></i><i style="left:${X(m.r) - GX / 2}px;top:${mid}px;width:${GX / 2}px;height:0;border-bottom:0;border-right:0"></i>`; });
     }
     h += cell(m, X(m.r), Y(m.r, m.s));
   });
   let height = top + rows * H;
-  if (th) { const y = Math.max(Y(R - 1, 0) + 104, 0); h += `<span class="rh" style="left:${X(R - 1)}px;top:${y - 24}px">Third place</span>` + cell(th, X(R - 1), y); height = Math.max(height, y + 64); }
+  if (th) { const y = Math.max(Y(R - 1, 0) + 126, 0); h += `<span class="rh" style="left:${X(R - 1)}px;top:${y - 28}px">Third place</span>` + cell(th, X(R - 1), y); height = Math.max(height, y + 82); }
   return `<div class="scroll" data-keep="br"><div class="br" style="width:${X(R) - GX + 4}px;height:${height}px">${h}</div></div>`;
 }
 function table(t, i) {
@@ -603,7 +645,7 @@ function vScore() {
   } else {
     const tile = s => `<button class="tile ${s}" data-a="pt" data-v="${s}" aria-label="Point to ${esc(nm(t, m[s]))}, now on ${p[s]}"><span class="who">${esc(nm(t, m[s]))}</span><span class="num${p[s] < 10 ? ' one' : ''}${fx.pt === s ? ' flip' : ''}">${p[s]}</span><span class="gm">Games ${p.won[s]}</span></button>`;
     const sv = s => (p.server[0] === s ? `<div class="on${fx.srv ? (order[0] === s ? ' fromR' : ' fromL') : ''}">${dbl ? esc(who(...p.server)) + ' serves to ' + esc(who(...p.receiver)) : 'Serving'}, ${p.deuce ? 'one each' : p.left + ' left'}</div>` : '<div></div>');
-    return `<div class="score">${head}<div class="tiles">${order.map(tile).join('')}</div><div class="serve">${order.map(sv).join('')}</div>${past}<div class="foot"><button class="btn" data-a="undo" ${m.log.length ? '' : 'style="visibility:hidden"'}>Undo last point</button><button class="btn" data-a="flip">Swap sides</button></div></div>`;
+    return `<div class="score">${head}<div class="tiles">${order.map(tile).join('')}</div><div class="serve">${order.map(sv).join('')}</div>${past}<div class="foot"><button class="btn" data-a="undo" ${m.log.length ? '' : 'style="visibility:hidden"'}>Undo</button><button class="btn" data-a="flip">Swap sides</button></div></div>`;
   }
   return `<div class="score">${head}${mid}</div>`;
 }
