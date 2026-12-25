@@ -157,6 +157,19 @@ tr.q td:first-child{box-shadow:inset 6px 0 0 var(--p2);padding-left:15px;font-we
 
 .between::before,.between::after{content:'';margin:auto}.toss::before,.toss::after{display:none}.toss{justify-content:center}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.between .seg{flex:none;color:#1A1A1A;border-color:#fff}.between .sp{height:22px;flex:none}.between .btn,.between .big{flex:none}
+
+.front{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.front main{flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.front .tip{margin-bottom:14px;font-size:15px}.front section{margin-bottom:12px}
+.starts{flex:1;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:14px;min-height:280px}
+.has .starts{flex:none;grid-auto-rows:minmax(130px,23vh)}
+.start{border:1.5px solid #1A1A1A;border-radius:6px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;min-width:0}
+.start b{font-weight:850;font-stretch:112%;font-size:clamp(29px,9.6vw,54px);line-height:1.02;letter-spacing:-.015em}
+.start span{margin-top:8px;font-size:clamp(16px,4.5vw,21px);line-height:1.25}
+.start.one{background:var(--p1);color:var(--t1)}.start.two{background:var(--p2);color:var(--t2)}
+.start:active{filter:brightness(1.1)}
+@media (orientation:landscape) and (max-height:500px){.starts{grid-template-columns:repeat(2,minmax(0,1fr));min-height:120px}.start b{font-size:clamp(26px,4.4vw,38px)}.front .bar h1{font-size:23px}.front .bar{padding-bottom:10px}.front .bar .top{margin-bottom:0;height:34px}.front main{padding-top:12px}}
+.front .tip{background:#fff;color:#1A1A1A}
 </style></head><body><div id="app"></div>
 <script>
 /* Tournament rules. No screen code in here, so it can be tested on its own. */
@@ -480,10 +493,9 @@ function vList() {
     const p = podium(t), l = minutesLeft(t);
     return `<button class="row" data-a="open" data-v="${t.id}"><span><b>${esc(t.name)}</b><small>${p ? 'Won by ' + esc(nm(t, p[0]) || 'nobody') : FMT[t.format] + ', ' + plural(l.n, 'match') + ' to go'}</small></span><span class="sub">${new Date(t.created).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}</span></button>`;
   };
-  return `<header class="bar"><div class="top"><span></span><button data-a="themes">Theme</button></div><h1>Table Tennis Tournament</h1><p>Set up a draw, then score it point by point.</p></header>
-  <main>${tip}<button class="btn main wide" data-a="new">New tournament</button>
-  <button class="btn wide" data-a="quickplay">${quickLive() ? 'Continue quick play' : 'Quick play'}</button><p class="sub" style="margin-top:7px;background:var(--bg);width:fit-content">${quickLive() ? quickScore() : 'Just scoring and serves. No names, no draw.'}</p>
-  ${S.ts.length ? `<section class="gap" style="margin-top:28px"><h2>Your tournaments</h2><div class="list">${S.ts.slice().sort((a, b) => b.created - a.created).map(row).join('')}</div></section>` : ''}</main>`;
+  return `<div class="front${S.ts.length ? ' has' : ''}"><header class="bar"><div class="top"><span></span><button data-a="themes">Theme</button></div><h1>Table Tennis Tournament</h1><p>Set up a draw, then score it point by point.</p></header>
+  <main>${tip}<div class="starts"><button class="start one" data-a="new"><b>New tournament</b><span>Add players and make a draw</span></button><button class="start two" data-a="quickplay"><b>${quickLive() ? 'Continue quick play' : 'Quick play'}</b><span>${quickLive() ? quickScore() : 'Just scoring and serves, no names'}</span></button></div>
+  ${S.ts.length ? `<section class="gap" style="margin-top:28px"><h2>Your tournaments</h2><div class="list">${S.ts.slice().sort((a, b) => b.created - a.created).map(row).join('')}</div></section>` : ''}</main></div>`;
 }
 function quickScore() {
   const t = S.quick, p = replay(t.matches[0], t.bo, t.kind === 'doubles');
