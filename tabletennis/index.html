@@ -69,16 +69,6 @@ input[type=text],input[type=number]{width:100%;height:48px;padding:0 12px;border
 .row b{font-weight:650}.row small{display:block;font-size:13.5px;color:#4a4a4a}
 .row .sc{font-weight:800;font-stretch:112%;font-size:18px;white-space:nowrap}
 .row .lose{color:#5a5a5a;font-weight:450}
-.scroll{overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;-webkit-overflow-scrolling:touch}
-.br{position:relative}
-.br .rh{position:absolute;top:0;font-size:13.5px;font-weight:700;background:var(--bg);padding-right:6px}
-.m{position:absolute;background:#fff;border:1.5px solid #1A1A1A;border-left:6px solid var(--p1);border-radius:3px;padding:0;text-align:left;font-size:14.5px;line-height:1.2}
-.m.live{border-left-color:var(--p2);box-shadow:3px 3px 0 var(--ac)}.m.wait{border-left-color:#a9a49a}
-.m div{display:flex;justify-content:space-between;gap:6px;padding:0 8px;height:26px;align-items:center}
-.m div+div{border-top:1px solid #d9d4ca}
-.m span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m .won{font-weight:750}.m .tb{color:#646464}
-.br i{position:absolute;border:1.5px solid #1A1A1A;border-left:0}
 table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid #1A1A1A;font-variant-numeric:tabular-nums}
 th{font-size:13px;font-weight:650;text-align:right;background:var(--hd);color:var(--ht);padding:7px 7px}
 td{text-align:right;padding:10px 7px;border-top:1px solid #cfcac0}
@@ -192,7 +182,6 @@ input[type=text],.add textarea{height:var(--b);font-size:19px;padding-left:14px;
 .suggest{padding:16px;font-size:17px}.suggest b{font-size:21px;margin-bottom:12px}.suggest .btn{width:100%}
 .sub{font-size:16px}
 .list{gap:12px}.row{min-height:78px;padding:14px 16px;font-size:19px;line-height:1.25;border-radius:6px}.row small{font-size:16px;margin-top:4px}.row .sc{font-size:24px}
-.m{font-size:17px}.m div{height:35px;padding:0 10px}.br .rh{font-size:16px}
 td{padding:14px 7px;font-size:18px}th{font-size:14px;padding:9px 7px}
 main.dock{padding-bottom:calc(var(--b) + 128px + env(safe-area-inset-bottom))}
 .dockbar .k{font-size:16px;margin-bottom:9px}.dockbar .v{font-size:22px;margin:0 0 12px}
@@ -231,6 +220,23 @@ main.dock{padding-bottom:calc(var(--b) + 128px + env(safe-area-inset-bottom))}
 .score .foot .fin{grid-column:1/-1;background:#fff;color:#1A1A1A}
 @media (max-width:350px){.ticks{gap:8px}.ticks button{padding:4px 7px;gap:7px;font-size:15px}.ticks i{width:24px;height:24px}}
 @media (orientation:landscape) and (max-height:500px){.score .foot:has(.fin){grid-template-columns:repeat(3,1fr)}.score .foot .fin{grid-column:auto;order:3}}
+
+.flowbtn{display:block;width:100%;text-align:left;background:var(--ac);color:#1A1A1A;border:1.5px solid #1A1A1A;border-radius:6px;padding:16px 18px;margin-bottom:30px;min-height:92px}
+.flowbtn b{display:block;font-weight:850;font-stretch:112%;font-size:clamp(25px,7.4vw,32px);line-height:1.05}.flowbtn span{display:block;font-size:17px;margin-top:5px;line-height:1.25}
+.flow .stage{margin:0;background:#fff;border:1.5px solid #1A1A1A;border-left:9px solid #a9a49a;border-radius:6px;padding:14px 12px 12px}
+.flow .stage.done{border-left-color:var(--p1)}.flow .stage.now{border-left-color:var(--p2);box-shadow:4px 4px 0 var(--ac)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.sh span{font-size:16px;font-weight:650;white-space:nowrap}
+.fm,.fg{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #1A1A1A;border-radius:6px;padding:9px 12px 10px;font-size:19px;line-height:1.25}
+.fg{border-color:#a9a49a}.fm+.fm,.fg+.fg,.thru+.fm,.fm+.thru,.thru+.thru,.fg+.btn{margin-top:10px}
+.fm.hot{background:var(--p2);color:var(--t2)}
+.fm small,.fg small{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.p{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;font-weight:550}.p>span{min-width:0;overflow-wrap:anywhere}.p b{font-weight:800;white-space:nowrap}.fg .p b{font-size:15px;font-weight:650}
+.p.won{font-weight:800}.p.lost{color:#5a5a5a;font-weight:450}.p.tb{font-size:16.5px;font-weight:500;color:#4a4a4a}.hot .p.tb{color:inherit}
+.thru{font-size:17.5px;line-height:1.35;padding:9px 12px;border:1.5px dashed #8d887e;border-radius:6px}
+.arrow{width:4px;height:28px;background:#1A1A1A;margin:0 auto 13px;position:relative}
+.arrow::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:10px solid transparent;border-top:12px solid #1A1A1A;border-bottom:0}
+.goal{display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;background:var(--ac);color:#1A1A1A;border:1.5px solid #1A1A1A;border-radius:6px;padding:20px 14px;font-size:18px}
+.goal strong{display:block;font-weight:850;font-stretch:112%;font-size:clamp(25px,7.6vw,34px);line-height:1.08;overflow-wrap:anywhere}
 </style></head><body><div id="app"></div>
 <script>
 /* Tournament rules. No screen code in here, so it can be tested on its own. */
@@ -601,29 +607,53 @@ function vSetup() {
     ${d.format !== 'rr' ? `<div class="gap">${seg('third', d.third, [['true', 'Third place match'], ['false', 'No third place'] ])}</div>` : ''}</section>
   </main><div class="dockbar"><div><p class="err2" aria-live="polite">${esc(V.makeErr || '')}</p>${I.n >= 2 ? `<div class="k"><span>${plural(I.count, 'match')}, about ${dur(I.count * MINS[d.bo])}</span></div>` : ''}<button class="btn main wide" data-a="make">Make the draw</button></div></div>`;
 }
-function bracket(t) {
-  const ko = t.matches.filter(m => m.stage === 'ko'), R = koRounds(t); if (!R) return '';
-  const W = t.kind === 'doubles' ? 206 : 172, GX = 26, H = 88, HC = 36, top = 34, rows = 2 ** (R - 1);
-  const th = t.matches.find(m => m.stage === 'third'), X = r => r * (W + GX), Y = (r, s) => top + (s + .5) * 2 ** r * H - HC;
-  const cell = (m, x, y) => {
-    const gw = gamesWon(m), show = m.st === 'done' || m.st === 'live', side = (s, i) => {
-      const id = m[s], known = s === 'a' ? m.ka : m.kb, e = id && ent(t, id);
-      return `<div class="${m.w === s ? 'won' : ''}"><span class="${id ? (e.out ? 'out' : '') : 'tb'}">${id ? esc(nm(t, id)) : known ? 'No player' : 'To come'}</span><span>${show && m.how !== 'void' && id ? (m.how === 'walkover' ? (m.w === s ? 'w/o' : '') : gw[i]) : ''}</span></div>`; };
-    return `<button class="m ${m.st}" style="left:${x}px;top:${y}px;width:${W}px" data-a="match" data-v="${m.id}" aria-label="${esc(mLabel(t, m) + ', ' + (nm(t, m.a) || 'to come') + ' against ' + (nm(t, m.b) || 'to come'))}">${side('a', 0)}${side('b', 1)}</button>`;
-  };
-  let h = '';
-  for (let r = 0; r < R; r++) h += `<span class="rh" style="left:${X(r)}px">${roundName(R, r)}</span>`;
-  ko.forEach(m => {
-    if (m.r === 0 && m.st === 'bye') return;
-    if (m.r > 0) {
-      const f = [0, 1].map(i => ko.find(x => x.r === m.r - 1 && x.s === 2 * m.s + i)), y = [0, 1].map(i => Y(m.r - 1, 2 * m.s + i) + HC), mid = Y(m.r, m.s) + HC;
-      f.forEach((x, i) => { if (!(x.r === 0 && x.st === 'bye')) h += `<i style="left:${X(m.r) - GX}px;top:${Math.min(y[i], mid)}px;width:${GX / 2}px;height:${Math.abs(mid - y[i])}px;${i ? 'border-top:0' : 'border-bottom:0'}"></i><i style="left:${X(m.r) - GX / 2}px;top:${mid}px;width:${GX / 2}px;height:0;border-bottom:0;border-right:0"></i>`; });
+/* ---------- flowchart ----------
+   Each stage of the tournament is a card, joined by arrows from the first round down to the champion. */
+function stages(t) {
+  const out = [], ko = t.matches.filter(m => m.stage === 'ko'), th = t.matches.find(m => m.stage === 'third'), R = koRounds(t);
+  const add = (title, ms, x) => { const left = ms.filter(m => !settled(m)).length; out.push(Object.assign({ title, ms, left, total: ms.filter(m => m.st !== 'bye').length, st: ms.length && !left ? 'done' : 'wait' }, x)); };
+  if (t.format === 'gko') add('Groups', t.matches.filter(m => m.stage === 'group'), { groups: true });
+  for (let r = 0; r < R; r++) { const last = r === R - 1, ms = ko.filter(m => m.r === r); add(last && th ? 'Final and third place' : roundName(R, r), last && th ? [th].concat(ms) : ms); }
+  if (t.format === 'gko' && !R) {
+    const G = t.groups.length; let size = 2; while (size < 2 * G) size *= 2;
+    const N = Math.log2(size), byes = size - 2 * G;
+    for (let r = 0; r < N; r++) {
+      const last = r === N - 1, lines = r ? [last && t.third ? 'The semi-final winners play for first. The other two play for third.' : 'Winners of the ' + (roundName(N, r - 1).toLowerCase()) + '.']
+        : G === 2 ? ['Group A winner v Group B second', 'Group B winner v Group A second'] : ['The top two from each group. The pairs are drawn once the groups finish.'].concat(byes ? ['The best ' + byes + ' group winners go straight to the next round.'] : []);
+      add(last && t.third ? 'Final and third place' : roundName(N, r), [], { lines });
     }
-    h += cell(m, X(m.r), Y(m.r, m.s));
-  });
-  let height = top + rows * H;
-  if (th) { const y = Math.max(Y(R - 1, 0) + 126, 0); h += `<span class="rh" style="left:${X(R - 1)}px;top:${y - 28}px">Third place</span>` + cell(th, X(R - 1), y); height = Math.max(height, y + 82); }
-  return `<div class="scroll" data-keep="br"><div class="br" style="width:${X(R) - GX + 4}px;height:${height}px">${h}</div></div>`;
+  }
+  const now = out.find(x => x.st !== 'done'); if (now) now.st = 'now';
+  return out;
+}
+function slot(t, m, s) {
+  const id = m[s]; if (id) return esc(nm(t, id));
+  if (s === 'a' ? m.ka : m.kb) return 'No player';
+  const semi = m.stage === 'third', f = t.matches.find(x => x.stage === 'ko' && x.r === m.r - 1 && x.s === (semi ? 0 : 2 * m.s) + (s === 'a' ? 0 : 1));
+  return (semi ? 'Loser of ' : 'Winner of ') + mLabel(t, f).replace(/^[A-Z]/, c => c.toLowerCase());
+}
+function vFlow() {
+  const t = T(), P = podium(t), next = queue(t)[0], cur = t.matches.find(m => m.id === t.table && m.st === 'live');
+  const match = m => {
+    if (m.st === 'bye') return m.w ? `<p class="thru"><b>${esc(nm(t, winId(m)))}</b> goes straight through</p>` : '';
+    const g = gamesWon(m), show = (m.st === 'done' && m.how === 'score') || (m.st === 'live' && m.sc.length);
+    const say = m.st === 'done' ? (m.how === 'walkover' ? 'Walkover' : m.how === 'void' ? 'Not played' : scoreText(m)) : m === cur ? 'On the table now' : m.st === 'live' ? 'Part way through' : m === next ? 'Next match' : m.st === 'ready' ? 'Ready to play' : 'Waiting';
+    const side = (s, i) => { const e = m[s] && ent(t, m[s]); return `<span class="p${m.w === s ? ' won' : ''}${m.st === 'done' && m.w && m.w !== s ? ' lost' : ''}${m[s] ? '' : ' tb'}"><span class="${e && e.out ? 'out' : ''}">${slot(t, m, s)}</span>${show ? `<b>${g[i]}</b>` : ''}</span>`; };
+    return `<button class="fm${m === cur || (!cur && m === next) ? ' hot' : ''}" data-a="match" data-v="${m.id}"><small>${mLabel(t, m)}. ${say}</small>${side('a', 0)}${side('b', 1)}</button>`;
+  };
+  const group = (_, i) => {
+    const ms = t.matches.filter(m => m.stage === 'group' && m.g === i), d = ms.filter(settled).length, all = d === ms.length;
+    return `<div class="fg"><small>Group ${letter(i)}. ${all ? 'Finished' : d + ' of ' + ms.length + ' played'}</small>${standings(t, i).map((q, k) => `<span class="p${d && k < 2 ? ' won' : ''}${all && k > 1 ? ' lost' : ''}"><span class="${ent(t, q.id).out ? 'out' : ''}">${esc(nm(t, q.id))}</span>${d ? `<b>${k < 2 ? (all ? 'Through' : 'Top two') : ''}</b>` : ''}</span>`).join('')}</div>`;
+  };
+  const card = x => `<section class="stage ${x.st}"><div class="sh"><h2>${x.title}</h2><span>${x.st === 'done' ? 'Done' : x.st === 'now' ? (x.total ? x.total - x.left + ' of ' + x.total + ' played' : 'Next') : 'To come'}</span></div>${x.groups ? t.groups.map(group).join('') + (x.st === 'done' && !t.koSig ? '<button class="btn main wide" data-a="drawko">Draw the knockout</button>' : '') : x.lines ? x.lines.map(l => `<p class="thru">${l}</p>`).join('') : x.ms.map(match).join('')}</section>`;
+  return `<header class="bar"><div class="top"><button data-a="unflow">Back</button><button data-a="themes">Theme</button></div><h1>${esc(t.name)}</h1><p>Flowchart. Tap a match to open it.</p></header>
+  <main class="flow">${stages(t).map(card).join('<div class="arrow" aria-hidden="true"></div>')}<div class="arrow" aria-hidden="true"></div>
+  <div class="goal">${P && P[0] ? `<img src="${ICONS.trophy}" alt="" width="64" height="64"><div>Champion${t.kind === 'doubles' ? 's' : ''}<strong>${esc(nm(t, P[0]))}</strong></div>` : `<div>Champion<strong>${P ? 'No winner' : 'To be decided'}</strong></div>`}</div></main>`;
+}
+function flowButton(t) {
+  if (t.format === 'rr') return '';
+  const x = stages(t).find(y => y.st === 'now');
+  return `<button class="flowbtn" data-a="flow"><b>Flowchart</b><span>${x ? x.title + ' now' + (x.total ? ', ' + (x.total - x.left) + ' of ' + x.total + ' played' : '') : 'See the whole path to the final'}</span></button>`;
 }
 function table(t, i) {
   const S2 = standings(t, i);
@@ -642,7 +672,7 @@ function vHome() {
   return `<header class="bar"><div class="top"><button data-a="home">Tournaments</button><button data-a="opts">Options</button></div><h1>${esc(t.name)}</h1><p>${t.kind === 'doubles' ? 'Doubles' : 'Singles'}, ${FMT[t.format].toLowerCase()}, ${boText(t.bo).toLowerCase()}</p></header>
   <main class="${dock ? 'dock' : ''}">
   ${P ? `<div class="champ"><div class="ctop"><div>Champion${t.kind === 'doubles' ? 's' : ''}<strong>${esc(nm(t, P[0]) || 'No winner')}</strong></div><img src="${ICONS.trophy}" alt="" width="92" height="92"></div><ol>${P.map((id, i) => (id ? `<li><img src="${ICONS['m' + (i + 1)]}" alt="" width="34" height="34"><span>${esc(nm(t, id))}</span><small>${['First', 'Second', 'Third'][i]}</small></li>` : '')).join('')}</ol><button class="btn wide" data-a="share">Share the results</button></div>` : `<p class="sub" style="margin:-4px 0 18px;background:var(--bg);width:fit-content">${plural(l.n, 'match')} to go, about ${dur(l.mins)}</p>`}
-  ${t.koSig || t.format === 'ko' ? `<section><h2>Draw</h2>${bracket(t)}</section>` : ''}
+  ${flowButton(t)}
   ${t.groups.length ? `<section><h2>${t.format === 'rr' ? 'Standings' : 'Groups'}</h2><div class="list" style="gap:14px">${t.groups.map((_, i) => table(t, i)).join('')}</div></section>` : ''}
   ${some.length ? `<section><h2>Up next</h2><div class="list">${some.map(row).join('')}</div>${upn.length > 5 ? `<button class="btn wide gap" data-a="all">${V.all ? 'Show fewer' : 'Show all ' + upn.length}</button>` : ''}</section>` : ''}
   ${done.length ? `<section><h2>Results</h2><div class="list">${done.map(res).join('')}</div></section>` : ''}</main>${dock ? `<div class="dockbar"><div>${dock}</div></div>` : ''}`;
@@ -705,14 +735,13 @@ function vSheet() {
   return `<div class="veil" data-a="veil"><div class="sheet" role="dialog" aria-modal="true">${h}${B('close', sheet.k === 'del' ? 'Keep it' : 'Close')}</div></div>`;
 }
 function draw() {
-  const key = V.p + (V.t || '') + (V.m || ''), y = key === lastView ? scrollY : 0, keep = {};
-  document.querySelectorAll('[data-keep]').forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
+  const key = V.p + (V.t || '') + (V.m || ''), y = key === lastView ? scrollY : 0;
   const sy = document.querySelector('.sheet') ? document.querySelector('.sheet').scrollTop : 0;
   theme();
-  app.innerHTML = `<div ${sheet ? 'inert' : ''}>` + ({ list: vList, setup: vSetup, home: vHome, score: vScore }[V.p])() + '</div>' + (sheet ? vSheet() : '');
-  if (key === lastView) document.querySelectorAll('[data-keep]').forEach(e => { e.scrollLeft = keep[e.dataset.keep] || 0; });
+  app.innerHTML = `<div ${sheet ? 'inert' : ''}>` + ({ list: vList, setup: vSetup, home: vHome, flow: vFlow, score: vScore }[V.p])() + '</div>' + (sheet ? vSheet() : '');
   scrollTo(0, y); if (sheet && document.querySelector('.sheet')) document.querySelector('.sheet').scrollTop = sy;
   document.body.style.overflow = sheet || V.p === 'score' ? 'hidden' : '';
+  if (key !== lastView && V.p === 'flow') { const n = document.querySelector('.stage.now') || document.querySelector('.goal'); if (n) scrollTo(0, Math.max(0, n.getBoundingClientRect().top + scrollY - 16)); }
   lastView = key; fx = {}; wake(); if (party) { party = false; confetti(); }
 }
 let lock = null;
@@ -806,6 +835,7 @@ const A = {
     if (last(v) !== last(t.bo) && Math.max(p.a, p.b) >= 5) { sheet.err = 'Finish this game first. The deciding game changes ends at 5.'; return; }
     S.qp.bo = v; t.bo = v; recompute(t); save();
   },
+  flow() { V = { p: 'flow', t: V.t }; }, unflow() { V = { p: 'home', t: V.t }; },
   drawko() { const t = T(); drawKnockout(t); save(); }, share() { share(); },
   first(v) { if (T().kind === 'doubles') V.first = v; else live(m => { m.starts = [{ side: v[0] }]; m.startAt = Date.now(); }); },
   toss() { V.toss = (Math.random() < .5 ? 'a' : 'b') + (Math.random() < .5 && T().kind === 'doubles' ? 1 : 0); },
@@ -817,7 +847,7 @@ const A = {
   undo() { live((m, t) => { const was = replay(m, t.bo, t.kind === 'doubles'); fx.pt = m.log.pop(); const now = replay(m, t.bo, t.kind === 'doubles'); fx.srv = !was.over && !!was.server && !!now.server && was.gi === now.gi && was.server[0] !== now.server[0]; m.ack = -1; const p = replay(m, t.bo, t.kind === 'doubles'); if (m.starts.length > p.gi + 1) m.starts.length = p.gi + 1; }); },
   confirm() { const id = V.m; if (edit(t => { const m = t.matches.find(x => x.id === id); m.closed = true; m.res = null; m.doneAt = Date.now(); t.table = null; })) V = { p: 'home', t: V.t }; },
   restart() { sheet = null; live(m => { m.log = []; m.starts = []; m.ack = -1; m.flip = false; }); },
-  woa() { A.wo('a'); }, wob() { A.wo('b'); }, wo(w) { const id = sheet.m; if (edit(t => { const m = t.matches.find(x => x.id === id); m.res = { type: 'wo', w }; m.closed = false; m.doneAt = Date.now(); })) { sheet = null; V = { p: 'home', t: V.t }; } },
+  woa() { A.wo('a'); }, wob() { A.wo('b'); }, wo(w) { const id = sheet.m; if (edit(t => { const m = t.matches.find(x => x.id === id); m.res = { type: 'wo', w }; m.closed = false; m.doneAt = Date.now(); })) { sheet = null; V = { p: V.p === 'flow' ? 'flow' : 'home', t: V.t }; } },
   reopen() { const id = sheet.m; if (edit(t => { const m = t.matches.find(x => x.id === id); m.closed = false; m.res = null; })) A.play(id); },
   clear() { const id = sheet.m; if (edit(t => { const m = t.matches.find(x => x.id === id); Object.assign(m, { closed: false, res: null, log: [], starts: [], ack: -1, doneAt: null, startAt: null }); })) sheet = null; },
   quick() { sheet = { k: 'quick', m: sheet.m }; },
@@ -833,7 +863,7 @@ const A = {
     });
     if (!e && Math.max(...w) < N) e = 'Nobody has won ' + (N === 1 ? 'a game' : N + ' games') + ' yet.';
     if (e) { sheet.err = e; return; }
-    if (edit(c => { const m = c.matches.find(x => x.id === id); m.res = { type: 'quick', games: g }; m.closed = false; m.doneAt = Date.now(); })) { sheet = null; V = { p: 'home', t: V.t }; }
+    if (edit(c => { const m = c.matches.find(x => x.id === id); m.res = { type: 'quick', games: g }; m.closed = false; m.doneAt = Date.now(); })) { sheet = null; V = { p: V.p === 'flow' ? 'flow' : 'home', t: V.t }; }
   },
   wd() { sheet = { k: 'wd' }; }, out(v) { sheet.err = ''; edit(t => { const e = t.entrants.find(x => x.id === v); e.out = !e.out; }); },
   redraw() { const t = T(); S.draft = Object.assign(freshDraft(), clone(t.setup), { name: t.name }); S.ts = S.ts.filter(x => x.id !== t.id); sheet = null; err = ''; V = { p: 'setup' }; save(); },
