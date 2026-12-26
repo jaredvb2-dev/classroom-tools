@@ -237,6 +237,27 @@ main.dock{padding-bottom:calc(var(--b) + 128px + env(safe-area-inset-bottom))}
 .arrow::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:10px solid transparent;border-top:12px solid #1A1A1A;border-bottom:0}
 .goal{display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;background:var(--ac);color:#1A1A1A;border:1.5px solid #1A1A1A;border-radius:6px;padding:20px 14px;font-size:18px}
 .goal strong{display:block;font-weight:850;font-stretch:112%;font-size:clamp(25px,7.6vw,34px);line-height:1.08;overflow-wrap:anywhere}
+
+/* opening animation */
+.intro{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:hidden;animation:introOut .32s ease-in 1.24s both}
+.intro i{position:absolute;border-radius:50%;width:96vw;height:96vw;margin:-48vw 0 0 -48vw;transform:scale(0)}
+.intro .s1{left:22vw;top:74vh;background:var(--p1);animation:splat .34s cubic-bezier(.15,.85,.3,1) .3s both}
+.intro .s2{left:74vw;top:74vh;background:var(--p2);animation:splat .34s cubic-bezier(.15,.85,.3,1) .68s both}
+.intro .s3{left:50vw;top:42vh;background:var(--ac);animation:flood .44s cubic-bezier(.4,0,.4,1) .99s both}
+body[data-theme=riso] .intro i{mix-blend-mode:multiply}
+.ix{position:absolute;inset:0;animation:introX 1.04s linear both}
+.ix b{position:absolute;left:0;top:0;width:15vw;height:15vw;max-width:80px;max-height:80px;margin:-7.5vw 0 0 -7.5vw;border-radius:50%;background:#fff;border:3px solid #1A1A1A;animation:introY 1.04s both,ballOut .01s linear 1.04s forwards}
+@keyframes introX{0%{transform:translateX(-12vw)}30%{transform:translateX(22vw)}67%{transform:translateX(74vw)}100%{transform:translateX(50vw)}}
+@keyframes introY{0%{transform:translateY(16vh);animation-timing-function:cubic-bezier(.5,0,.9,.6)}28%{transform:translateY(73vh)}31%{transform:translateY(74vh) scale(1.28,.72);animation-timing-function:cubic-bezier(.1,.5,.5,1)}48%{transform:translateY(30vh);animation-timing-function:cubic-bezier(.5,0,.9,.6)}65%{transform:translateY(73vh)}68%{transform:translateY(74vh) scale(1.28,.72);animation-timing-function:cubic-bezier(.1,.5,.5,1)}88%{transform:translateY(34vh);animation-timing-function:ease-in}100%{transform:translateY(42vh)}}
+@keyframes ballOut{to{opacity:0}}
+@keyframes splat{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes flood{from{transform:scale(0)}to{transform:scale(3.4)}}
+@keyframes introOut{from{opacity:1}to{opacity:0}}
+.opening .bar{animation:printIn .3s ease-out 1.24s both}
+.opening .start{animation:printIn .3s ease-out 1.28s both}.opening .start.two{animation-delay:1.34s}
+@keyframes printIn{from{transform:translateY(18px)}to{transform:none}}
+body[data-theme=riso] .intro .s3{mix-blend-mode:normal}
+body[data-theme=penguin] .intro .s2,body[data-theme=arctic] .intro .s2{background:var(--dk)}
 </style></head><body><div id="app"></div>
 <script>
 /* Tournament rules. No screen code in here, so it can be tested on its own. */
@@ -879,6 +900,14 @@ app.addEventListener('keydown', e => { if (e.target.id === 'pname' && e.key === 
 app.addEventListener('paste', e => { if (e.target.id !== 'pname') return; const x = (e.clipboardData || {}).getData && e.clipboardData.getData('text'); if (x && /[\n,;\t]/.test(x)) { e.preventDefault(); addNames(e.target.value + x); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) { sheet = null; draw(); } });
 draw();
+/* Opening animation. Plays once when the app is opened fresh, never over a match that's part way through. */
+(function intro() {
+  if (calm() || quickLive() || S.ts.some(t => t.matches.some(m => m.st === 'live'))) return;
+  const e = document.createElement('div'); e.className = 'intro'; e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = '<i class="s1"></i><i class="s2"></i><i class="s3"></i><div class="ix"><b></b></div>';
+  const end = () => { e.remove(); document.body.classList.remove('opening'); };
+  e.addEventListener('click', end); document.body.append(e); document.body.classList.add('opening'); setTimeout(end, 1600);
+})();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script></body></html>
