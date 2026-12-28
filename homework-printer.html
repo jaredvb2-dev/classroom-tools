@@ -8824,6 +8824,9 @@ const LEVELS = [
 ];
 const TITLES = { maths: "Maths Facts", spelling: "Spelling", grammar: "Grammar", handwriting: "Handwriting", flashback: "Flashback", comprehension: "Reading", kru: "KRU Retrieval", writing: "Writing" };
 
+/* storage that still works if the browser blocks saving (settings are then kept only until the page closes) */
+const LS = (() => { try { const t = "__hw"; localStorage.setItem(t, t); localStorage.removeItem(t); return localStorage; }
+  catch (e) { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; } })();
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>");
@@ -8846,6 +8849,8 @@ function part(week, lvl, key) {
 }
 const ORDER = ["maths", "spelling", "grammar", "flashback", "comprehension", "kru", "writing"];
 function order() { return ORDER; }
+/* number each section the way it is numbered on the printed sheet (Handwriting 8 and Better Sentences 9 sit on the extra pages) */
+const secNo = k => ({ handwriting: 8, better: 9 })[k] || ORDER.indexOf(k) + 1;
 function sectionTitle(week, lvl, key) {
   const d = part(week, lvl, key) || {};
   if (key === "grammar" && d.title) return d.title;
@@ -8992,7 +8997,7 @@ function betterPage(week, lvl, hdr) {
   return `<div class="page extra">${hdr}<div class="grid"><section class="sec" data-sec="Better Sentences" data-lvl="${esc(lvl)}">${head(9, "Better Sentences", `<span class="focus">Find the skill, then write your own.</span>`)}
     <div class="explain"><div>${fmt(d.why || "")}</div>${d.example ? `<div class="ex"><b>Example</b> ${fmt(d.example)}</div>` : ""}</div>${wb}<div class="body" style="display:block">${it}</div></section></div></div>`;
 }
-let hwLen = ["2", "4duo", "4full"].includes(localStorage.getItem("hwLen")) ? localStorage.getItem("hwLen") : "2";
+let hwLen = ["2", "4duo", "4full"].includes(LS.getItem("hwLen")) ? LS.getItem("hwLen") : "2";
 let fourMode = hwLen !== "2", duoMode = hwLen === "4duo";
 function sheet(week, lvl, four = false, duo = false) {
   const L = LEVELS.find(l => l.id === lvl);
@@ -9010,12 +9015,12 @@ function sheet(week, lvl, four = false, duo = false) {
 
 /* ---------------- controls ---------------- */
 const copies = { shark: 1, wolf: 1, lion: 1 };
-try { Object.assign(copies, JSON.parse(localStorage.getItem("hwCopies") || "{}")); } catch (e) {}
+try { Object.assign(copies, JSON.parse(LS.getItem("hwCopies") || "{}")); } catch (e) {}
 let weekIdx = 0;
 
 function fillWeeks() {
   $("week").innerHTML = WEEKS.map((w, i) => `<option value="${i}">${weekLabel(w)}</option>`).join("");
-  const saved = +localStorage.getItem("hwWeek");
+  const saved = +LS.getItem("hwWeek");
   if (saved >= 0 && saved < WEEKS.length) weekIdx = saved;
   $("week").value = weekIdx;
 }
@@ -9024,20 +9029,20 @@ function fillLevels() {
     <input type="number" min="0" max="60" value="${copies[l.id]}" data-lvl="${l.id}" aria-label="${l.name} copies"></label>`).join("");
   $("levels").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
     copies[inp.dataset.lvl] = Math.max(0, Math.min(60, parseInt(inp.value, 10) || 0));
-    localStorage.setItem("hwCopies", JSON.stringify(copies));
+    LS.setItem("hwCopies", JSON.stringify(copies));
     render();
   }));
 }
 
 /* ---------------- phone view (A) ---------------- */
-let pMode = localStorage.getItem("hwPhoneMode") === "answers" ? "answers" : "sheet";
+let pMode = LS.getItem("hwPhoneMode") === "answers" ? "answers" : "sheet";
 function fitPhoneSheet() {
   const ps = $("psheet"); if (!ps) return;
   const z = Math.max(.2, Math.min(1, (Math.min(window.innerWidth || 390, 700) - 24) / 793.7));
   ps.style.setProperty("--z", z.toFixed(3));
 }
 window.addEventListener("resize", fitPhoneSheet);
-let pLvl = ["shark", "wolf", "lion"].includes(localStorage.getItem("hwPhoneLvl")) ? localStorage.getItem("hwPhoneLvl") : "shark";
+let pLvl = ["shark", "wolf", "lion"].includes(LS.getItem("hwPhoneLvl")) ? LS.getItem("hwPhoneLvl") : "shark";
 function renderPhone() {
   const el = $("phone"); if (!el) return;
   const w = WEEKS[weekIdx];
@@ -9061,14 +9066,14 @@ function renderPhone() {
   h += `<p class="pfoot">Printing and class marking work on a computer.</p>`;
   el.innerHTML = h;
   el.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => {
-    weekIdx = +b.dataset.w; localStorage.setItem("hwWeek", weekIdx); if ($("week")) $("week").value = weekIdx; render();
+    weekIdx = +b.dataset.w; LS.setItem("hwWeek", weekIdx); if ($("week")) $("week").value = weekIdx; render();
   }));
   el.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
-    pMode = b.dataset.m; localStorage.setItem("hwPhoneMode", pMode); renderPhone();
+    pMode = b.dataset.m; LS.setItem("hwPhoneMode", pMode); renderPhone();
   }));
   fitPhoneSheet();
   el.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => {
-    pLvl = b.dataset.l; localStorage.setItem("hwPhoneLvl", pLvl); renderPhone();
+    pLvl = b.dataset.l; LS.setItem("hwPhoneLvl", pLvl); renderPhone();
   }));
   const c = $("pchips"), on = c && c.querySelector(".on");
   if (on) c.scrollLeft = on.offsetLeft - c.clientWidth / 2 + on.offsetWidth / 2;
@@ -9076,6 +9081,7 @@ function renderPhone() {
 function render() {
   const w = WEEKS[weekIdx];
   renderPhone();
+  $("pageSize").textContent = pageRule();
   document.querySelectorAll("#lenseg [data-len]").forEach(b => b.classList.toggle("on", b.dataset.len === hwLen));
   if ($("copyHint")) $("copyHint").textContent = duoMode
     ? "Set a level to 0 to leave it out. One copy is one A4 sheet with four pages, two per side. Print double-sided, flipping on the short edge."
@@ -9100,21 +9106,41 @@ function checkFit() {
   $("warn").innerHTML = over.length ? `<b>Too much to fit</b><br>${over.map(esc).join("<br>")}<br>Trim the content for this week so nothing gets cut off.` : "";
   $("warn").className = over.length ? "warn on" : "warn";
 }
-function doPrint() {
+/* the Print button and Ctrl+P both swap in the full print run, then put the preview back */
+let printing = false, previewHTML = "";
+const pageRule = () => duoMode ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: A4; margin: 0; }";
+function printHTML() {
   const w = WEEKS[weekIdx];
-  const html = LEVELS.filter(l => copies[l.id] > 0).map(l => sheet(w, l.id, fourMode, duoMode).repeat(copies[l.id])).join("");
-  $("pageSize").textContent = duoMode ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: A4; margin: 0; }";
-  const preview = $("desk").innerHTML;
+  return LEVELS.filter(l => copies[l.id] > 0).map(l => sheet(w, l.id, fourMode, duoMode).repeat(copies[l.id])).join("");
+}
+function startPrint() {
+  if (printing) return;
+  const html = printHTML();
+  if (!html) return;
+  printing = true;
+  $("pageSize").textContent = pageRule();
+  previewHTML = $("desk").innerHTML;
   $("desk").innerHTML = html;
-  setTimeout(() => { window.print(); $("desk").innerHTML = preview; }, 60);
+}
+function endPrint() {
+  if (!printing) return;
+  printing = false;
+  $("desk").innerHTML = previewHTML;
+  requestAnimationFrame(checkFit);
+}
+window.addEventListener("beforeprint", startPrint);
+window.addEventListener("afterprint", endPrint);
+function doPrint() {
+  startPrint();
+  setTimeout(() => { window.print(); endPrint(); }, 60);
 }
 
 /* ---------------- answer board ---------------- */
 let bLvl = "all", bSec = 0;
-let bView = localStorage.getItem("hwView") === "cols" ? "cols" : "sheet"; /* Whole sheet is the default (his call, 20 Dec) */
+let bView = LS.getItem("hwView") === "cols" ? "cols" : "sheet"; /* Whole sheet is the default (his call, 20 Dec) */
 const isSheet = () => bLvl === "all" && bView === "sheet";
 const hidKey = () => isSheet() ? `${weekIdx}|sheet` : `${weekIdx}|${bLvl}|${bSec}`;
-function setView(v) { bView = v; localStorage.setItem("hwView", v); renderBoard(); }
+function setView(v) { bView = v; LS.setItem("hwView", v); renderBoard(); }
 const hidden = {};
 const boardKeys = w => order(w).filter(k => k !== "spelling" && k !== "handwriting").concat(fourMode && w.better ? ["better"] : []);
 
@@ -9129,7 +9155,7 @@ function boardItems(week, lvl, key) {
   if (key === "comprehension") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), Array.isArray(x[2]) ? `(${"ABCD"[x[3]]}) ${x[1]}` : x[1]]), head: d.title || "" };
   if (key === "flashback") return { layout: "stack", items: (d.items || []).map(x => [`<span class="wkt">Week ${esc(x[2])}</span>${fmt(x[0])}`, Array.isArray(x[3]) ? `(${"ABCD"[x[4]]}) ${x[1]}` : x[1]]), head: "" };
   if (key === "kru") return { layout: "stack", items: (d.questions || []).map(x => [fmt(x[0]), x[1]]), head: d.unit || "", note: d.blurb ? `<p class="bnote">${fmt(d.blurb)}</p>` : "" };
-  if (key === "better") return { layout: "stack", items: (d.items || []).map(x => [`Find the ${esc(d.skill || "skill")}, then improve <u>${fmt(x[2])}</u>`, `(${"AB"[x[1]]}) Underline: ${x[4] || ""}  Example: ${x[3]}`]), head: d.skill ? `Skill: ${d.skill}` : "",
+  if (key === "better") return { layout: "stack", items: (d.items || []).map(x => [`Find the ${esc(d.skill || "skill")}, then improve <u>${fmt(x[2])}</u>`, `(${"AB"[x[1]]}) Underline: ${x[4] || ""} · Example: ${x[3]}`]), head: d.skill ? `Skill: ${d.skill}` : "",
       note: `<p class="bnote">The letter is the sentence to circle, and the underline shows what to find. The example is one way to improve the plain sentence. Answers will vary.</p>` };
   if (key === "handwriting") return { layout: "none", items: [], head: d.focus || "",
       note: `<div class="bnote">Check your handwriting<ul>${(d.check || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` };
@@ -9193,7 +9219,7 @@ function renderSheet(w, hid) {
     const rows = Math.max(...groups.map(g => g.data.items.length));
     let weight = 3;
     for (let i = 0; i < rows; i++) weight += Math.max(...groups.map(g => g.data.items[i] ? Math.ceil(String(g.data.items[i][1]).length / cpl) : 0)) + 0.4;
-    return { key, weight, html: `<section class="scard"><h4><b>${ORDER.indexOf(key) + 1}</b>${esc(sectionTitle(w, "wolf", key))}${tag}</h4>${body}</section>` };
+    return { key, weight, html: `<section class="scard"><h4><b>${secNo(key)}</b>${esc(sectionTitle(w, "wolf", key))}${tag}</h4>${body}</section>` };
   }).filter(c => c.html);
   const wide = cards.filter(c => c.key === "maths").map(c => `<div class="swide">${c.html}</div>`).join("");
   const rest = cards.filter(c => c.key !== "maths");
@@ -9212,7 +9238,7 @@ function renderBoard() {
   $("bTitle").textContent = `${weekLabel(w)} answers`;
   $("bLevels").innerHTML = `<button type="button" data-l="all" class="${bLvl === "all" ? "on" : ""}">All levels</button>` + LEVELS.map(l => `<button type="button" data-l="${l.id}" class="${l.id === bLvl ? "on" : ""}"><img src="${ICONS[l.id]}" alt="">${l.name}</button>`).join("");
   $("bLevels").querySelectorAll("button").forEach(b => b.onclick = () => { bLvl = b.dataset.l; renderBoard(); });
-  $("bTabs").innerHTML = keys.map((k, i) => `<button type="button" data-i="${i}" class="${i === bSec ? "on" : ""}"><b>${ORDER.indexOf(k) + 1}</b>${esc(sectionTitle(w, bLvl, k))}</button>`).join("");
+  $("bTabs").innerHTML = keys.map((k, i) => `<button type="button" data-i="${i}" class="${i === bSec ? "on" : ""}"><b>${secNo(k)}</b>${esc(sectionTitle(w, bLvl, k))}</button>`).join("");
   $("bTabs").querySelectorAll("button").forEach(b => b.onclick = () => { bSec = +b.dataset.i; renderBoard(); });
   const sheet = isSheet();
   $("bView").style.display = bLvl === "all" ? "" : "none";
@@ -9302,8 +9328,8 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape") closeBoard();
 });
 
-document.querySelectorAll("#lenseg [data-len]").forEach(b => b.addEventListener("click", () => { hwLen = b.dataset.len; fourMode = hwLen !== "2"; duoMode = hwLen === "4duo"; localStorage.setItem("hwLen", hwLen); render(); }));
-$("week").addEventListener("change", () => { weekIdx = +$("week").value; localStorage.setItem("hwWeek", weekIdx); render(); });
+document.querySelectorAll("#lenseg [data-len]").forEach(b => b.addEventListener("click", () => { hwLen = b.dataset.len; fourMode = hwLen !== "2"; duoMode = hwLen === "4duo"; LS.setItem("hwLen", hwLen); render(); }));
+$("week").addEventListener("change", () => { weekIdx = +$("week").value; LS.setItem("hwWeek", weekIdx); render(); });
 $("print").addEventListener("click", doPrint);
 $("openBoard").addEventListener("click", openBoard);
 $("bClose").addEventListener("click", closeBoard);
