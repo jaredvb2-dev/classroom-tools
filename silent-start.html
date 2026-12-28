@@ -62,10 +62,10 @@ select,input[type=number]{width:100%;border:1px solid #cbd5e3;background:#f7f9fc
 .hd .t{display:flex;align-items:center;gap:2.2mm;white-space:nowrap}
 .sti{width:7mm;height:7mm}
 
-.sheet{width:210mm;height:297mm;background:#fff;color:#000;font-family:'Andika',Arial,sans-serif}
-.cutzone{height:99mm;padding:6.5mm 9mm 5mm;border-bottom:.4mm dashed #777;position:relative;overflow:hidden}
-.cutzone:last-child{border-bottom:0}
-.cutzone:not(:last-child)::after{content:'cut';position:absolute;right:9mm;bottom:-2.3mm;font:7pt 'Andika',Arial,sans-serif;color:#777;background:#fff;padding:0 1.5mm}
+.sheet{width:210mm;height:297mm;background:#fff;color:#000;font-family:'Andika',Arial,sans-serif;position:relative;padding:9mm 20mm;box-sizing:border-box}
+.cm{position:absolute;background:#000}.cm.h{height:.3mm}.cm.v{width:.3mm}
+.cmt{position:absolute;font:6.5pt 'Andika',Arial,sans-serif;color:#555}
+.cutzone{height:93mm;width:170mm;box-sizing:border-box;padding:5mm 5.5mm 4mm;outline:.25mm dashed #aaa;outline-offset:-.125mm;position:relative;overflow:hidden}
 .hd{border:.5mm solid #000;padding:2mm 4mm;display:flex;justify-content:space-between;align-items:center}
 .hd .t{font:16pt 'Lilita One',Arial,sans-serif}
 .hd .m{font-size:9.5pt;text-align:right;line-height:1.35}
@@ -138,7 +138,7 @@ select,input[type=number]{width:100%;border:1px solid #cbd5e3;background:#f7f9fc
    <div class="note">Timer length <select id="mins" style="width:auto;padding:4px 8px;margin-left:6px"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="7">7 minutes</option><option value="10">10 minutes</option></select></div></div>
   <details class="how"><summary>How Silent Start works</summary><ol>
 <li>After a lesson, choose that lesson and print. Each page has three strips.</li>
-<li>Cut along the dashed lines. Students glue a strip into the book for that subject.</li>
+<li>Guillotine the stack on the black marks at the page edges, four cuts across and two down the sides. Each strip is 17 cm wide to fit an exercise book. Students glue a strip into the book for that subject.</li>
 <li>Start the next lesson with Start on the board. Students work silently and on their own for 5 minutes, answering in full sentences in their book.</li>
 <li>Show the answers. Students tick, fix any mistakes, and you start your lesson.</li>
 </ol><p>Questions 1 and 2 are quick recall, answered in full sentences that start with words from the question, question 3 finishes a because, but or so sentence, and question 4 comes from an earlier week so the learning sticks. Questions 3 and 4 have a clue.</p></details>
@@ -185,7 +185,8 @@ function stripHTML(s){
  const qs=s.items.map((it,i)=>`<div class="q"><span class="n">${i+1}</span><span>${esc(it.q)}${it.tag?`<span class="fb">${esc(it.tag)}</span>`:''}${it.frag?`<span class="frag">${esc(it.frag)}</span>`:''}${it.clue?`<span class="clue"><i>Clue</i>${esc(it.clue)}</span>`:''}</span></div>`).join('');
  return `<div class="hd"><span class="t"><img class="sti" src="${IC.logo}" alt="">Silent Start</span><span class="m">${esc(s.top)}<br><b>${esc(SUB[st.subject])}</b></span></div><div class="ins"><img class="wbl" src="${WB}" alt="">Answer in full sentences. Start with words from the question.</div>${qs}`;
 }
-function sheetHTML(s){return `<div class="sheet">${[0,1,2].map(()=>`<div class="cutzone">${stripHTML(s)}</div>`).join('')}</div>`}
+const MARKS=(()=>{let m='';[9,102,195,288].forEach(y=>{m+=`<i class="cm h" style="top:${y-.15}mm;left:5mm;width:12mm"></i><i class="cm h" style="top:${y-.15}mm;left:193mm;width:12mm"></i>`});[20,190].forEach(x=>{m+=`<i class="cm v" style="left:${x-.15}mm;top:2mm;height:5mm"></i><i class="cm v" style="left:${x-.15}mm;top:290mm;height:5mm"></i>`});return m+'<span class="cmt" style="left:0;right:0;text-align:center;top:3mm">Cut on the black marks</span>'})();
+function sheetHTML(s){return `<div class="sheet">${MARKS}${[0,1,2].map(()=>`<div class="cutzone">${stripHTML(s)}</div>`).join('')}</div>`}
 function render(){
  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.subject));const gi=document.querySelector('.sgi');if(gi&&window.IC)gi.src=st.subject==='kru'?IC.globeW:IC.globe;
  $('bookStep').hidden=st.subject!=='novel';document.querySelectorAll('.rail .step:not(#bookStep) .dot').forEach((d,i)=>d.textContent=i+1+(i>0&&st.subject==='novel'?1:0));$('lhead').textContent=st.subject==='novel'?'Choose the week you last read':'Choose the lesson you last taught';
