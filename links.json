@@ -1,0 +1,70 @@
+{
+  "tiles": [
+    {
+      "name": "Google Drive",
+      "url": "https://drive.google.com/",
+      "icon": "folder",
+      "colour": "coral"
+    },
+    {
+      "name": "SchoolBytes",
+      "url": "https://online.schoolbytes.education/",
+      "icon": "school",
+      "colour": "teal"
+    },
+    {
+      "name": "Email",
+      "url": "https://outlook.office.com/mail/",
+      "icon": "mail",
+      "colour": "aqua"
+    },
+    {
+      "name": "BowerPresent",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/bowerpresent.html",
+      "icon": "tv",
+      "colour": "navy"
+    },
+    {
+      "name": "Silent Start",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/silent-start.html",
+      "icon": "quiet",
+      "colour": "aqua"
+    },
+    {
+      "name": "Homework Printer",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/homework-printer.html",
+      "icon": "printer",
+      "colour": "coral"
+    },
+    {
+      "name": "Bookwork Maths",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/bookwork-maths.html",
+      "icon": "abacus",
+      "colour": "navy"
+    },
+    {
+      "name": "Maths Assessment Printer",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/maths-printer.html",
+      "icon": "ruler",
+      "colour": "teal"
+    },
+    {
+      "name": "Vault Breakers",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/vault-breakers.html",
+      "icon": "lock",
+      "colour": "coral"
+    },
+    {
+      "name": "The Big Pitch",
+      "url": "https://jaredvb2-dev.github.io/classroom-tools/the-big-pitch.html",
+      "icon": "megaphone",
+      "colour": "navy"
+    },
+    {
+      "name": "Teaching Diary",
+      "url": "https://script.google.com/macros/s/AKfycbzVH7evE0aoFGxxKXifyNS5POONcYMEPldGkBdmcrRQOXoBRHmoDznx-Mm5eMSKDnYH7g/exec",
+      "icon": "notebook",
+      "colour": "teal"
+    }
+  ]
+}
