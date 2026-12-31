@@ -167,6 +167,11 @@ const DATA_URL="start-events.json";
 const SHEET_ID="1Wtl015MGJzG8kCJ7PW9nM51LAVWAEsc9dRaUeLlCtl8";
 let SHEET_EVENTS=[];
 const DISMISS_KEY="homePage.dismissed";
+/* Hiding on every screen. A short script in the events sheet keeps the list of hidden events on a tab called Hidden.
+   Put its web app address here; leave it empty and the X only hides an event on the device you tap it on.
+   To bring a hidden event back everywhere, delete its row on the Hidden tab. */
+const SYNC_URL="";
+let SERVER_HIDDEN=new Set();
 const MAX_SHOWN=innerWidth<=820?8:4;
 /* The school day. Times and names can be changed in start-events.json ("day"). */
 const DEFAULT_DAY=[["09:00","Session 1"],["11:00","Break"],["11:45","Session 2"],["13:45","Break"],["14:15","Session 3"],["15:00","Home time"]];
@@ -639,7 +644,7 @@ function renderDay(d){
   renderEvents();
 }
 function renderEvents(){
-  const today=new Date();const gone=new Set(getDismissed());
+  const today=new Date();const gone=new Set(getDismissed().concat([...SERVER_HIDDEN]));
   const list=(DATA.events||[]).concat(SHEET_EVENTS).map(e=>({...e,d:parseD(e.date)})).filter(e=>e.d&&e.id&&!gone.has(e.id)).sort((a,b)=>a.d-b.d||String(a.title).localeCompare(b.title));
   const ul=$("events");ul.innerHTML="";
   if(!list.length){ul.innerHTML='<li class="empty">Nothing coming up yet.</li>';$("more").textContent="";return}
@@ -694,14 +699,43 @@ if("speechSynthesis" in window){
     }catch(e){}
   });
 }
+/* Talks to the sheet script with a script tag (no sign-in, no cross-site rules). Every answer carries the full hidden list. */
+function syncCall(params,done){
+  if(!SYNC_URL){if(done)done(null);return}
+  const cb="__hid"+Date.now()+Math.floor(Math.random()*1e6);const sc=document.createElement("script");let fin=false;
+  const end=v=>{if(fin)return;fin=true;delete window[cb];sc.remove();if(v&&v.ok&&Array.isArray(v.hidden))SERVER_HIDDEN=new Set(v.hidden.map(String));if(done)done(v)};
+  window[cb]=end;sc.onerror=()=>end(null);setTimeout(()=>end(null),15000);
+  sc.src=SYNC_URL+(SYNC_URL.includes("?")?"&":"?")+new URLSearchParams(Object.assign({callback:cb,t:Date.now()},params)).toString();
+  document.head.appendChild(sc);
+}
+/* Hides on this device straight away; once the sheet confirms, the local copy is dropped so deleting the row on the Hidden tab brings it back here too. */
+function pushHide(id,title){
+  syncCall({hide:id,title:title||""},res=>{if(res&&res.ok&&SERVER_HIDDEN.has(id))setDismissed(getDismissed().filter(x=>x!==id));renderEvents()});
+}
+function syncHidden(){
+  if(!SYNC_URL)return;
+  syncCall({},res=>{
+    if(!res||!res.ok)return;
+    const mine=getDismissed(),named=Object.fromEntries((DATA.events||[]).concat(SHEET_EVENTS).map(e=>[e.id,e.title]));
+    mine.filter(id=>!SERVER_HIDDEN.has(id)).forEach(id=>pushHide(id,named[id]));
+    setDismissed(mine.filter(id=>!SERVER_HIDDEN.has(id)));
+    renderEvents();
+  });
+}
 let undoId=null,toastT=0;
 function dismiss(id,title,li){
   const a=getDismissed();if(!a.includes(id))a.push(id);setDismissed(a);
   li.classList.add("gone");setTimeout(renderEvents,350);
-  undoId=id;$("toastMsg").textContent="Dismissed "+title;$("toast").classList.add("on");
+  if(SYNC_URL)pushHide(id,title);
+  undoId=id;$("toastMsg").textContent=(SYNC_URL?"Hidden on every screen: ":"Dismissed ")+title;$("toast").classList.add("on");
   clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),7000);
 }
-$("undo").addEventListener("click",()=>{if(!undoId)return;setDismissed(getDismissed().filter(x=>x!==undoId));undoId=null;$("toast").classList.remove("on");renderEvents()});
+$("undo").addEventListener("click",()=>{
+  if(!undoId)return;const id=undoId;undoId=null;
+  setDismissed(getDismissed().filter(x=>x!==id));SERVER_HIDDEN.delete(id);
+  if(SYNC_URL)syncCall({show:id},()=>renderEvents());
+  $("toast").classList.remove("on");renderEvents();
+});
 
 function loadSheet(){
   if(!SHEET_ID)return;
@@ -725,7 +759,7 @@ function loadSheet(){
   document.head.appendChild(sc);
 }
 async function load(){
-  loadSheet();
+  loadSheet();syncHidden();
   try{
     const r=await fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw 0;const j=await r.json();
@@ -733,7 +767,7 @@ async function load(){
   }catch(e){/* keep what we have */}
 }
 tick();setInterval(tick,1000);
-load();setInterval(load,5*60*1000);
+load();setInterval(load,5*60*1000);setInterval(syncHidden,60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>
