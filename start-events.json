@@ -47,5 +47,26 @@
       "Home time"
     ]
   ],
-  "events": []
+  "events": [
+    {
+      "id": "students-start-2027",
+      "date": "2027-02-03",
+      "title": "First day for students"
+    },
+    {
+      "id": "swim-carnival-2027",
+      "date": "2027-02-10",
+      "title": "Swimming carnival"
+    },
+    {
+      "id": "good-friday-2027",
+      "date": "2027-03-26",
+      "title": "Good Friday, no school"
+    },
+    {
+      "id": "easter-monday-2027",
+      "date": "2027-03-29",
+      "title": "Easter Monday, no school"
+    }
+  ]
 }
